@@ -5,6 +5,7 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+///Guarda a quantidade de vitórias e derrotas (pontos e quedas) do jogar na partida
 @Entity
 public class PartidaJogador {
 
@@ -22,6 +23,8 @@ public class PartidaJogador {
     private int Derrota;
     private int PontosGanhos;
     private int PontosPerdidos;
+    private int QuedasGanhas;
+    private int QuedasPerdidas;
 
 
     public long getPartidaJogadorID() {
@@ -120,5 +123,35 @@ public class PartidaJogador {
         return Vitoria - Derrota;
     }
 
+    public int getQuedasGanhas() {
+        return QuedasGanhas;
+    }
 
+    public void setQuedasGanhas(int pQuedasGanhas) {
+        QuedasGanhas = pQuedasGanhas;
+    }
+
+    public void somarQuedasGanhas() {
+        QuedasGanhas += 1;
+    }
+
+    public void deduzirQuedasGanhas() {
+        QuedasGanhas -= 1;
+    }
+
+    public int getQuedasPerdidas() {
+        return QuedasPerdidas;
+    }
+
+    public void setQuedasPerdidas(int pQuedasPerdidas) {
+        QuedasPerdidas = pQuedasPerdidas;
+    }
+
+    public void somarQuedasPerdidas() {
+        QuedasPerdidas += 1;
+    }
+
+    public void deduzirQuedasPerdidas() {
+        QuedasPerdidas -= 1;
+    }
 }

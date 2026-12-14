@@ -12,7 +12,6 @@ import java.util.List;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
-import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaPesquisa;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.generic.GenericAdapter;
@@ -75,8 +74,7 @@ public class PartidasAdapter extends GenericAdapter<PartidaPesquisa, PartidasAda
             JogadoresTimesAdapter jtaTime2 = new JogadoresTimesAdapter(mcontext, jogadorList2, null, null);
             holder.rvJogadoresTime2.setAdapter(jtaTime2);
 
-        }
-        else {
+        } else {
             holder.rvJogadoresTime1.setVisibility(View.GONE);
             holder.rvJogadoresTime2.setVisibility(View.GONE);
         }

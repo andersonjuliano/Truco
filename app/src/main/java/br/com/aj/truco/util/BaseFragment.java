@@ -16,8 +16,8 @@ public abstract class BaseFragment extends Fragment {
     public void onAttach(Context context) {
         super.onAttach(context);
 
-        if (context instanceof Activity){
-            mActivity =(MainActivity) context;
+        if (context instanceof Activity) {
+            mActivity = (MainActivity) context;
         }
     }
 }

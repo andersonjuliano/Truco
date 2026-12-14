@@ -76,14 +76,34 @@ public class TimesFragment extends Fragment {
         public void onClickListener(View view, int position, Time time) {
 
             int count = dbs.timeDAO().CountAtivos(time.getTimeID());
-            if (count >= 2) {
+            //se já tiver +2 times ativos, deverá desativar um time antes de iniciar
+            //não é para acontecer isso, porém já deixei tratado caso ocorra
+            if (count >= 2 && !time.isAtivo()) {
                 new android.app.AlertDialog.Builder(getContext())
                         .setMessage(getString(R.string.msg_dialog_times_ativos))
                         .setCancelable(false)
                         .setPositiveButton("OK", null).show();
 
             } else {
+
+
                 time.setAtivo(!time.isAtivo());
+
+                if (time.isAtivo()) {
+                    if (count == 0)
+                        time.setOrdem(1);
+                    else {
+                        int ordem = 1;
+
+                        if (dbs.timeDAO().getAtivos().get(0).getOrdem() == 1)
+                            ordem = 2;
+
+                        time.setOrdem(ordem);
+                    }
+                } else
+                    time.setOrdem(0);
+
+
                 dbs.timeDAO().update(time);
                 carregar();
             }
@@ -159,7 +179,7 @@ public class TimesFragment extends Fragment {
 
                 long jogadas = dbs.timeDAO().getCountByTime(timeNovo.getTimeID());
 
-             new android.app.AlertDialog.Builder(getContext())
+                new android.app.AlertDialog.Builder(getContext())
                         .setMessage(getString(jogadas > 0 ? R.string.msg_dialog_exclusao_time_registro : R.string.msg_dialog_exclusao_time))
                         .setCancelable(false)
                         .setNegativeButton("Cancelar", null)

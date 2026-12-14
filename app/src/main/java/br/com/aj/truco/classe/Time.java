@@ -10,6 +10,7 @@ public class Time {
     @NonNull
     private long TimeID;
     private String Nome;
+    private int Ordem;
 
     public long getTimeID() {
         return TimeID;
@@ -37,6 +38,14 @@ public class Time {
     }
     public void setAtivo(Boolean ativo) {
         Ativo = ativo;
+    }
+
+    public int getOrdem() {
+        return Ordem;
+    }
+
+    public void setOrdem(int pOrdem) {
+        Ordem = pOrdem;
     }
     //endregion
 }

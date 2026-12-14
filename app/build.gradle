@@ -3,14 +3,16 @@ plugins {
 }
 
 android {
-    compileSdk 33
+    namespace 'br.com.aj.truco'
+
+    compileSdk 36
 
     defaultConfig {
-        applicationId "br.com.aj.truco2"
-        minSdk 30
-        targetSdk 33
-        versionCode 3
-        versionName "3.0"
+        applicationId "br.com.aj.truco"
+        minSdk 34
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -21,15 +23,29 @@ android {
         }
     }
 
+
+    signingConfigs {
+        debug {
+            storeFile file("jks/truco.jks") // Caminho relativo ao projeto
+            storePassword 'truco123'
+            keyAlias 'truco'
+            keyPassword 'truco123'
+        }
+    }
+
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+        debug {
+            signingConfig signingConfigs.debug
+        }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
     buildFeatures {
         viewBinding true
@@ -59,7 +75,6 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
 
 
-
     implementation "androidx.room:room-runtime:$room_version"
     annotationProcessor "androidx.room:room-compiler:$room_version"
 
@@ -78,10 +93,7 @@ dependencies {
     // optional - Paging 3 Integration
     implementation "androidx.room:room-paging:2.4.1"
 
-   implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
-
-   // implementation 'tr.xip.errorview:library:3.0.0'
-
+    implementation 'com.github.PhilJay:MPAndroidChart:v3.1.0'
 
 
 

@@ -39,12 +39,15 @@ public interface PartidaJogadorDAO {
             " SUM(CASE WHEN Vitoria THEN 0 ELSE 1 END) as Derrota," +
             " SUM(CASE WHEN Vitoria THEN Pontos ELSE 0 END) as PontosGanhos," +
             " SUM(CASE WHEN Vitoria THEN 0 ELSE Pontos END) as PontosPerdidos" +
+            " ,SUM(CASE WHEN Vitoria THEN 1 ELSE 0 END) as QuedasGanhas" +
+            " ,SUM(CASE WHEN Vitoria THEN 0 ELSE 1 END) as QuedasPerdidas" +
             " FROM PartidaJogada " +
             " WHERE PartidaID = :partidaid " +
             " GROUP BY PartidaJogadorID, TimeJogadorID, PartidaID, JogadorID " +
             "  HAVING (Vitoria > 0 OR Derrota>0) ")
     List<PartidaJogador> getFromPartidaJogadaByPartida(long partidaid);
 
+    ///Seleciona a PartidaJogador, porém somando as PartidaJogada, utilizada para corrigir as estatística se acontecer algum erro
     @Query("SELECT 0 as PartidaJogadorID," +
             " 0 as TimeJogadorID, " +
             " PartidaID, " +
@@ -53,6 +56,8 @@ public interface PartidaJogadorDAO {
             " SUM(CASE WHEN Vitoria THEN 0 ELSE 1 END) as Derrota," +
             " SUM(CASE WHEN Vitoria THEN Pontos ELSE 0 END) as PontosGanhos," +
             " SUM(CASE WHEN Vitoria THEN 0 ELSE Pontos END) as PontosPerdidos" +
+            " ,SUM(CASE WHEN Vitoria THEN 1 ELSE 0 END) as QuedasGanhas" +
+            " ,SUM(CASE WHEN Vitoria THEN 0 ELSE 1 END) as QuedasPerdidas" +
             " FROM PartidaJogada " +
             " WHERE PartidaID = :partidaid " +
             "   AND JogadorID = :jogadorid " +
@@ -81,6 +86,8 @@ public interface PartidaJogadorDAO {
             "      SUM(Derrota) AS Derrota," +
             "      SUM(PontosGanhos) AS PontosGanhos," +
             "      SUM(PontosPerdidos) AS PontosPerdidos" +
+            "      ,SUM(QuedasGanhas) AS QuedasGanhas" +
+            "      ,SUM(QuedasPerdidas) AS QuedasPerdidas" +
             " FROM PartidaJogador " +
             " WHERE (Vitoria > 0 OR Derrota>0) " +
             "GROUP BY JogadorID")
@@ -95,6 +102,8 @@ public interface PartidaJogadorDAO {
             "      SUM(Derrota) AS Derrota," +
             "      SUM(PontosGanhos) AS PontosGanhos," +
             "      SUM(PontosPerdidos) AS PontosPerdidos" +
+            "      ,SUM(QuedasGanhas) AS QuedasGanhas" +
+            "      ,SUM(QuedasPerdidas) AS QuedasPerdidas" +
             " FROM PartidaJogador " +
             " WHERE PartidaID in (:partidasID) " +
             " AND (Vitoria > 0 OR Derrota>0) " +

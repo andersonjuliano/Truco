@@ -47,7 +47,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
     //static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
     static final ExecutorService databaseWriteExecutor = Executors.newSingleThreadExecutor();
 
-    public static final int DBVERSION = 10;
+    public static final int DBVERSION = 11;
     public static final String DATABASE_NAME = "truco-db.db";
     private final MutableLiveData<Boolean> mIsDatabaseCreated = new MutableLiveData<>();
 
@@ -79,6 +79,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_7_8)
                             .addMigrations(MIGRATION_8_9)
                             .addMigrations(MIGRATION_9_10)
+                            .addMigrations(MIGRATION_10_11)
                             // .fallbackToDestructiveMigration()
                             .allowMainThreadQueries()
                             .build();
@@ -121,6 +122,15 @@ public abstract class AppRoomDatabase extends RoomDatabase {
             database.execSQL("ALTER TABLE 'Partida' ADD COLUMN 'Time2ID' INTEGER NOT NULL DEFAULT 0");
             database.execSQL("ALTER TABLE 'Time' ADD COLUMN 'Ativo' INTEGER");
             database.execSQL("UPDATE Partida SET Time1ID = 1, Time2ID = 2");
+
+        }
+    };
+    static final Migration MIGRATION_10_11 = new Migration(10, 11) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE 'Time' ADD COLUMN 'Ordem' INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("ALTER TABLE 'PartidaJogador' ADD COLUMN 'QuedasGanhas' INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("ALTER TABLE 'PartidaJogador' ADD COLUMN 'QuedasPerdidas' INTEGER NOT NULL DEFAULT 0");
 
         }
     };

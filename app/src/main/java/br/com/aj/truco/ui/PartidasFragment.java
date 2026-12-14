@@ -135,7 +135,6 @@ public class PartidasFragment extends Fragment {
                 alertDialog.show();
 
 
-
             }
         });
 
@@ -156,11 +155,9 @@ public class PartidasFragment extends Fragment {
             if (object instanceof Partida && ((Partida) object).getPartidaID() != 0) {
 
 
-
                 Partida partida = (Partida) object;
 
-                if (partida.getTime1ID() == 0 || partida.getTime2ID() == 0)
-                {
+                if (partida.getTime1ID() == 0 || partida.getTime2ID() == 0) {
                     partida.setTime1ID(1);
                     partida.setTime2ID(2);
                     dbs.partidaDAO().update(partida);
@@ -189,7 +186,6 @@ public class PartidasFragment extends Fragment {
         public void onLongPressClickListener(View view, int position, Object object) {
 
             if (object instanceof Partida && ((Partida) object).getPartidaID() != 0) {
-
 
 
                 Intent intent = new Intent(getActivity(), PartidaPontosActivity.class);

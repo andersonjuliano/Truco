@@ -30,12 +30,11 @@ public interface PartidaDAO {
             ",SUM(PontosTime2) as PontosTime2" +
             ",SUM(VitoriaTime1) as VitoriaTime1" +
             ",SUM(VitoriaTime2) as VitoriaTime2" +
-            ",0 as Ativo" +
             " ,Time1ID" +
             " ,NomeTime1" +
             " ,Time2ID" +
             " ,NomeTime2" +
-            " FROM (SELECT * FROM Partida ORDER BY PartidaID DESC LIMIT :limit)"+
+            " FROM (SELECT * FROM Partida ORDER BY PartidaID DESC LIMIT :limit)" +
             "GROUP BY Time1ID, Time2ID, NomeTime1, NomeTime2")
     List<PartidaPesquisa> getLastPartidas(int limit);
 
@@ -49,7 +48,6 @@ public interface PartidaDAO {
             " ,SUM(PontosTime2) as PontosTime2" +
             " ,SUM(VitoriaTime1) as VitoriaTime1" +
             " ,SUM(VitoriaTime2) as VitoriaTime2" +
-            " ,0 as Ativo" +
             " ,Time1ID" +
             " ,NomeTime1" +
             " ,Time2ID" +
@@ -57,8 +55,6 @@ public interface PartidaDAO {
             " FROM Partida " +
             "GROUP BY Time1ID, Time2ID, NomeTime1, NomeTime2")
     List<PartidaPesquisa> getTotalPartidas();
-
-
 
 
     @Query("SELECT * FROM Partida WHERE PartidaID = :id")

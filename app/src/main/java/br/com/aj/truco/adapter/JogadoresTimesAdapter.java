@@ -9,7 +9,6 @@ import java.util.List;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
-import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.generic.GenericAdapter;
 import br.com.aj.truco.generic.GenericViewHolder;
@@ -49,7 +48,7 @@ public class JogadoresTimesAdapter extends GenericAdapter<Jogador, JogadoresTime
 
     public class ViewHolder extends GenericViewHolder {
 
-        private TextView  viewNomeJogador;
+        private TextView viewNomeJogador;
 
 
         public ViewHolder(View itemView) {

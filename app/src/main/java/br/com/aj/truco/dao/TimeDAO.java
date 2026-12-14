@@ -16,7 +16,7 @@ public interface TimeDAO {
     @Query("SELECT * FROM Time")
     List<Time> getAll();
 
- @Query("SELECT * FROM Time WHERE Ativo = 1 ORDER BY TimeID")
+ @Query("SELECT * FROM Time WHERE Ativo = 1 ORDER BY Ordem")
     List<Time> getAtivos();
 
  @Query("SELECT * FROM Time WHERE Ativo = 1 ORDER BY TimeID DESC")

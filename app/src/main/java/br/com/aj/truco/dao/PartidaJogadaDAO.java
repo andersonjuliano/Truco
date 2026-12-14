@@ -47,7 +47,6 @@ public interface PartidaJogadaDAO {
     List<PartidaPontos> getCompleteByPartida(long partidaid);
 
 
-
     @Query("SELECT count(*) FROM PartidaJogada WHERE JogadorID = :jogadorid")
     long getCountByJogador(long jogadorid);
 

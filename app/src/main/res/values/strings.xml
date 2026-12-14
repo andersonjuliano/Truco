@@ -6,6 +6,9 @@
 
     <string name="action_nova_partida">Nova Partida</string>
     <string name="action_nova_partida_confirmar">Inicia uma nova partida?</string>
+    <string name="action_nova_partida_confirmar_times">Houve alteração nos times ativos, é necessário iniciar uma nova partida, confirma?</string>
+    <string name="action_times_ativos">É necessário que 2 times estejam ativos.</string>
+    <string name="action_nova_partida_iniciada">Nova partida iniciada.</string>
     <string name="action_limpar_hitorico">Limpar Histórico</string>
     <string name="action_tema_escuro">Tema escuro</string>
     <string name="action_tema_claro">Tema claro</string>
@@ -41,12 +44,13 @@
 
 
     <!-- Strings used for fragments for navigation -->
+    <string name="title_activity_settings">Configurações</string>
+
 
 
     <!-- Error View -->
     <string name="app_error_view_retry">Tente Novamente</string>
     <string name="app_error_view_retry_no">Não, obrigado</string>
-    <string name="title_activity_settings">SettingsActivity</string>
 
     <!-- Preference Titles -->
     <string name="messages_header">Messages</string>
@@ -62,6 +66,12 @@
     <string name="attachment_summary_on">Automatically download attachments for incoming emails
     </string>
     <string name="attachment_summary_off">Only download attachments when manually requested</string>
+
+
+    <string name="tema_header">Tema</string>
+    <string name="tema_escuro">Tema Escuro</string>
+
+
     <string name="x">x</string>
     <string name="barra">/</string>
     <string name="pontos">Pontos</string>
@@ -95,6 +105,10 @@
     <string name="about_desenvolvedor">Desenvolvido por AJ Tecnologia LTDA</string>
     <string name="about_btn_copyright">Licenças de código aberto</string>
     <string name="versao">Versão %1$s (banco %2$d)  </string>
+
+
+    <string name="vitoria_time_1">Vitória do Time 1</string>
+
 
 
 </resources>

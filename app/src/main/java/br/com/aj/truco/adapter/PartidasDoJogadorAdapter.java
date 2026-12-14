@@ -1,8 +1,6 @@
 package br.com.aj.truco.adapter;
 
 import android.content.Context;
-import android.graphics.Color;
-import android.provider.Telephony;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +11,6 @@ import androidx.core.content.ContextCompat;
 import java.util.List;
 
 import br.com.aj.truco.R;
-import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.dao.AppRoomDatabase;
@@ -25,15 +22,16 @@ public class PartidasDoJogadorAdapter extends GenericAdapter<PartidaJogador, Par
 
     AppRoomDatabase dbs;
     Context mcontext;
+
     public PartidasDoJogadorAdapter(Context context, List<PartidaJogador> objects) {
         super(context, objects);
-        mcontext= context;
+        mcontext = context;
         dbs = AppRoomDatabase.getDatabase(context);
     }
 
     public PartidasDoJogadorAdapter(Context context, List<PartidaJogador> objects, RecyclerViewListenerHack.OnClickListener clickListener, RecyclerViewListenerHack.OnLongClickListener longClickListener) {
         super(context, objects, clickListener, longClickListener);
-        mcontext= context;
+        mcontext = context;
         dbs = AppRoomDatabase.getDatabase(context);
 
     }
@@ -63,7 +61,7 @@ public class PartidasDoJogadorAdapter extends GenericAdapter<PartidaJogador, Par
         int textColorNegativo = ContextCompat.getColor(mcontext, typedValue.resourceId);
 
 
-        if ((partidaJogador.SaldoPontos() ) < 0)
+        if ((partidaJogador.SaldoPontos()) < 0)
             holder.viewPontosSaldo.setTextColor(textColorNegativo);
         else if ((partidaJogador.SaldoPontos()) > 0)
             holder.viewPontosSaldo.setTextColor(textColorPositivo);

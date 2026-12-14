@@ -96,20 +96,24 @@ public class MainActivity extends AppCompatActivity {
                         .setNegativeButton("Cancelar", null)
                         .setPositiveButton("OK", (dialogInterface, i) -> {
 
-                            // dbs = AppRoomDatabase.getDatabase(getBaseContext());
-                            Time objTime1 = dbs.timeDAO().getTime(1);
-                            Time objTime2 = dbs.timeDAO().getTime(2);
+
+                            List<Time> times = dbs.timeDAO().getAtivos();
+
+                            if (times.size() < 2) {
+                                Toast.makeText(getBaseContext(), R.string.action_times_ativos, Toast.LENGTH_LONG).show();
+                                return;
+                            }
 
                             Calendar c = Calendar.getInstance();
 
                             Partida partida = new Partida();
                             partida.setDataPartida(c.getTime().getTime());
 
-                            partida.setTime1ID(objTime1.getTimeID());
-                            partida.setNomeTime1(objTime1.getNome());
+                            partida.setTime1ID(times.get(0).getTimeID());
+                            partida.setNomeTime1(times.get(0).getNome());
 
-                            partida.setTime2ID(objTime2.getTimeID());
-                            partida.setNomeTime2(objTime2.getNome());
+                            partida.setTime2ID(times.get(1).getTimeID());
+                            partida.setNomeTime2(times.get(1).getNome());
 
                             long id = dbs.partidaDAO().insert(partida);
 
@@ -119,10 +123,9 @@ public class MainActivity extends AppCompatActivity {
                             editor.commit();
 
                             carregarPartidaJogador(id);
-                            Toast.makeText(getBaseContext(), "Nova partida iniciada", Toast.LENGTH_LONG).show();
+                            Toast.makeText(getBaseContext(), R.string.action_nova_partida_iniciada, Toast.LENGTH_LONG).show();
 
                             Intent receiverIntent = new Intent(Constantes.ACTION_NOVA_PARTIDA);
-                            //receiverIntent.putExtra(MensagemChat.EXTRA_KEY, objMensagemChat);
                             LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(receiverIntent);
 
 
@@ -138,58 +141,58 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-        MenuItem mLimparHistorico = menu.findItem(R.id.action_limpar_hitorico);
-        mLimparHistorico.setOnMenuItemClickListener(item -> {
-
-            try {
-
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setMessage(getString(R.string.action_limpar_hitorico_confirmar))
-                        .setCancelable(false)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("OK", (dialogInterface, i) -> Toast.makeText(getBaseContext(), "Limpeza ainda não implementada", Toast.LENGTH_LONG).show()).show();
-
-
-            } catch (Exception e) {
-                Log.e(TAG, e.getMessage());
-                Toast.makeText(getBaseContext(), e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-
-            return false;
-        });
-
-
-        MenuItem mTemaEscuro = menu.findItem(R.id.action_tema_escuro);
-        if (SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getBoolean(SharedPreferencesUtil.KEY_TEMA_ESCURO, false)) {
-            mTemaEscuro.setTitle(R.string.action_tema_claro);
-        } else {
-            mTemaEscuro.setTitle(R.string.action_tema_escuro);
-        }
-        mTemaEscuro.setOnMenuItemClickListener(item -> {
-            try {
+//        MenuItem mLimparHistorico = menu.findItem(R.id.action_limpar_hitorico);
+//        mLimparHistorico.setOnMenuItemClickListener(item -> {
+//
+//            try {
+//
+//                new android.app.AlertDialog.Builder(MainActivity.this)
+//                        .setMessage(getString(R.string.action_limpar_hitorico_confirmar))
+//                        .setCancelable(false)
+//                        .setNegativeButton("Cancelar", null)
+//                        .setPositiveButton("OK", (dialogInterface, i) -> Toast.makeText(getBaseContext(), "Limpeza ainda não implementada", Toast.LENGTH_LONG).show()).show();
+//
+//
+//            } catch (Exception e) {
+//                Log.e(TAG, e.getMessage());
+//                Toast.makeText(getBaseContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+//            }
+//
+//            return false;
+//        });
 
 
-                boolean bTemaEscuro = !SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getBoolean(SharedPreferencesUtil.KEY_TEMA_ESCURO, false);
-                SharedPreferences.Editor editor = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).edit();
-                editor.putBoolean(SharedPreferencesUtil.KEY_TEMA_ESCURO, bTemaEscuro);
-                editor.apply();
-                editor.commit();
-
-                if (bTemaEscuro) {
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-                    mTemaEscuro.setTitle(R.string.action_tema_claro);
-                } else {
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                    mTemaEscuro.setTitle(R.string.action_tema_escuro);
-                }
-
-            } catch (Exception e) {
-                Log.e(TAG, e.getMessage());
-                Toast.makeText(getBaseContext(), e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-
-            return true;
-        });
+//        MenuItem mTemaEscuro = menu.findItem(R.id.action_tema_escuro);
+//        if (SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getBoolean(SharedPreferencesUtil.KEY_TEMA_ESCURO, false)) {
+//            mTemaEscuro.setTitle(R.string.action_tema_claro);
+//        } else {
+//            mTemaEscuro.setTitle(R.string.action_tema_escuro);
+//        }
+//        mTemaEscuro.setOnMenuItemClickListener(item -> {
+//            try {
+//
+//
+//                boolean bTemaEscuro = !SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getBoolean(SharedPreferencesUtil.KEY_TEMA_ESCURO, false);
+//                SharedPreferences.Editor editor = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).edit();
+//                editor.putBoolean(SharedPreferencesUtil.KEY_TEMA_ESCURO, bTemaEscuro);
+//                editor.apply();
+//                editor.commit();
+//
+//                if (bTemaEscuro) {
+//                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+//                    mTemaEscuro.setTitle(R.string.action_tema_claro);
+//                } else {
+//                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+//                    mTemaEscuro.setTitle(R.string.action_tema_escuro);
+//                }
+//
+//            } catch (Exception e) {
+//                Log.e(TAG, e.getMessage());
+//                Toast.makeText(getBaseContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+//            }
+//
+//            return true;
+//        });
 
 
         MenuItem mLimparEstatitica = menu.findItem(R.id.action_limpar_estatistica);
@@ -286,50 +289,53 @@ public class MainActivity extends AppCompatActivity {
 //                                }
 //                            })
                             .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface dialogInterface, int i) {
+                                        @Override
+                                        public void onClick(DialogInterface dialogInterface, int i) {
 
-                                    long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+                                            //partida atual selecionada
+                                            long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
 
-                                    //List<PartidaJogador> partidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partidaID);
-                                    List<Jogador> jogadorList = dbs.jogadorDAO().getAll();
+                                            //List<PartidaJogador> partidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partidaID);
+                                            //todos os jogadores
+                                            List<Jogador> jogadorList = dbs.jogadorDAO().getAll();
 
-                                    int qtde = 0;
-                                    for (Jogador jogador : jogadorList) {
+                                            int qtde = 0;
+                                            for (Jogador jogador : jogadorList) {
 
-                                        boolean incluir = false;
+                                                boolean incluir = false;
 
-                                        PartidaJogador partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(jogador.getJogadorID(), partidaID);
-                                        if (partidaJogador == null) {
-                                            partidaJogador = new PartidaJogador();
-                                            partidaJogador.setJogadorID(jogador.getJogadorID());
-                                            partidaJogador.setPartidaID(partidaID);
-                                            incluir = true;
+                                                //verifica se tem partida para o jogador
+                                                PartidaJogador partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(jogador.getJogadorID(), partidaID);
+                                                if (partidaJogador == null) {
+                                                    partidaJogador = new PartidaJogador();
+                                                    partidaJogador.setJogadorID(jogador.getJogadorID());
+                                                    partidaJogador.setPartidaID(partidaID);
+                                                    incluir = true;
+                                                }
+
+                                                PartidaJogador partidaJogadorNova = dbs.partidaJogadorDAO().getFromPartidaJogadaByPartidaJogador(partidaID, partidaJogador.getJogadorID());
+                                                if (partidaJogadorNova != null) {
+
+                                                    partidaJogador.setVitoria(partidaJogadorNova.getVitoria());
+                                                    partidaJogador.setDerrota(partidaJogadorNova.getDerrota());
+                                                    partidaJogador.setPontosPerdidos(partidaJogadorNova.getPontosPerdidos());
+                                                    partidaJogador.setPontosGanhos(partidaJogadorNova.getPontosGanhos());
+
+                                                    if (incluir)
+                                                        dbs.partidaJogadorDAO().insert(partidaJogador);
+                                                    else
+                                                        dbs.partidaJogadorDAO().update(partidaJogador);
+
+                                                    qtde++;
+
+                                                }
+
+                                            }
+
+                                            Toast.makeText(getBaseContext(), String.valueOf(qtde) + " estatísticas corrigidas.", Toast.LENGTH_LONG).show();
+
                                         }
-
-                                        PartidaJogador partidaJogadorNova = dbs.partidaJogadorDAO().getFromPartidaJogadaByPartidaJogador(partidaID, partidaJogador.getJogadorID());
-                                        if (partidaJogadorNova != null) {
-
-                                            partidaJogador.setVitoria(partidaJogadorNova.getVitoria());
-                                            partidaJogador.setDerrota(partidaJogadorNova.getDerrota());
-                                            partidaJogador.setPontosPerdidos(partidaJogadorNova.getPontosPerdidos());
-                                            partidaJogador.setPontosGanhos(partidaJogadorNova.getPontosGanhos());
-
-                                            if (incluir)
-                                                dbs.partidaJogadorDAO().insert(partidaJogador);
-                                            else
-                                                dbs.partidaJogadorDAO().update(partidaJogador);
-
-                                            qtde++;
-
-                                        }
-
                                     }
-
-                                    Toast.makeText(getBaseContext(), String.valueOf(qtde) + " estatísticas corrigidas.", Toast.LENGTH_LONG).show();
-
-                                }
-                            }
 
                             ).show();
 
@@ -384,31 +390,39 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-
-
         return true;
     }
 
     private void CarregarIncial() {
 
-
         if (dbs.timeDAO().CountAll() == 0) {
             Time time = new Time();
-            time.setNome("os Patos");
+            time.setNome("Novos");
             dbs.timeDAO().insert(time);
 
             time = new Time();
-            time.setNome("os Marrecos");
+            time.setNome("Velhos");
             dbs.timeDAO().insert(time);
         }
-
         if (dbs.jogadorDAO().CountAll() == 0)
             cargaInicialJogadores();
 
 
+//        if (dbs.timeDAO().CountAll() == 0) {
+//            Time time = new Time();
+//            time.setNome("os Patos");
+//            dbs.timeDAO().insert(time);
+//
+//            time = new Time();
+//            time.setNome("os Marrecos");
+//            dbs.timeDAO().insert(time);
+//        }
+//        if (dbs.jogadorDAO().CountAll() == 0)
+//            cargaInicialJogadoresPM();
+
     }
 
-    private List<Jogador> cargaInicialJogadores() {
+    private List<Jogador> cargaInicialJogadoresPM() {
 
 
         Jogador jogador = new Jogador();
@@ -450,6 +464,54 @@ public class MainActivity extends AppCompatActivity {
         jogador.setOrdem(6);
         jogador.setTimeID(2);
         jogador.setNome("Marrecão");
+        jogador.setAtivo(true);
+        dbs.jogadorDAO().insert(jogador);
+
+        return dbs.jogadorDAO().getAll();
+
+    }
+  private List<Jogador> cargaInicialJogadores() {
+
+
+        Jogador jogador = new Jogador();
+        jogador.setOrdem(1);
+        jogador.setTimeID(1);
+        jogador.setNome("Juliano");
+        jogador.setAtivo(true);
+        dbs.jogadorDAO().insert(jogador);
+
+        jogador = new Jogador();
+        jogador.setOrdem(2);
+        jogador.setTimeID(2);
+        jogador.setNome("Genesio");
+        jogador.setAtivo(true);
+        dbs.jogadorDAO().insert(jogador);
+
+        jogador = new Jogador();
+        jogador.setOrdem(3);
+        jogador.setTimeID(1);
+        jogador.setNome("Eder");
+        jogador.setAtivo(true);
+        dbs.jogadorDAO().insert(jogador);
+
+        jogador = new Jogador();
+        jogador.setOrdem(4);
+        jogador.setTimeID(2);
+        jogador.setNome("Zé");
+        jogador.setAtivo(true);
+        dbs.jogadorDAO().insert(jogador);
+
+        jogador = new Jogador();
+        jogador.setOrdem(5);
+        jogador.setTimeID(1);
+        jogador.setNome("Gustavo");
+        jogador.setAtivo(true);
+        dbs.jogadorDAO().insert(jogador);
+
+        jogador = new Jogador();
+        jogador.setOrdem(6);
+        jogador.setTimeID(2);
+        jogador.setNome("Nelson");
         jogador.setAtivo(true);
         dbs.jogadorDAO().insert(jogador);
 

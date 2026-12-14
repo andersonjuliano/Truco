@@ -46,9 +46,13 @@ public class TimesAdapter extends GenericAdapter<Time, TimesAdapter.ViewHolder> 
 //        Time time = dbs.timeDAO().getTime( Time.getTimeID());
 
         holder.textNomeTime.setText(time.getNome());
+        if (time.getOrdem() > 0)
+            holder.textOrdem.setText(String.valueOf(time.getOrdem()));
+
+
         if (time.isAtivo()) {
             holder.cardTime.setForeground(mContext.getResources().getDrawable(R.drawable.cardview_border_ativo));
-        }else{
+        } else {
 //            holder.cardTime.setForeground(mContext.getResources().getDrawable(R.drawable.cardview_border_inativo));
             holder.cardTime.setForeground(null);
         }
@@ -62,13 +66,14 @@ public class TimesAdapter extends GenericAdapter<Time, TimesAdapter.ViewHolder> 
 
     public class ViewHolder extends GenericViewHolder {
 
-        private TextView textNomeTime;
+        private TextView textNomeTime, textOrdem;
         private CardView cardTime;
 
         public ViewHolder(View itemView) {
             super(itemView);
 
             textNomeTime = itemView.findViewById(R.id.item_time_nome);
+            textOrdem = itemView.findViewById(R.id.item_time_ordem);
             cardTime = itemView.findViewById(R.id.item_card_time);
         }
 
@@ -76,6 +81,7 @@ public class TimesAdapter extends GenericAdapter<Time, TimesAdapter.ViewHolder> 
         public void onClick(View view) {
             TimesAdapter.this.onClick(view, getAdapterPosition());
         }
+
         @Override
         public boolean onLongClick(View view) {
             TimesAdapter.this.onLongClick(view, getAdapterPosition());

@@ -19,12 +19,12 @@ public interface JogadorDAO {
     @Query("SELECT * FROM Jogador WHERE Ativo = 1 ORDER BY JogadorID")
     List<Jogador> getAllAtivos();
 
-    @Query("SELECT JogadorID, TimeID, CASE WHEN Ordem = 0 THEN 99 ELSE Ordem END AS Ordem1, Ordem, Nome, Ativo " +
-            "FROM Jogador ORDER BY  Ordem1")
+    @Query("SELECT JogadorID, TimeID, CASE WHEN Ordem = 0 THEN 99 ELSE Ordem END AS Ordem, Nome, Ativo " +
+            "FROM Jogador ORDER BY  Ordem")
     List<Jogador> getAllOrdem();
 
-    @Query("SELECT JogadorID, TimeID, CASE WHEN Ordem = 0 THEN 99 ELSE Ordem END AS Ordem1, Ordem, Nome, Ativo " +
-            "FROM Jogador WHERE Ativo == 1 ORDER BY  Ordem1")
+    @Query("SELECT JogadorID, TimeID, CASE WHEN Ordem = 0 THEN 99 ELSE Ordem END AS Ordem, Nome, Ativo " +
+            "FROM Jogador WHERE Ativo == 1 ORDER BY  Ordem")
     List<Jogador> getAllAtivosOrdem();
 
     @Query("SELECT * FROM Jogador WHERE Ativo = 1")

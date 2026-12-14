@@ -23,6 +23,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
@@ -46,23 +47,13 @@ public class JogoFragment extends BaseFragment {
     private static final String TAG = JogoFragment.class.getSimpleName();
 
 
-    //private JogoViewModel jogoViewModel;
-    //private FragmentJogoBinding binding;
-
-
-    //private List<Time> times;
-    //private List<Jogador> jogadores;
     private Jogador jogadorPe;
-    //private List<Partida> partidas;
     private Partida partida;
     private int PontoPartida = 1;
-    //private List<PartidaJogador> partidaJogadores;
     private PartidaJogador partidaJogador;
-    //private UltimaPartida ultimaPartida;
     private int QtdeJogadores;
     private long partidaID;
-
-    AppRoomDatabase dbs;
+    private AppRoomDatabase dbs;
 
     private ImageButton buttonVitoriaTime1, buttonVitoriaTime2, buttonDesfazer;
     private Button buttonTrucar;
@@ -71,14 +62,9 @@ public class JogoFragment extends BaseFragment {
 
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
-        //jogoViewModel = new ViewModelProvider(this).get(JogoViewModel.class);
 
         final View root = inflater.inflate(layout.fragment_jogo, container, false);
         dbs = AppRoomDatabase.getDatabase(getContext());
-
-
-        //binding = FragmentJogoinflate(inflater, container, false);
-        //View root = getRoot();
 
         try {
 
@@ -113,20 +99,8 @@ public class JogoFragment extends BaseFragment {
         textPartidas2.setOnLongClickListener(txtVitoria2LongClick);
 
         textJogadorPe.setOnLongClickListener(textJogadorPeLongClick);
-        //buttonNovaPartida.setOnClickListener(buttonNovaPartidaClick);
 
-//        textTime1Nome.setText(partida.getNomeTime1());
-//        textTime2Nome.setText(partida.getNomeTime2());
-//        if (textTime1Nome.getTextColors().equals("")) {
-//            Time time = dbs.timeDAO().getTime(1);
-//            if (time != null)
-//                textTime1Nome.setText(time.getNome());
-//        }
-//        if (textTime2Nome.getTextColors().equals("")) {
-//            Time time = dbs.timeDAO().getTime(2);
-//            if (time != null)
-//                textTime2Nome.setText(time.getNome());
-//        }
+        TooltipCompat.setTooltipText(buttonVitoriaTime1, getContext().getString(R.string.vitoria_time_1));
 
 
         IntentFilter intentFilterNovaPartida = new IntentFilter(Constantes.ACTION_NOVA_PARTIDA);
@@ -143,7 +117,7 @@ public class JogoFragment extends BaseFragment {
 
             if (jogadorPe == null) {
 
-                if (partida != null && partida.getJogadorID() != 0)
+                if (partida.getJogadorID() != 0)
                     jogadorPe = dbs.jogadorDAO().getJogador(partida.getJogadorID());
 
                 if (jogadorPe == null)
@@ -157,21 +131,12 @@ public class JogoFragment extends BaseFragment {
             time = dbs.timeDAO().getTime(partida.getTime2ID());
             if (time != null) {
                 textTime2Nome.setText(time.getNome());
-                partida.setNomeTime2(time.getNome());
             }
-//            if (textTime1Nome.getTextColors().equals("")) {
-//                Time time = dbs.timeDAO().getTime(1);
-//                if (time != null)
-//                    textTime1Nome.setText(time.getNome());
-//            }
-//            if (textTime2Nome.getTextColors().equals("")) {
-//                Time time = dbs.timeDAO().getTime(2);
-//                if (time != null)
-//                    textTime2Nome.setText(time.getNome());
-//            }
+
+
         }
 
-        if (jogadorPe == null || QtdeJogadores == 0) {
+        if (jogadorPe == null || QtdeJogadores == 0 || partida == null) {
 
             Toast.makeText(getActivity(), "Não há lista jogadores definida", Toast.LENGTH_LONG).show();
 
@@ -209,20 +174,36 @@ public class JogoFragment extends BaseFragment {
             partidaJogada.setPontosTime1(partida.getPontosTime1());
             partidaJogada.setPontosTime2(partida.getPontosTime2());
 
-            if (jogadorPe.getTimeID() == 1) {
+
+            if (jogadorPe.getTimeID() == partida.getTime1ID()) {
+                //pé é do time 1 - foi uma vitória
                 partidaJogador.somarVitoria();
                 partidaJogador.somarPontosGanhos(PontoPartida);
                 partidaJogada.setVitoria(true);
             } else {
+                //pé é do time 2 - foi uma derrota
                 partidaJogador.somarDerrota();
                 partidaJogador.somarPontosPerdidos(PontoPartida);
                 partidaJogada.setVitoria(false);
             }
 
-            dbs.partidaJogadaDAO().insert(partidaJogada);
-
-
             partida.SomarPontoTime1(PontoPartida);
+
+            //iniciou uma nova queda, somar a vitoria (time 1) e derrota (time 2)
+            if (partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0) {
+                List<PartidaJogador> objPartidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partida.getPartidaID());
+                for (PartidaJogador p1 : objPartidaJogadorList) {
+                    if (p1.getTimeJogadorID() == partida.getTime1ID()) {
+                        p1.somarQuedasGanhas();
+                    } else {
+                        p1.somarQuedasPerdidas();
+                    }
+                    dbs.partidaJogadorDAO().update(p1);
+                }
+            }
+
+
+            dbs.partidaJogadaDAO().insert(partidaJogada);
 
 
             FinalizaRodada();
@@ -243,17 +224,32 @@ public class JogoFragment extends BaseFragment {
             partidaJogada.setPontosTime1(partida.getPontosTime1());
             partidaJogada.setPontosTime2(partida.getPontosTime2());
 
-            if (jogadorPe.getTimeID() == 2) {
+            if (jogadorPe.getTimeID() == partida.getTime2ID()) {
+                //pé é do time 2 - foi uma vitória
                 partidaJogador.somarVitoria();
                 partidaJogador.somarPontosGanhos(PontoPartida);
                 partidaJogada.setVitoria(true);
             } else {
+                //pé é do time 1 - foi uma derrota
                 partidaJogador.somarDerrota();
                 partidaJogador.somarPontosPerdidos(PontoPartida);
                 partidaJogada.setVitoria(false);
             }
 
             partida.SomarPontoTime2(PontoPartida);
+
+            //iniciou uma nova queda, somar a vitoria (time 2) e derrota (time 1)
+            if (partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0) {
+                List<PartidaJogador> objPartidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partida.getPartidaID());
+                for (PartidaJogador p1 : objPartidaJogadorList) {
+                    if (p1.getTimeJogadorID() == partida.getTime2ID()) {
+                        p1.somarQuedasGanhas();
+                    } else {
+                        p1.somarQuedasPerdidas();
+                    }
+                    dbs.partidaJogadorDAO().update(p1);
+                }
+            }
 
 
             dbs.partidaJogadaDAO().insert(partidaJogada);
@@ -350,6 +346,8 @@ public class JogoFragment extends BaseFragment {
                                 //List<PartidaJogada> partidaJogadaList = dbs.partidaJogadaDAO().getAll();
                                 PartidaJogada partidaJogada = dbs.partidaJogadaDAO().getLast(partidaID);
 
+                                //se os pontos estão zerados, é que iniciou uma nova partida, então será necessário deduzir as quedas
+                                boolean deduzirQuedas = (partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0);
 
                                 //desfaz o ponto
                                 if (partidaJogada != null && partidaJogada.getJogadorID() > 0) {
@@ -374,6 +372,22 @@ public class JogoFragment extends BaseFragment {
                                     dbs.partidaDAO().update(partida);
 
                                     jogadorPe = dbs.jogadorDAO().getJogador(partidaJogada.getJogadorID());
+
+
+                                    //a partida que está sendo deletada, é o início de uma nova, estão corriges as quedas ganhas e perdidas
+                                    if (deduzirQuedas) {
+
+
+                                        List<PartidaJogador> objPartidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partida.getPartidaID());
+                                        for (PartidaJogador p1 : objPartidaJogadorList) {
+                                            if (p1.getTimeJogadorID() == partida.getTime2ID()) {
+                                                p1.somarQuedasGanhas();
+                                            } else {
+                                                p1.somarQuedasPerdidas();
+                                            }
+                                            dbs.partidaJogadorDAO().update(p1);
+                                        }
+                                    }
 
                                     //deleta o historico
                                     dbs.partidaJogadaDAO().delete(partidaJogada);

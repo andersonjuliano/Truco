@@ -41,7 +41,7 @@ public class JogadoresAdapter extends GenericAdapter<Jogador, JogadoresAdapter.V
     @Override
     public void onBindViewHolder(ViewHolder holder, int position) {
         Jogador jogador = mList.get(position);
-        Time time = dbs.timeDAO().getTime( jogador.getTimeID());
+        Time time = dbs.timeDAO().getTime(jogador.getTimeID());
 
         holder.viewNome.setText(jogador.getNome());
         holder.viewNomeTime.setText(" - ");

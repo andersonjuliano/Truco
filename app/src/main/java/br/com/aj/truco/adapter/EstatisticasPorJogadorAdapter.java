@@ -15,13 +15,11 @@ import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogador;
-import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.generic.GenericAdapter;
 import br.com.aj.truco.generic.GenericViewHolder;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
 import br.com.aj.truco.ui.PartidaPontosActivity;
-import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class EstatisticasPorJogadorAdapter extends GenericAdapter<Jogador, EstatisticasPorJogadorAdapter.ViewHolder> {
 
@@ -60,7 +58,7 @@ public class EstatisticasPorJogadorAdapter extends GenericAdapter<Jogador, Estat
         holder.recyclerView.setLayoutManager(linearLayoutManager);
         holder.recyclerView.setHasFixedSize(true);
 
-        PartidasDoJogadorAdapter   adapter = new PartidasDoJogadorAdapter(ctx, partidaJogadores, listClickListener, null);
+        PartidasDoJogadorAdapter adapter = new PartidasDoJogadorAdapter(ctx, partidaJogadores, listClickListener, null);
         holder.recyclerView.setAdapter(adapter);
 
     }
@@ -72,8 +70,8 @@ public class EstatisticasPorJogadorAdapter extends GenericAdapter<Jogador, Estat
             if (object instanceof PartidaJogador) {
 
                 Intent intent = new Intent(ctx, PartidaPontosActivity.class);
-                intent.putExtra(Partida.EXTRA_KEY,  ((PartidaJogador) object).getPartidaID());
-                intent.putExtra(Jogador.EXTRA_KEY,  ((PartidaJogador) object).getJogadorID());
+                intent.putExtra(Partida.EXTRA_KEY, ((PartidaJogador) object).getPartidaID());
+                intent.putExtra(Jogador.EXTRA_KEY, ((PartidaJogador) object).getJogadorID());
                 ctx.startActivity(intent);
 
             }
@@ -95,7 +93,7 @@ public class EstatisticasPorJogadorAdapter extends GenericAdapter<Jogador, Estat
             super(itemView);
 
             viewNome = itemView.findViewById(R.id.estatistica_por_jogador_nome);
-            recyclerView =itemView.findViewById(R.id.estatistica_por_jogador_recycleview);
+            recyclerView = itemView.findViewById(R.id.estatistica_por_jogador_recycleview);
 
         }
 
