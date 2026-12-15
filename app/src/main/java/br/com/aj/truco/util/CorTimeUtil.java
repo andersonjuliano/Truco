@@ -1,6 +1,8 @@
 package br.com.aj.truco.util;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
@@ -44,5 +46,19 @@ public final class CorTimeUtil {
         if (time.getOrdem() == 1 || time.getOrdem() == 2)
             return getCorPorIndice(context, time.getOrdem());
         return 0;
+    }
+
+    /**
+     * Aplica a etiqueta do time (fundo na cor do time e texto branco); sem cor, volta ao visual padrão.
+     */
+    public static void aplicarEtiqueta(TextView textView, int cor, ColorStateList corTextoPadrao) {
+        if (cor != 0) {
+            textView.setBackgroundResource(R.drawable.etiqueta_time);
+            textView.setBackgroundTintList(ColorStateList.valueOf(cor));
+            textView.setTextColor(ContextCompat.getColor(textView.getContext(), R.color.white));
+        } else {
+            textView.setBackground(null);
+            textView.setTextColor(corTextoPadrao);
+        }
     }
 }

@@ -67,13 +67,11 @@ public class EstatisticaFragment extends Fragment {
             binding.time2Nome.setText(partida.getNomeTime2());
             binding.time2Vitorias.setText(String.valueOf(partida.getVitoriaTime2()));
 
-            //nomes dos times na cor de cada time
+            //nomes dos times em etiqueta na cor de cada time
             int corTime1 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime1ID()));
-            if (corTime1 != 0)
-                binding.time1Nome.setTextColor(corTime1);
+            CorTimeUtil.aplicarEtiqueta(binding.time1Nome, corTime1, binding.time1Nome.getTextColors());
             int corTime2 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime2ID()));
-            if (corTime2 != 0)
-                binding.time2Nome.setTextColor(corTime2);
+            CorTimeUtil.aplicarEtiqueta(binding.time2Nome, corTime2, binding.time2Nome.getTextColors());
 
             LinearLayoutManager linearLayoutManager = new LinearLayoutManager(getContext());
             linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);

@@ -57,15 +57,30 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="horizontal">
 
-                                <TextView
-                                    android:id="@+id/time1_nome"
+                                <FrameLayout
                                     android:layout_width="0dp"
                                     android:layout_height="wrap_content"
-                                    android:layout_weight="1"
-                                    android:gravity="center"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"
-                                    tools:text="Novos" />
+                                    android:layout_weight="1">
+
+                                    <!-- etiqueta com a cor do time (fundo e cor do texto aplicados no código) -->
+                                    <TextView
+                                        android:id="@+id/time1_nome"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_gravity="center"
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        android:paddingStart="8dp"
+                                        android:paddingTop="2dp"
+                                        android:paddingEnd="8dp"
+                                        android:paddingBottom="2dp"
+                                        android:textSize="18sp"
+                                        android:textStyle="bold"
+                                        tools:background="@drawable/etiqueta_time"
+                                        tools:backgroundTint="@color/time_cor_1"
+                                        tools:text="Novos"
+                                        tools:textColor="@color/white" />
+                                </FrameLayout>
 
                                 <TextView
                                     android:id="@+id/time1_vitorias"
@@ -116,14 +131,29 @@
                                     android:textStyle="bold"
                                     tools:text="1" />
 
-                                <TextView
-                                    android:id="@+id/time2_nome"
+                                <FrameLayout
                                     android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:gravity="center"
-                                    android:textSize="18sp"
-                                    android:textStyle="bold"
-                                    tools:text="Velhos" />
+                                    android:layout_height="wrap_content">
+
+                                    <!-- etiqueta com a cor do time (fundo e cor do texto aplicados no código) -->
+                                    <TextView
+                                        android:id="@+id/time2_nome"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:layout_gravity="center"
+                                        android:ellipsize="end"
+                                        android:maxLines="1"
+                                        android:paddingStart="8dp"
+                                        android:paddingTop="2dp"
+                                        android:paddingEnd="8dp"
+                                        android:paddingBottom="2dp"
+                                        android:textSize="18sp"
+                                        android:textStyle="bold"
+                                        tools:background="@drawable/etiqueta_time"
+                                        tools:backgroundTint="@color/time_cor_2"
+                                        tools:text="Velhos"
+                                        tools:textColor="@color/white" />
+                                </FrameLayout>
                             </LinearLayout>
 
                             <androidx.recyclerview.widget.RecyclerView

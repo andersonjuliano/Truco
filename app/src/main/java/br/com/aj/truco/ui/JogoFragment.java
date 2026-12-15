@@ -769,15 +769,7 @@ public class JogoFragment extends BaseFragment {
      * Etiqueta do time do pé: fundo na cor do time e texto branco; sem cor, volta ao visual padrão.
      */
     private void AplicarCorTimePe(Time time) {
-        int cor = CorTimeUtil.getCor(getContext(), time);
-        if (cor != 0) {
-            textTimePe.setBackgroundResource(R.drawable.etiqueta_time);
-            textTimePe.setBackgroundTintList(ColorStateList.valueOf(cor));
-            textTimePe.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
-        } else {
-            textTimePe.setBackground(null);
-            textTimePe.setTextColor(corTextoPadraoTimePe);
-        }
+        CorTimeUtil.aplicarEtiqueta(textTimePe, CorTimeUtil.getCor(getContext(), time), corTextoPadraoTimePe);
     }
 
     /**
