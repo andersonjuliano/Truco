@@ -1,0 +1,50 @@
+package br.com.aj.truco.dao;
+
+import androidx.room.Dao;
+import androidx.room.Insert;
+import androidx.room.Query;
+
+import java.util.List;
+
+import br.com.aj.truco.classe.PedidoTruco;
+import br.com.aj.truco.classe.PedidoTrucoResumo;
+
+@Dao
+public interface PedidoTrucoDAO {
+
+    String SELECT_RESUMO = "SELECT JogadorID" +
+            "      ,SUM(Pontos = 3) AS Truco" +
+            "      ,SUM(Pontos = 3 AND Ganhou) AS TrucoGanhos" +
+            "      ,SUM(Pontos = 6) AS Seis" +
+            "      ,SUM(Pontos = 6 AND Ganhou) AS SeisGanhos" +
+            "      ,SUM(Pontos = 9) AS Nove" +
+            "      ,SUM(Pontos = 9 AND Ganhou) AS NoveGanhos" +
+            "      ,SUM(Pontos = 12) AS Doze" +
+            "      ,SUM(Pontos = 12 AND Ganhou) AS DozeGanhos" +
+            " FROM PedidoTruco ";
+
+    @Query(SELECT_RESUMO + " WHERE PartidaID = :partidaID GROUP BY JogadorID")
+    List<PedidoTrucoResumo> getResumoByPartida(long partidaID);
+
+    @Query(SELECT_RESUMO + " WHERE PartidaID IN (:partidasID) GROUP BY JogadorID")
+    List<PedidoTrucoResumo> getResumoByPartidas(List<Long> partidasID);
+
+    @Query(SELECT_RESUMO + " GROUP BY JogadorID")
+    List<PedidoTrucoResumo> getResumoTodos();
+
+    @Query(SELECT_RESUMO + " WHERE PartidaID = :partidaID AND JogadorID = :jogadorID GROUP BY JogadorID")
+    PedidoTrucoResumo getResumo(long partidaID, long jogadorID);
+
+    @Insert
+    long insert(PedidoTruco pedidoTruco);
+
+    @Query("DELETE FROM PedidoTruco WHERE PartidaJogadaID = :partidaJogadaID")
+    void deleteByPartidaJogada(long partidaJogadaID);
+
+    //apaga os pedidos do jogador e os pedidos de mãos que não existem mais
+    @Query("DELETE FROM PedidoTruco WHERE JogadorID = :jogadorID OR PartidaJogadaID NOT IN (SELECT PartidaJogadaID FROM PartidaJogada)")
+    void deleteByJogador(long jogadorID);
+
+    @Query("DELETE FROM PedidoTruco")
+    int deleteAll();
+}

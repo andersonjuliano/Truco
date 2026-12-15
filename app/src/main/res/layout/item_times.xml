@@ -21,15 +21,26 @@
             android:padding="12dp">
 
 
+            <View
+                android:id="@+id/item_time_cor"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:background="@drawable/circulo_cor"
+                android:backgroundTint="@color/time_cor_1"
+                app:layout_constraintBottom_toBottomOf="@id/item_time_nome"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/item_time_nome" />
+
             <TextView
                 android:id="@+id/item_time_nome"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_marginEnd="8dp"
                 android:textSize="32sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@id/item_time_ordem"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintStart_toEndOf="@id/item_time_cor"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="Time Nome" />
 

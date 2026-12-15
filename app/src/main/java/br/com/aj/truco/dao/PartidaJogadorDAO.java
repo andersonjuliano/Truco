@@ -27,7 +27,7 @@ public interface PartidaJogadorDAO {
 
     @Query("SELECT * FROM PartidaJogador " +
             " WHERE PartidaID = :partidaid " +
-            "   AND (Vitoria > 0 OR Derrota>0) ")
+            "   AND (Vitoria > 0 OR Derrota > 0 OR QuedasGanhas > 0 OR QuedasPerdidas > 0) ")
     List<PartidaJogador> getEstatisticaByPartida(long partidaid);
 
 
@@ -89,7 +89,7 @@ public interface PartidaJogadorDAO {
             "      ,SUM(QuedasGanhas) AS QuedasGanhas" +
             "      ,SUM(QuedasPerdidas) AS QuedasPerdidas" +
             " FROM PartidaJogador " +
-            " WHERE (Vitoria > 0 OR Derrota>0) " +
+            " WHERE (Vitoria > 0 OR Derrota > 0 OR QuedasGanhas > 0 OR QuedasPerdidas > 0) " +
             "GROUP BY JogadorID")
     List<PartidaJogador> getAllConsolidado();
 
@@ -106,7 +106,7 @@ public interface PartidaJogadorDAO {
             "      ,SUM(QuedasPerdidas) AS QuedasPerdidas" +
             " FROM PartidaJogador " +
             " WHERE PartidaID in (:partidasID) " +
-            " AND (Vitoria > 0 OR Derrota>0) " +
+            " AND (Vitoria > 0 OR Derrota > 0 OR QuedasGanhas > 0 OR QuedasPerdidas > 0) " +
             "GROUP BY JogadorID")
     List<PartidaJogador> getByPartidas(List<Long> partidasID);
 
@@ -134,7 +134,7 @@ public interface PartidaJogadorDAO {
     @Query("DELETE FROM PartidaJogador WHERE PartidaID  IN (SELECT PartidaID  FROM Partida WHERE (PontosTime1 + PontosTime2 + VitoriaTime1 + VitoriaTime2) = 0 AND PartidaID != :partidaID)")
     int deleteNull(long partidaID);
 
-    @Query("DELETE FROM PartidaJogador WHERE (PontosGanhos + PontosPerdidos + Vitoria + Derrota) = 0")
+    @Query("DELETE FROM PartidaJogador WHERE (PontosGanhos + PontosPerdidos + Vitoria + Derrota + QuedasGanhas + QuedasPerdidas) = 0")
     int deleteZero();
 
 

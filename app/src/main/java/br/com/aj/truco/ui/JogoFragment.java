@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.util.Log;
 import android.util.TypedValue;
@@ -27,6 +28,7 @@ import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -35,10 +37,12 @@ import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogador;
+import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.Constantes;
+import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.LogUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
@@ -51,6 +55,7 @@ public class JogoFragment extends BaseFragment {
     private Partida partida;
     private int PontoPartida = 1;
     private PartidaJogador partidaJogador;
+    private final List<PedidoTruco> pedidosDaMao = new ArrayList<>();
     private int QtdeJogadores;
     private long partidaID;
     private AppRoomDatabase dbs;
@@ -58,6 +63,8 @@ public class JogoFragment extends BaseFragment {
     private ImageButton buttonVitoriaTime1, buttonVitoriaTime2, buttonDesfazer;
     private Button buttonTrucar;
     private TextView textPlacar1, textPlacar2, textPartidas1, textPartidas2, textJogadorPe, textTime1Nome, textTime2Nome, textPontosPartida, textTimePe;
+    //cores originais, usadas quando o time não tem cor
+    private ColorStateList corTextoPadraoTimePe, corTextoPadraoTime1, corTextoPadraoTime2, corPadraoBotaoTime1, corPadraoBotaoTime2;
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -82,6 +89,12 @@ public class JogoFragment extends BaseFragment {
             textTime2Nome = root.findViewById(R.id.text_time2_nome);
             textPontosPartida = root.findViewById(R.id.text_pontosPartida);
             textTimePe = root.findViewById(R.id.text_time_pe);
+
+            corTextoPadraoTimePe = textTimePe.getTextColors();
+            corTextoPadraoTime1 = textTime1Nome.getTextColors();
+            corTextoPadraoTime2 = textTime2Nome.getTextColors();
+            corPadraoBotaoTime1 = buttonVitoriaTime1.getBackgroundTintList();
+            corPadraoBotaoTime2 = buttonVitoriaTime2.getBackgroundTintList();
 
         } catch (Exception e) {
             Log.d(TAG, e.getMessage());
@@ -133,6 +146,7 @@ public class JogoFragment extends BaseFragment {
                 textTime2Nome.setText(time.getNome());
             }
 
+            AplicarCoresTimes();
 
         }
 
@@ -189,21 +203,14 @@ public class JogoFragment extends BaseFragment {
 
             partida.SomarPontoTime1(PontoPartida);
 
-            //iniciou uma nova queda, somar a vitoria (time 1) e derrota (time 2)
+            //fechou a queda: queda ganha para quem está na mesa no time 1 e perdida para o time 2
             if (partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0) {
-                List<PartidaJogador> objPartidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partida.getPartidaID());
-                for (PartidaJogador p1 : objPartidaJogadorList) {
-                    if (p1.getTimeJogadorID() == partida.getTime1ID()) {
-                        p1.somarQuedasGanhas();
-                    } else {
-                        p1.somarQuedasPerdidas();
-                    }
-                    dbs.partidaJogadorDAO().update(p1);
-                }
+                atualizarQuedas(partida.getTime1ID(), 1);
             }
 
 
-            dbs.partidaJogadaDAO().insert(partidaJogada);
+            long partidaJogadaID = dbs.partidaJogadaDAO().insert(partidaJogada);
+            GravarPedidosDaMao(partidaJogadaID, partida.getTime1ID());
 
 
             FinalizaRodada();
@@ -238,21 +245,14 @@ public class JogoFragment extends BaseFragment {
 
             partida.SomarPontoTime2(PontoPartida);
 
-            //iniciou uma nova queda, somar a vitoria (time 2) e derrota (time 1)
+            //fechou a queda: queda ganha para quem está na mesa no time 2 e perdida para o time 1
             if (partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0) {
-                List<PartidaJogador> objPartidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partida.getPartidaID());
-                for (PartidaJogador p1 : objPartidaJogadorList) {
-                    if (p1.getTimeJogadorID() == partida.getTime2ID()) {
-                        p1.somarQuedasGanhas();
-                    } else {
-                        p1.somarQuedasPerdidas();
-                    }
-                    dbs.partidaJogadorDAO().update(p1);
-                }
+                atualizarQuedas(partida.getTime2ID(), 1);
             }
 
 
-            dbs.partidaJogadaDAO().insert(partidaJogada);
+            long partidaJogadaID = dbs.partidaJogadaDAO().insert(partidaJogada);
+            GravarPedidosDaMao(partidaJogadaID, partida.getTime2ID());
 
 
             FinalizaRodada();
@@ -262,28 +262,98 @@ public class JogoFragment extends BaseFragment {
         @Override
         public void onClick(View view) {
 
-            if (PontoPartida == 1) {
-                PontoPartida = 3;
-                buttonTrucar.setText("Seis");
-            } else if (PontoPartida == 3) {
-                PontoPartida = 6;
-                buttonTrucar.setText("Nove");
-            } else if (PontoPartida == 6) {
-                PontoPartida = 9;
-                buttonTrucar.setText("Doze");
-            } else if (PontoPartida == 9) {
-                PontoPartida = 12;
-                buttonTrucar.setText("Voltar");
-            } else if (PontoPartida == 12) {
-                PontoPartida = 1;
-                buttonTrucar.setText("Truco");
+            if (PontoPartida == 12) {
+                //voltar: descarta os pedidos da mão
+                pedidosDaMao.clear();
+                AplicarPontoPartida(1);
+            } else {
+                SelecionarQuemPediu(ProximoPontoPartida(PontoPartida));
             }
-
-//            buttonDesfazer.setVisibility(View.VISIBLE);
-            textPontosPartida.setText(String.valueOf(PontoPartida));
 
         }
     };
+
+    private int ProximoPontoPartida(int ponto) {
+        if (ponto == 1)
+            return PedidoTruco.TRUCO;
+        else if (ponto == 3)
+            return PedidoTruco.SEIS;
+        else if (ponto == 6)
+            return PedidoTruco.NOVE;
+        else
+            return PedidoTruco.DOZE;
+    }
+
+    private void AplicarPontoPartida(int ponto) {
+        PontoPartida = ponto;
+
+        if (PontoPartida == 1)
+            buttonTrucar.setText("Truco");
+        else if (PontoPartida == 3)
+            buttonTrucar.setText("Seis");
+        else if (PontoPartida == 6)
+            buttonTrucar.setText("Nove");
+        else if (PontoPartida == 9)
+            buttonTrucar.setText("Doze");
+        else if (PontoPartida == 12)
+            buttonTrucar.setText("Voltar");
+
+//            buttonDesfazer.setVisibility(View.VISIBLE);
+        textPontosPartida.setText(String.valueOf(PontoPartida));
+    }
+
+    /**
+     * Pergunta quem pediu o truco/seis/nove/doze; ao escolher, registra o pedido da mão e sobe o valor.
+     */
+    private void SelecionarQuemPediu(int proximoPonto) {
+
+        final List<Jogador> jogadoresNaMesa = dbs.jogadorDAO().getJogadoresNaPartida();
+
+        String[] nomes = new String[jogadoresNaMesa.size() + 1];
+        for (int i = 0; i < jogadoresNaMesa.size(); i++)
+            nomes[i] = jogadoresNaMesa.get(i).getNome();
+        nomes[jogadoresNaMesa.size()] = getString(R.string.nao_informar);
+
+        new AlertDialog.Builder(getContext())
+                .setTitle(getString(R.string.quem_pediu, getNomePedido(proximoPonto)))
+                .setItems(nomes, (dialog, which) -> {
+                    if (which < jogadoresNaMesa.size()) {
+                        Jogador jogador = jogadoresNaMesa.get(which);
+                        PedidoTruco pedido = new PedidoTruco();
+                        pedido.setJogadorID(jogador.getJogadorID());
+                        pedido.setTimeID(jogador.getTimeID());
+                        pedido.setPontos(proximoPonto);
+                        pedidosDaMao.add(pedido);
+                    }
+                    AplicarPontoPartida(proximoPonto);
+                })
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
+    }
+
+    private String getNomePedido(int ponto) {
+        if (ponto == PedidoTruco.TRUCO)
+            return getString(R.string.truco);
+        else if (ponto == PedidoTruco.SEIS)
+            return getString(R.string.seis);
+        else if (ponto == PedidoTruco.NOVE)
+            return getString(R.string.nove);
+        else
+            return getString(R.string.doze);
+    }
+
+    /**
+     * Grava os pedidos da mão que acabou de ser marcada, indicando se o time de quem pediu ganhou.
+     */
+    private void GravarPedidosDaMao(long partidaJogadaID, long timeVencedorID) {
+        for (PedidoTruco pedido : pedidosDaMao) {
+            pedido.setPartidaJogadaID(partidaJogadaID);
+            pedido.setPartidaID(partida.getPartidaID());
+            pedido.setGanhou(pedido.getTimeID() == timeVencedorID);
+            dbs.pedidoTrucoDAO().insert(pedido);
+        }
+        pedidosDaMao.clear();
+    }
     private View.OnLongClickListener txtPlacar1LongClick = new View.OnLongClickListener() {
         @Override
         public boolean onLongClick(View v) {
@@ -346,11 +416,14 @@ public class JogoFragment extends BaseFragment {
                                 //List<PartidaJogada> partidaJogadaList = dbs.partidaJogadaDAO().getAll();
                                 PartidaJogada partidaJogada = dbs.partidaJogadaDAO().getLast(partidaID);
 
-                                //se os pontos estão zerados, é que iniciou uma nova partida, então será necessário deduzir as quedas
-                                boolean deduzirQuedas = (partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0);
-
                                 //desfaz o ponto
                                 if (partidaJogada != null && partidaJogada.getJogadorID() > 0) {
+
+                                    //verifica se a jogada que está sendo desfeita fechou uma queda
+                                    long timeVencedorID = getTimeVencedor(partidaJogada);
+                                    int pontosAntes = (timeVencedorID == partida.getTime1ID()) ? partidaJogada.getPontosTime1() : partidaJogada.getPontosTime2();
+                                    boolean deduzirQuedas = (pontosAntes + partidaJogada.getPontos() >= 12);
+
                                     partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(partidaJogada.getJogadorID(), partida.getPartidaID());   //partidaJogadores.stream().filter(x -> x.getJogadorID() == partidaJogada.getJogadorID()).findFirst().orElse(null);
 
 
@@ -374,22 +447,13 @@ public class JogoFragment extends BaseFragment {
                                     jogadorPe = dbs.jogadorDAO().getJogador(partidaJogada.getJogadorID());
 
 
-                                    //a partida que está sendo deletada, é o início de uma nova, estão corriges as quedas ganhas e perdidas
+                                    //a jogada desfeita fechou uma queda: estorna as quedas de quem está na mesa
                                     if (deduzirQuedas) {
-
-
-                                        List<PartidaJogador> objPartidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partida.getPartidaID());
-                                        for (PartidaJogador p1 : objPartidaJogadorList) {
-                                            if (p1.getTimeJogadorID() == partida.getTime2ID()) {
-                                                p1.somarQuedasGanhas();
-                                            } else {
-                                                p1.somarQuedasPerdidas();
-                                            }
-                                            dbs.partidaJogadorDAO().update(p1);
-                                        }
+                                        atualizarQuedas(timeVencedorID, -1);
                                     }
 
-                                    //deleta o historico
+                                    //deleta o historico e os pedidos de truco da mão
+                                    dbs.pedidoTrucoDAO().deleteByPartidaJogada(partidaJogada.getPartidaJogadaID());
                                     dbs.partidaJogadaDAO().delete(partidaJogada);
 
                                     CarregarTela();
@@ -429,6 +493,8 @@ public class JogoFragment extends BaseFragment {
 //                if (jogadorPe == null)
                     jogadorPe = dbs.jogadorDAO().getFirstJogador();
 
+                    pedidosDaMao.clear();
+                    AplicarCoresTimes();
                     CarregarTela();
                 } catch (Exception e) {
                     LogUtil.d(TAG, e.toString());
@@ -585,6 +651,7 @@ public class JogoFragment extends BaseFragment {
             Time time = dbs.timeDAO().getTime(jogadorPe.getTimeID());
             if (time != null)
                 textTimePe.setText(time.getNome());
+            AplicarCorTimePe(time);
         }
     }
 
@@ -600,7 +667,7 @@ public class JogoFragment extends BaseFragment {
                 partidaJogador.setJogadorID(jogadorPe.getJogadorID());
                 partidaJogador.setPartidaID(partida.getPartidaID());
                 //partidaJogador.setTimeJogadorID(jogadorPe.getTimeID());
-                dbs.partidaJogadorDAO().insert(partidaJogador);
+                partidaJogador.setPartidaJogadorID(dbs.partidaJogadorDAO().insert(partidaJogador));
             }
 
             partida.setJogadorID(jogadorPe.getJogadorID());
@@ -610,6 +677,7 @@ public class JogoFragment extends BaseFragment {
             Time time = dbs.timeDAO().getTime(jogadorPe.getTimeID());
             if (time != null)
                 textTimePe.setText(time.getNome());
+            AplicarCorTimePe(time);
 
             textPontosPartida.setText(String.valueOf(PontoPartida));
 
@@ -639,7 +707,103 @@ public class JogoFragment extends BaseFragment {
         }
     }
 
+    /**
+     * Credita (fator = 1) ou estorna (fator = -1) uma queda para os jogadores que estão
+     * na mesa (Ordem > 0), conforme o time atual de cada um.
+     */
+    private void atualizarQuedas(long timeVencedorID, int fator) {
+
+        List<Jogador> jogadoresNaMesa = dbs.jogadorDAO().getJogadoresNaPartida();
+
+        for (Jogador jogador : jogadoresNaMesa) {
+
+            PartidaJogador objPartidaJogador;
+
+            //o pé já está em memória com a mão atual somada, usa o mesmo objeto para não perder a alteração
+            if (partidaJogador != null && partidaJogador.getJogadorID() == jogador.getJogadorID())
+                objPartidaJogador = partidaJogador;
+            else
+                objPartidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(jogador.getJogadorID(), partida.getPartidaID());
+
+            boolean incluir = (objPartidaJogador == null);
+            if (incluir) {
+                objPartidaJogador = new PartidaJogador();
+                objPartidaJogador.setJogadorID(jogador.getJogadorID());
+                objPartidaJogador.setPartidaID(partida.getPartidaID());
+            }
+
+            objPartidaJogador.setTimeJogadorID(jogador.getTimeID());
+
+            if (jogador.getTimeID() == timeVencedorID) {
+                if (fator > 0)
+                    objPartidaJogador.somarQuedasGanhas();
+                else if (objPartidaJogador.getQuedasGanhas() > 0)
+                    objPartidaJogador.deduzirQuedasGanhas();
+            } else {
+                if (fator > 0)
+                    objPartidaJogador.somarQuedasPerdidas();
+                else if (objPartidaJogador.getQuedasPerdidas() > 0)
+                    objPartidaJogador.deduzirQuedasPerdidas();
+            }
+
+            if (incluir)
+                objPartidaJogador.setPartidaJogadorID(dbs.partidaJogadorDAO().insert(objPartidaJogador));
+            else
+                dbs.partidaJogadorDAO().update(objPartidaJogador);
+        }
+    }
+
+    /**
+     * Retorna o time que ganhou a mão registrada na jogada.
+     */
+    private long getTimeVencedor(PartidaJogada partidaJogada) {
+        long timeIDPe = (partidaJogada.getTimeID() == null) ? 0 : partidaJogada.getTimeID();
+
+        if (timeIDPe == partida.getTime1ID())
+            return partidaJogada.isVitoria() ? partida.getTime1ID() : partida.getTime2ID();
+        else
+            return partidaJogada.isVitoria() ? partida.getTime2ID() : partida.getTime1ID();
+    }
+
+    /**
+     * Etiqueta do time do pé: fundo na cor do time e texto branco; sem cor, volta ao visual padrão.
+     */
+    private void AplicarCorTimePe(Time time) {
+        int cor = CorTimeUtil.getCor(getContext(), time);
+        if (cor != 0) {
+            textTimePe.setBackgroundResource(R.drawable.etiqueta_time);
+            textTimePe.setBackgroundTintList(ColorStateList.valueOf(cor));
+            textTimePe.setTextColor(ContextCompat.getColor(getContext(), R.color.white));
+        } else {
+            textTimePe.setBackground(null);
+            textTimePe.setTextColor(corTextoPadraoTimePe);
+        }
+    }
+
+    /**
+     * Nomes dos times (acima dos placares) e botões de vitória na cor de cada time.
+     */
+    private void AplicarCoresTimes() {
+        if (partida == null)
+            return;
+
+        AplicarCorTime(dbs.timeDAO().getTime(partida.getTime1ID()), textTime1Nome, buttonVitoriaTime1, corTextoPadraoTime1, corPadraoBotaoTime1);
+        AplicarCorTime(dbs.timeDAO().getTime(partida.getTime2ID()), textTime2Nome, buttonVitoriaTime2, corTextoPadraoTime2, corPadraoBotaoTime2);
+    }
+
+    private void AplicarCorTime(Time time, TextView textNome, ImageButton botaoVitoria, ColorStateList corTextoPadrao, ColorStateList corBotaoPadrao) {
+        int cor = CorTimeUtil.getCor(getContext(), time);
+        if (cor != 0) {
+            textNome.setTextColor(cor);
+            botaoVitoria.setBackgroundTintList(ColorStateList.valueOf(cor));
+        } else {
+            textNome.setTextColor(corTextoPadrao);
+            botaoVitoria.setBackgroundTintList(corBotaoPadrao);
+        }
+    }
+
     private void FinalizaRodada() {
+        pedidosDaMao.clear();
         PontoPartida = 1;
         buttonTrucar.setText("Truco");
 

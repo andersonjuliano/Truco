@@ -18,6 +18,7 @@ import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogador;
+import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.Time;
 
 
@@ -26,7 +27,8 @@ import br.com.aj.truco.classe.Time;
         PartidaJogada.class,
         Time.class,
         Partida.class,
-        PartidaJogador.class},
+        PartidaJogador.class,
+        PedidoTruco.class},
         version = AppRoomDatabase.DBVERSION
         //verificar se precisa mesmo de autoMigrations
         //, autoMigrations = {@AutoMigration(from = 6, to = 7), @AutoMigration(from = 7, to = 8), @AutoMigration(from = 8, to = 9), @AutoMigration(from = 9, to = 10)}
@@ -43,11 +45,13 @@ public abstract class AppRoomDatabase extends RoomDatabase {
 
     public abstract PartidaJogadorDAO partidaJogadorDAO();
 
+    public abstract PedidoTrucoDAO pedidoTrucoDAO();
+
     private static volatile AppRoomDatabase INSTANCE;
     //static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
     static final ExecutorService databaseWriteExecutor = Executors.newSingleThreadExecutor();
 
-    public static final int DBVERSION = 11;
+    public static final int DBVERSION = 14;
     public static final String DATABASE_NAME = "truco-db.db";
     private final MutableLiveData<Boolean> mIsDatabaseCreated = new MutableLiveData<>();
 
@@ -80,6 +84,9 @@ public abstract class AppRoomDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_8_9)
                             .addMigrations(MIGRATION_9_10)
                             .addMigrations(MIGRATION_10_11)
+                            .addMigrations(MIGRATION_11_12)
+                            .addMigrations(MIGRATION_12_13)
+                            .addMigrations(MIGRATION_13_14)
                             // .fallbackToDestructiveMigration()
                             .allowMainThreadQueries()
                             .build();
@@ -132,6 +139,39 @@ public abstract class AppRoomDatabase extends RoomDatabase {
             database.execSQL("ALTER TABLE 'PartidaJogador' ADD COLUMN 'QuedasGanhas' INTEGER NOT NULL DEFAULT 0");
             database.execSQL("ALTER TABLE 'PartidaJogador' ADD COLUMN 'QuedasPerdidas' INTEGER NOT NULL DEFAULT 0");
 
+        }
+    };
+
+    /**
+     * Versão 12: sem alteração de estrutura. Zera as quedas gravadas até aqui, pois estavam
+     * incorretas (TimeJogadorID não era gravado). A contagem correta começa a partir desta versão.
+     */
+    static final Migration MIGRATION_11_12 = new Migration(11, 12) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("UPDATE PartidaJogador SET QuedasGanhas = 0, QuedasPerdidas = 0");
+        }
+    };
+
+    /**
+     * Versão 13: nova tabela PedidoTruco, com quem pediu truco, seis, nove ou doze em cada mão.
+     */
+    static final Migration MIGRATION_12_13 = new Migration(12, 13) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `PedidoTruco` (`PedidoTrucoID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`PartidaJogadaID` INTEGER NOT NULL, `PartidaID` INTEGER NOT NULL, `JogadorID` INTEGER NOT NULL, " +
+                    "`TimeID` INTEGER NOT NULL, `Pontos` INTEGER NOT NULL, `Ganhou` INTEGER NOT NULL)");
+        }
+    };
+
+    /**
+     * Versão 14: cor do time (posição na paleta; 0 = sem cor escolhida, usa a cor padrão pela ordem).
+     */
+    static final Migration MIGRATION_13_14 = new Migration(13, 14) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE 'Time' ADD COLUMN 'Cor' INTEGER NOT NULL DEFAULT 0");
         }
     };
 }

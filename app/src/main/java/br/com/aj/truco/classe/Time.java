@@ -48,4 +48,16 @@ public class Time {
         Ordem = pOrdem;
     }
     //endregion
+
+    //region versão 14
+    private int Cor;   // posição na paleta (1..8); 0 = sem cor escolhida
+
+    public int getCor() {
+        return Cor;
+    }
+
+    public void setCor(int cor) {
+        Cor = cor;
+    }
+    //endregion
 }

@@ -1,10 +1,13 @@
 package br.com.aj.truco.ui;
 
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -21,6 +24,7 @@ import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentTimesBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
+import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 
@@ -31,6 +35,7 @@ public class TimesFragment extends Fragment {
     private TimesAdapter adapter;
     private AppRoomDatabase dbs;
     private Time timeNovo;
+    private int corSelecionada;
 
 
     @Override
@@ -69,6 +74,42 @@ public class TimesFragment extends Fragment {
         List<Time> objTimes = dbs.timeDAO().getAll();
         adapter = new TimesAdapter(getActivity(), objTimes, listClickListener, listLongClickListener);
         recyclerView.setAdapter(adapter);
+    }
+
+    /**
+     * Monta os círculos da paleta; a cor selecionada mostra o ✓. Tocar na selecionada tira a seleção
+     * (o time volta a usar a cor padrão pela ordem).
+     */
+    private void montarCores() {
+        LinearLayout layoutCores = binding.timesCores;
+        layoutCores.removeAllViews();
+
+        float densidade = getResources().getDisplayMetrics().density;
+        int tamanho = (int) (36 * densidade);
+        int margem = (int) (6 * densidade);
+        int espaco = (int) (6 * densidade);
+
+        for (int indice = 1; indice <= CorTimeUtil.CORES.length; indice++) {
+            final int cor = indice;
+
+            ImageView circulo = new ImageView(getContext());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(tamanho, tamanho);
+            params.setMarginStart(margem);
+            circulo.setLayoutParams(params);
+            circulo.setPadding(espaco, espaco, espaco, espaco);
+            circulo.setBackgroundResource(R.drawable.circulo_cor);
+            circulo.setBackgroundTintList(ColorStateList.valueOf(CorTimeUtil.getCorPorIndice(getContext(), cor)));
+            circulo.setContentDescription(getString(R.string.cor) + " " + cor);
+            if (cor == corSelecionada)
+                circulo.setImageResource(R.drawable.baseline_check_24);
+
+            circulo.setOnClickListener(v -> {
+                corSelecionada = (corSelecionada == cor) ? 0 : cor;
+                montarCores();
+            });
+
+            layoutCores.addView(circulo);
+        }
     }
 
     private RecyclerViewListenerHack.OnClickListener listClickListener = new RecyclerViewListenerHack.OnClickListener<Time>() {
@@ -116,6 +157,8 @@ public class TimesFragment extends Fragment {
             timeNovo = time;
             binding.timesNovoTime.setVisibility(View.VISIBLE);
             binding.timesNome.setText(timeNovo.getNome());
+            corSelecionada = timeNovo.getCor();
+            montarCores();
         }
     };
 
@@ -125,6 +168,8 @@ public class TimesFragment extends Fragment {
             timeNovo = new Time();
             binding.timesNome.setText("");
             binding.timesNovoTime.setVisibility(View.VISIBLE);
+            corSelecionada = 0;
+            montarCores();
             binding.timesDeletar.setVisibility(View.GONE);
         }
     };
@@ -136,6 +181,7 @@ public class TimesFragment extends Fragment {
                 timeNovo = new Time();
 
             timeNovo.setNome(binding.timesNome.getText().toString());
+            timeNovo.setCor(corSelecionada);
 
             if (timeNovo.getTimeID() == 0) {
                 dbs.timeDAO().insert(timeNovo);

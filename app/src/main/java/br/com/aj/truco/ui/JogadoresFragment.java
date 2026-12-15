@@ -110,6 +110,7 @@ public class JogadoresFragment extends Fragment {
         dbs.jogadorDAO().delete(jogadorNovo);
         dbs.partidaJogadorDAO().deleteByJogador(jogadorNovo.getJogadorID());
         dbs.partidaJogadaDAO().deleteByJogador(jogadorNovo.getJogadorID());
+        dbs.pedidoTrucoDAO().deleteByJogador(jogadorNovo.getJogadorID());
 
         carregar();
         jogadorNovo = new Jogador();

@@ -35,6 +35,16 @@
     <color name="borderInativo">@color/cinza_20</color>
     <color name="borderAtivo">@color/purple_500</color>
 
+    <!-- paleta das cores dos times (Time.Cor = 1..8) -->
+    <color name="time_cor_1">#43A047</color> <!-- verde -->
+    <color name="time_cor_2">#F57C00</color> <!-- laranja -->
+    <color name="time_cor_3">#8E24AA</color> <!-- roxo -->
+    <color name="time_cor_4">#00897B</color> <!-- azul-petróleo -->
+    <color name="time_cor_5">#8D6E63</color> <!-- marrom -->
+    <color name="time_cor_6">#D81B60</color> <!-- rosa -->
+    <color name="time_cor_7">#3949AB</color> <!-- índigo -->
+    <color name="time_cor_8">#607D8B</color> <!-- cinza-azulado -->
+
 
 
 

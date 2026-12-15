@@ -5,6 +5,8 @@ import androidx.room.Entity;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
+import java.util.List;
+
 ///Guarda a quantidade de vitórias e derrotas (pontos e quedas) do jogar na partida
 @Entity
 public class PartidaJogador {
@@ -121,6 +123,39 @@ public class PartidaJogador {
 
     public int SaldoVitorias() {
         return Vitoria - Derrota;
+    }
+
+    public int SaldoQuedas() {
+        return QuedasGanhas - QuedasPerdidas;
+    }
+
+    /**
+     * Indica se houve troca de integrantes nos times da partida: sem troca, todos os jogadores
+     * têm as mesmas quedas (ganhas/perdidas) do seu time, ou seja, (X, Y) ou (Y, X).
+     */
+    public static boolean houveTrocaDeIntegrantes(List<PartidaJogador> partidaJogadores) {
+        if (partidaJogadores == null || partidaJogadores.isEmpty())
+            return false;
+
+        int ganhas = partidaJogadores.get(0).getQuedasGanhas();
+        int perdidas = partidaJogadores.get(0).getQuedasPerdidas();
+
+        for (PartidaJogador p : partidaJogadores) {
+            boolean mesmoTime = (p.getQuedasGanhas() == ganhas && p.getQuedasPerdidas() == perdidas);
+            boolean timeAdversario = (p.getQuedasGanhas() == perdidas && p.getQuedasPerdidas() == ganhas);
+            if (!mesmoTime && !timeAdversario)
+                return true;
+        }
+        return false;
+    }
+
+    /**
+     * Indica se algum jogador da lista tem quedas registradas.
+     */
+    public static boolean temQuedas(List<PartidaJogador> partidaJogadores) {
+        if (partidaJogadores == null)
+            return false;
+        return partidaJogadores.stream().anyMatch(p -> p.getQuedasGanhas() > 0 || p.getQuedasPerdidas() > 0);
     }
 
     public int getQuedasGanhas() {

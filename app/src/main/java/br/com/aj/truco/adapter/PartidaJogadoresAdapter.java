@@ -8,11 +8,14 @@ import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.PartidaJogador;
+import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.generic.GenericAdapter;
 import br.com.aj.truco.generic.GenericViewHolder;
@@ -22,6 +25,20 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
 
     AppRoomDatabase dbs;
     Context mcontext;
+    private boolean mostrarQuedas = false;
+
+    public void setMostrarQuedas(boolean mostrarQuedas) {
+        this.mostrarQuedas = mostrarQuedas;
+    }
+
+    private final Map<Long, PedidoTrucoResumo> pedidos = new HashMap<>();
+
+    public void setPedidos(List<PedidoTrucoResumo> resumos) {
+        pedidos.clear();
+        if (resumos != null)
+            for (PedidoTrucoResumo resumo : resumos)
+                pedidos.put(resumo.JogadorID, resumo);
+    }
 
     public PartidaJogadoresAdapter(Context context, List<PartidaJogador> objects) {
         super(context, objects);
@@ -78,7 +95,33 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         else if ((partidaJogador.SaldoVitorias()) > 0)
             holder.viewPartidasSaldo.setTextColor(textColorPositivo);
 
+        preencherPedidos(holder, pedidos.get(partidaJogador.getJogadorID()));
 
+        holder.layoutQuedas.setVisibility(mostrarQuedas ? View.VISIBLE : View.GONE);
+        holder.viewQuedasVitoria.setText(String.valueOf(partidaJogador.getQuedasGanhas()));
+        holder.viewQuedasDerrota.setText(String.valueOf(partidaJogador.getQuedasPerdidas()));
+        holder.viewQuedasSaldo.setText(String.valueOf(partidaJogador.SaldoQuedas()));
+        if (partidaJogador.SaldoQuedas() < 0)
+            holder.viewQuedasSaldo.setTextColor(textColorNegativo);
+        else if (partidaJogador.SaldoQuedas() > 0)
+            holder.viewQuedasSaldo.setTextColor(textColorPositivo);
+
+
+    }
+
+    /**
+     * Mostra os pedidos (ganhos/pedidos) de truco, seis, nove e doze; esconde o bloco se não houver pedidos.
+     */
+    private void preencherPedidos(ViewHolder holder, PedidoTrucoResumo resumo) {
+        boolean temPedidos = (resumo != null && resumo.temPedidos());
+        holder.layoutPedidos.setVisibility(temPedidos ? View.VISIBLE : View.GONE);
+        if (!temPedidos)
+            return;
+
+        holder.viewPedidosTruco.setText(mcontext.getString(R.string.pedidos_valor, resumo.TrucoGanhos, resumo.Truco));
+        holder.viewPedidosSeis.setText(mcontext.getString(R.string.pedidos_valor, resumo.SeisGanhos, resumo.Seis));
+        holder.viewPedidosNove.setText(mcontext.getString(R.string.pedidos_valor, resumo.NoveGanhos, resumo.Nove));
+        holder.viewPedidosDoze.setText(mcontext.getString(R.string.pedidos_valor, resumo.DozeGanhos, resumo.Doze));
     }
 
     @Override
@@ -88,7 +131,9 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
 
     public class ViewHolder extends GenericViewHolder {
 
-        private TextView viewNomeJogador, viewPontosVitoria, viewPontosDerrota, viewPontosSaldo, viewPartidasVitoria, viewPartidasDerrota, viewPartidasSaldo;
+        private TextView viewNomeJogador, viewPontosVitoria, viewPontosDerrota, viewPontosSaldo, viewPartidasVitoria, viewPartidasDerrota, viewPartidasSaldo, viewQuedasVitoria, viewQuedasDerrota, viewQuedasSaldo;
+        private View layoutQuedas, layoutPedidos;
+        private TextView viewPedidosTruco, viewPedidosSeis, viewPedidosNove, viewPedidosDoze;
 
 
         public ViewHolder(View itemView) {
@@ -103,6 +148,17 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
             viewPartidasVitoria = itemView.findViewById(R.id.item_partida_partidas_vitoria);
             viewPartidasDerrota = itemView.findViewById(R.id.item_partida_partidas_derrota);
             viewPartidasSaldo = itemView.findViewById(R.id.item_partida_partidas_saldo);
+
+            layoutQuedas = itemView.findViewById(R.id.item_partida_quedas);
+
+            layoutPedidos = itemView.findViewById(R.id.item_partida_pedidos);
+            viewPedidosTruco = itemView.findViewById(R.id.item_partida_pedidos_truco);
+            viewPedidosSeis = itemView.findViewById(R.id.item_partida_pedidos_seis);
+            viewPedidosNove = itemView.findViewById(R.id.item_partida_pedidos_nove);
+            viewPedidosDoze = itemView.findViewById(R.id.item_partida_pedidos_doze);
+            viewQuedasVitoria = itemView.findViewById(R.id.item_partida_quedas_vitoria);
+            viewQuedasDerrota = itemView.findViewById(R.id.item_partida_quedas_derrota);
+            viewQuedasSaldo = itemView.findViewById(R.id.item_partida_quedas_saldo);
 
         }
 

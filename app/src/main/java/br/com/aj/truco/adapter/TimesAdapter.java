@@ -2,6 +2,7 @@ package br.com.aj.truco.adapter;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -16,6 +17,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.generic.GenericAdapter;
 import br.com.aj.truco.generic.GenericViewHolder;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
+import br.com.aj.truco.util.CorTimeUtil;
 
 public class TimesAdapter extends GenericAdapter<Time, TimesAdapter.ViewHolder> {
 
@@ -49,6 +51,15 @@ public class TimesAdapter extends GenericAdapter<Time, TimesAdapter.ViewHolder> 
         if (time.getOrdem() > 0)
             holder.textOrdem.setText(String.valueOf(time.getOrdem()));
 
+        //círculo com a cor do time; sem cor, fica oculto (mantendo o espaço para alinhar os nomes)
+        int cor = CorTimeUtil.getCor(mContext, time);
+        if (cor != 0) {
+            holder.viewCor.setBackgroundTintList(ColorStateList.valueOf(cor));
+            holder.viewCor.setVisibility(View.VISIBLE);
+        } else {
+            holder.viewCor.setVisibility(View.INVISIBLE);
+        }
+
 
         if (time.isAtivo()) {
             holder.cardTime.setForeground(mContext.getResources().getDrawable(R.drawable.cardview_border_ativo));
@@ -68,6 +79,7 @@ public class TimesAdapter extends GenericAdapter<Time, TimesAdapter.ViewHolder> 
 
         private TextView textNomeTime, textOrdem;
         private CardView cardTime;
+        private View viewCor;
 
         public ViewHolder(View itemView) {
             super(itemView);
@@ -75,6 +87,7 @@ public class TimesAdapter extends GenericAdapter<Time, TimesAdapter.ViewHolder> 
             textNomeTime = itemView.findViewById(R.id.item_time_nome);
             textOrdem = itemView.findViewById(R.id.item_time_ordem);
             cardTime = itemView.findViewById(R.id.item_card_time);
+            viewCor = itemView.findViewById(R.id.item_time_cor);
         }
 
         @Override

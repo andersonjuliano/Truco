@@ -14,6 +14,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.generic.GenericAdapter;
 import br.com.aj.truco.generic.GenericViewHolder;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
+import br.com.aj.truco.util.CorTimeUtil;
 
 
 public class JogadoresAdapter extends GenericAdapter<Jogador, JogadoresAdapter.ViewHolder> {
@@ -49,8 +50,21 @@ public class JogadoresAdapter extends GenericAdapter<Jogador, JogadoresAdapter.V
         if (time != null)
             holder.viewNomeTime.setText(time.getNome());
 
+        //faixa com a cor do time; sem time ou sem cor, fica oculta (mantendo o alinhamento)
+        int cor = CorTimeUtil.getCor(mContext, time);
+        if (cor != 0) {
+            holder.viewCorTime.setBackgroundColor(cor);
+            holder.viewCorTime.setVisibility(View.VISIBLE);
+        } else {
+            holder.viewCorTime.setVisibility(View.INVISIBLE);
+        }
 
-        holder.viewSequencia.setText(String.valueOf(jogador.getOrdem()));
+
+        //fora da partida (Ordem 0, ou 99 nas consultas que ordenam esses jogadores por último): mostra "-"
+        if (jogador.getOrdem() > 0 && jogador.getOrdem() != 99)
+            holder.viewSequencia.setText(String.valueOf(jogador.getOrdem()));
+        else
+            holder.viewSequencia.setText(R.string.sem_posicao);
 
     }
 
@@ -62,6 +76,7 @@ public class JogadoresAdapter extends GenericAdapter<Jogador, JogadoresAdapter.V
     public class ViewHolder extends GenericViewHolder {
 
         private TextView viewNome, viewSequencia, viewNomeTime;
+        private View viewCorTime;
 
 
         public ViewHolder(View itemView) {
@@ -70,6 +85,7 @@ public class JogadoresAdapter extends GenericAdapter<Jogador, JogadoresAdapter.V
             viewNome = itemView.findViewById(R.id.item_nome_jogador);
             viewSequencia = itemView.findViewById(R.id.item_sequencia_jogador);
             viewNomeTime = itemView.findViewById(R.id.item_time_jogador);
+            viewCorTime = itemView.findViewById(R.id.item_jogador_cor_time);
         }
 
         @Override

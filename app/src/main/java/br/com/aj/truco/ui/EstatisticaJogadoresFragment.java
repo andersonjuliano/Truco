@@ -64,6 +64,8 @@ public class EstatisticaJogadoresFragment extends BaseFragment {
         recyclerView.setHasFixedSize(true);
 
         adapter = new PartidaJogadoresAdapter(activity, partidaJogadores, listClickListener, null);
+        adapter.setMostrarQuedas(PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores));
+        adapter.setPedidos(dbs.pedidoTrucoDAO().getResumoByPartida(partidaID));
         recyclerView.setAdapter(adapter);
 
         return rootView;

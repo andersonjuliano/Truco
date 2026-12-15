@@ -359,6 +359,7 @@ public class MainActivity extends AppCompatActivity {
                         .setNegativeButton("Cancelar", null)
                         .setPositiveButton("OK", (dialogInterface, i) -> {
 
+                            dbs.pedidoTrucoDAO().deleteAll();
                             dbs.partidaJogadaDAO().deleteAll();
                             dbs.partidaDAO().deleteAll();
                             dbs.partidaJogadorDAO().deleteAll();

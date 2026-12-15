@@ -34,21 +34,27 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
+            <!-- etiqueta com a cor do time do pé (fundo e cor do texto aplicados no código) -->
             <TextView
                 android:id="@+id/text_time_pe"
-                android:layout_width="match_parent"
-                android:layout_height="30dp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:minHeight="30dp"
+                android:paddingTop="2dp"
+                android:paddingBottom="2dp"
                 android:layout_marginStart="8dp"
-                android:autoSizeMinTextSize="6sp"
-                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
                 android:gravity="center_vertical"
                 android:maxLines="1"
                 android:paddingStart="8dp"
-                android:paddingEnd="0dp"
-                android:textSize="24sp"
+                android:paddingEnd="8dp"
+                android:textSize="22sp"
                 android:textStyle="bold"
-                app:autoSizeStepGranularity="1sp"
-                tools:text="Time 1 " />
+                tools:background="@drawable/etiqueta_time"
+                tools:backgroundTint="@color/time_cor_1"
+                tools:text="Time 1"
+                tools:textColor="@color/white" />
         </LinearLayout>
 
         <TextView

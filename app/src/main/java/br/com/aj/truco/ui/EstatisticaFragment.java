@@ -25,10 +25,12 @@ import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogador;
+import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.PartidaSelecao;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentEstatisticaBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
+import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class EstatisticaFragment extends Fragment {
@@ -64,6 +66,14 @@ public class EstatisticaFragment extends Fragment {
             binding.time1Vitorias.setText(String.valueOf(partida.getVitoriaTime1()));
             binding.time2Nome.setText(partida.getNomeTime2());
             binding.time2Vitorias.setText(String.valueOf(partida.getVitoriaTime2()));
+
+            //nomes dos times na cor de cada time
+            int corTime1 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime1ID()));
+            if (corTime1 != 0)
+                binding.time1Nome.setTextColor(corTime1);
+            int corTime2 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime2ID()));
+            if (corTime2 != 0)
+                binding.time2Nome.setTextColor(corTime2);
 
             LinearLayoutManager linearLayoutManager = new LinearLayoutManager(getContext());
             linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
@@ -101,6 +111,8 @@ public class EstatisticaFragment extends Fragment {
         recyclerView.setHasFixedSize(true);
 
         adapter = new PartidaJogadoresAdapter(activity, partidaJogadores, listClickListener, null);
+        adapter.setMostrarQuedas(PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores));
+        adapter.setPedidos(dbs.pedidoTrucoDAO().getResumoByPartida(partidaID));
         recyclerView.setAdapter(adapter);
 
         binding.estatisticaPartidaText.setOnClickListener(new View.OnClickListener() {
@@ -144,12 +156,15 @@ public class EstatisticaFragment extends Fragment {
 
                         List<Long> partidas = new ArrayList<>();
                         List<PartidaJogador> partidaJogadores = new ArrayList<>();
+                        List<PedidoTrucoResumo> pedidos = new ArrayList<>();
                         boolean todos = false;
+                        boolean consolidado = false;
                         String titulo = "";
                         for (int i = 0; i < arrayPartidasSelecionadas.getCount(); i++) {
                             if (arrayPartidasSelecionadas.getItem(i).Selecionada) {
                                 if (arrayPartidasSelecionadas.getItem(i).PartidaID == 0) {
                                     partidaJogadores = dbs.partidaJogadorDAO().getAllConsolidado();
+                                    pedidos = dbs.pedidoTrucoDAO().getResumoTodos();
                                     todos = true;
                                     titulo = "Todas as partidas";
                                     break;
@@ -162,10 +177,13 @@ public class EstatisticaFragment extends Fragment {
                         if (!todos) {
                             if (partidas.stream().count() == 1) {
                                 partidaJogadores = dbs.partidaJogadorDAO().getEstatisticaByPartida(partidas.get(0));
+                                pedidos = dbs.pedidoTrucoDAO().getResumoByPartida(partidas.get(0));
                             } else if (partidas.stream().count() > 0) {
                                 partidaJogadores = dbs.partidaJogadorDAO().getByPartidas(partidas);
+                                pedidos = dbs.pedidoTrucoDAO().getResumoByPartidas(partidas);
                                 if (partidas.stream().count() > 1) {
                                     titulo = "Partidas Selecionadas";
+                                    consolidado = true;
                                 }
                             } else {
                                 long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
@@ -174,6 +192,7 @@ public class EstatisticaFragment extends Fragment {
                                     titulo = "Partida: " + partida.getTitulo();
 
                                 partidaJogadores = dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID);
+                                pedidos = dbs.pedidoTrucoDAO().getResumoByPartida(partidaID);
                             }
                         }
 
@@ -181,6 +200,12 @@ public class EstatisticaFragment extends Fragment {
                         if (partidaJogadores != null && partidaJogadores.stream().count() > 0) {
                             binding.estatisticaPartidaText.setText(titulo);
                             adapter = new PartidaJogadoresAdapter(activity, partidaJogadores, listClickListener, null);
+                            //várias partidas não têm um time de referência: mostra se alguém tem quedas
+                            boolean consolidadoOuTodos = consolidado || todos;
+                            adapter.setMostrarQuedas(consolidadoOuTodos
+                                    ? PartidaJogador.temQuedas(partidaJogadores)
+                                    : PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores));
+                            adapter.setPedidos(pedidos);
                             recyclerView.setAdapter(adapter);
                         }
                     }
