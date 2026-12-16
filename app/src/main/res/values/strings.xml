@@ -73,6 +73,11 @@
     <string name="estilo_preenchido">Preenchido</string>
     <string name="estilo_borda">Só a borda</string>
     <string name="narrar_placar">Narrar placar</string>
+    <string name="vibrar_queda">Vibrar ao fechar a queda</string>
+    <string name="marcar_pedidos">Marcar quem pediu truco</string>
+    <string name="marcar_pedidos_resumo">Pergunta quem pediu truco, seis, nove ou doze</string>
+    <string name="aviso_queda">🏆 %1$s fechou a queda! Quedas: %2$d x %3$d</string>
+    <string name="aviso_queda_empate">🏆 %1$s fechou a queda! Quedas empatadas: %2$d x %3$d</string>
     <string name="narrar_desligado">Desligado</string>
     <string name="narrar_quedas">Só quedas</string>
     <string name="narrar_mao_de_onze_opcao">Mão de onze</string>

@@ -30,6 +30,9 @@ public class SharedPreferencesUtil {
     public static final String ESTILO_PLACAR_BORDA = "borda";
     //narração do placar (ListPreference)
     public static final String KEY_NARRAR_PLACAR = "KEY_NARRAR_PLACAR";
+    //placar: vibrar ao fechar a queda e perguntar quem pediu truco (ambos ligados por padrão)
+    public static final String KEY_VIBRAR_QUEDA = "KEY_VIBRAR_QUEDA";
+    public static final String KEY_MARCAR_PEDIDOS = "KEY_MARCAR_PEDIDOS";
     public static final String NARRAR_DESLIGADO = "desligado";
     public static final String NARRAR_QUEDAS = "quedas";
     public static final String NARRAR_MAO_DE_ONZE = "mao_de_onze";

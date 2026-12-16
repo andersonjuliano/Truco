@@ -64,6 +64,17 @@
             app:title="@string/narrar_placar"
             app:useSimpleSummaryProvider="true" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="KEY_VIBRAR_QUEDA"
+            app:title="@string/vibrar_queda" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="KEY_MARCAR_PEDIDOS"
+            app:summary="@string/marcar_pedidos_resumo"
+            app:title="@string/marcar_pedidos" />
+
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/backup_header">

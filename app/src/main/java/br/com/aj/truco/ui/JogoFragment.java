@@ -11,6 +11,8 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.os.VibrationEffect;
+import android.os.VibratorManager;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -28,6 +30,8 @@ import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.navigation.Navigation;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -218,8 +222,11 @@ public class JogoFragment extends BaseFragment {
             GravarPedidosDaMao(partidaJogadaID, partida.getTime1ID());
 
 
+            boolean fechouQueda = partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0;
             FinalizaRodada();
             NarrarMao(antes1, antes2, true);
+            if (fechouQueda)
+                AvisarQueda(true);
         }
     };
     private View.OnClickListener btnVitoriaTime2 = new View.OnClickListener() {
@@ -262,8 +269,11 @@ public class JogoFragment extends BaseFragment {
             GravarPedidosDaMao(partidaJogadaID, partida.getTime2ID());
 
 
+            boolean fechouQueda = partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0;
             FinalizaRodada();
             NarrarMao(antes1, antes2, false);
+            if (fechouQueda)
+                AvisarQueda(false);
         }
     };
     private View.OnClickListener btnTruco = new View.OnClickListener() {
@@ -274,8 +284,11 @@ public class JogoFragment extends BaseFragment {
                 //voltar: descarta os pedidos da mão
                 pedidosDaMao.clear();
                 AplicarPontoPartida(1);
-            } else {
+            } else if (MarcarPedidos()) {
                 SelecionarQuemPediu(ProximoPontoPartida(PontoPartida));
+            } else {
+                //"Marcar quem pediu" desligado: sobe o valor direto, como "Não informar"
+                AplicarPontoPartida(ProximoPontoPartida(PontoPartida));
             }
 
         }
@@ -860,6 +873,50 @@ public class JogoFragment extends BaseFragment {
     private void PrepararNarrador() {
         if (narrador == null && !SharedPreferencesUtil.NARRAR_DESLIGADO.equals(OpcaoNarrar()))
             narrador = new NarradorUtil(requireContext());
+    }
+
+    private boolean MarcarPedidos() {
+        return SharedPreferencesUtil.getAppSharedPreferences(requireContext())
+                .getBoolean(SharedPreferencesUtil.KEY_MARCAR_PEDIDOS, true);
+    }
+
+    /**
+     * Aviso visual da queda: o quadro de quedas do vencedor pisca, uma faixa mostra o placar
+     * de quedas e, se ligado nas configurações, o celular vibra.
+     */
+    private void AvisarQueda(boolean vencedorTime1) {
+        if (partida == null || getView() == null)
+            return;
+
+        TextView quadro = vencedorTime1 ? textPartidas1 : textPartidas2;
+        quadro.animate().cancel();
+        quadro.setScaleX(1f);
+        quadro.setScaleY(1f);
+        PulsarQuadro(quadro, 3);
+
+        String nome = (vencedorTime1 ? textTime1Nome : textTime2Nome).getText().toString();
+        int quedas1 = partida.getVitoriaTime1(), quedas2 = partida.getVitoriaTime2();
+        String texto = getString(quedas1 == quedas2 ? R.string.aviso_queda_empate : R.string.aviso_queda,
+                nome, quedas1, quedas2);
+        Snackbar.make(getView(), texto, Snackbar.LENGTH_LONG).show();
+
+        if (SharedPreferencesUtil.getAppSharedPreferences(requireContext())
+                .getBoolean(SharedPreferencesUtil.KEY_VIBRAR_QUEDA, true)) {
+            VibratorManager vibradores = requireContext().getSystemService(VibratorManager.class);
+            if (vibradores != null)
+                vibradores.getDefaultVibrator().vibrate(
+                        VibrationEffect.createWaveform(new long[]{0, 150, 120, 150}, -1));
+        }
+    }
+
+    /** Cresce e volta o quadro, "vezes" vezes. */
+    private void PulsarQuadro(View quadro, int vezes) {
+        if (vezes <= 0)
+            return;
+        quadro.animate().scaleX(1.25f).scaleY(1.25f).setDuration(160)
+                .withEndAction(() -> quadro.animate().scaleX(1f).scaleY(1f).setDuration(160)
+                        .withEndAction(() -> PulsarQuadro(quadro, vezes - 1)))
+                .start();
     }
 
     /** Narra o placar depois da mão, conforme a opção "Narrar placar". */

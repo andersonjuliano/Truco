@@ -3,6 +3,8 @@
     package="br.com.aj.truco">
 
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <!-- vibração ao fechar a queda (permissão comum, sem pergunta ao usuário) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"
