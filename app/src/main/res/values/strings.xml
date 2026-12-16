@@ -154,6 +154,8 @@
     <string name="pedido_separador">" · "</string>
     <string name="jogador_excluido">Jogador excluído</string>
     <string name="nome">Nome:</string>
+    <string name="nome_jogador_hint">Nome do jogador</string>
+    <string name="nome_time_hint">Nome do time</string>
     <string name="salvar">Salvar</string>
     <string name="todas">Todas</string>
     <string name="total">Total</string>

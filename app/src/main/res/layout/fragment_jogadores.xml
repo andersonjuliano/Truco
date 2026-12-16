@@ -30,7 +30,10 @@
                 android:id="@+id/jogadores_nome"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:autofillHints="Nome" />
+                android:hint="@string/nome_jogador_hint"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no"
+                android:inputType="textPersonName|textCapWords" />
         </LinearLayout>
 
         <CheckBox
