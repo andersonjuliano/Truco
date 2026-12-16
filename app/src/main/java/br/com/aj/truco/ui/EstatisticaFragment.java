@@ -6,6 +6,9 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,17 +17,22 @@ import android.widget.ArrayAdapter;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import br.com.aj.truco.adapter.JogadoresTimesAdapter;
 import br.com.aj.truco.adapter.PartidaJogadoresAdapter;
 import br.com.aj.truco.adapter.ResultadoPartidasAdapter;
 import br.com.aj.truco.classe.Jogador;
+import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogador;
@@ -84,7 +92,8 @@ public class EstatisticaFragment extends Fragment {
         List<PedidoTrucoResumo> pedidosPartida = dbs.pedidoTrucoDAO().getResumoByPartida(partidaID);
         adapter.setMostrarQuedas(mostrarQuedas);
         adapter.setPedidos(pedidosPartida);
-        DestaquesUtil destaques = DestaquesUtil.calcular(partidaJogadores, pedidosPartida, mostrarQuedas);
+        DestaquesUtil destaques = DestaquesUtil.calcular(partidaJogadores, pedidosPartida,
+                MaosDeOnze(Collections.singletonList(partidaID)), mostrarQuedas);
         adapter.setDestaques(destaques);
         MostrarDestaques(partida != null ? destaques : null);
         recyclerView.setAdapter(adapter);
@@ -188,7 +197,12 @@ public class EstatisticaFragment extends Fragment {
                                     : PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores);
                             adapter.setMostrarQuedas(mostrarQuedasFiltro);
                             adapter.setPedidos(pedidos);
-                            DestaquesUtil destaquesFiltro = DestaquesUtil.calcular(partidaJogadores, pedidos, mostrarQuedasFiltro);
+                            //mãos de onze das partidas mostradas (Rei do 11); sem partida escolhida, a ativa
+                            List<Long> partidasMostradas = todos ? null : !partidas.isEmpty() ? partidas
+                                    : Collections.singletonList(SharedPreferencesUtil.getAppSharedPreferences(getContext())
+                                    .getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0));
+                            DestaquesUtil destaquesFiltro = DestaquesUtil.calcular(partidaJogadores, pedidos,
+                                    MaosDeOnze(partidasMostradas), mostrarQuedasFiltro);
                             adapter.setDestaques(destaquesFiltro);
                             recyclerView.setAdapter(adapter);
 
@@ -316,15 +330,40 @@ public class EstatisticaFragment extends Fragment {
         quedas.setAlpha(alpha);
     }
 
-    /** Bloco "Destaques" no card da partida; null ou sem destaques esconde o bloco. */
+    /** Mãos com algum time em 11 das partidas (null = todas), para o Rei do 11. */
+    private List<MaoDeOnze> MaosDeOnze(List<Long> partidas) {
+        List<MaoDeOnze> maos = new ArrayList<>();
+        for (MaoDeOnze m : AppRoomDatabase.getDatabase(getContext()).partidaJogadaDAO().getMaosDeOnze())
+            if (partidas == null || partidas.contains(m.PartidaID))
+                maos.add(m);
+        return maos;
+    }
+
+    /**
+     * Bloco "Destaques" no card da partida, com o valor de cada linha colorido ("+N" azul,
+     * "-N" vermelho); null ou sem destaques esconde o bloco.
+     */
     private void MostrarDestaques(DestaquesUtil destaques) {
         List<String> linhas = destaques == null ? new ArrayList<>() : destaques.linhas(getContext(), true);
         if (linhas.isEmpty()) {
             binding.estatisticaDestaques.setVisibility(View.GONE);
             return;
         }
-        binding.estatisticaDestaques.setText(getString(R.string.destaques_bloco, String.join("\n", linhas)));
+        String texto = getString(R.string.destaques_bloco, String.join("\n", linhas));
+        SpannableString colorido = new SpannableString(texto);
+        int positivo = corDoTema(R.attr.textColorPositivo), negativo = corDoTema(R.attr.textColorNegativo);
+        Matcher valor = Pattern.compile("(?<=\\s)[+-]\\d+").matcher(texto);
+        while (valor.find())
+            colorido.setSpan(new ForegroundColorSpan(texto.charAt(valor.start()) == '+' ? positivo : negativo),
+                    valor.start(), valor.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        binding.estatisticaDestaques.setText(colorido);
         binding.estatisticaDestaques.setVisibility(View.VISIBLE);
+    }
+
+    private int corDoTema(int atributo) {
+        TypedValue typedValue = new TypedValue();
+        requireContext().getTheme().resolveAttribute(atributo, typedValue, true);
+        return ContextCompat.getColor(requireContext(), typedValue.resourceId);
     }
 
     @Override

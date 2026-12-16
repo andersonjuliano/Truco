@@ -79,6 +79,63 @@ public class PartidaUtil {
      * e tela de Jogadores). Sem 2 times ativos, mostra um aviso e devolve 0; senão devolve o ID
      * da nova partida.
      */
+    /** A partida ativa é dos dois times, na mesma ordem (Time 1 e Time 2). */
+    public static boolean partidaAtivaDosTimes(Context context, Time time1, Time time2) {
+        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(context);
+        Partida ativa = dbs.partidaDAO().getPartida(SharedPreferencesUtil.getAppSharedPreferences(context)
+                .getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0));
+        return ativa != null && ativa.getTime1ID() == time1.getTimeID() && ativa.getTime2ID() == time2.getTimeID();
+    }
+
+    /**
+     * Grava a mesa como o Montar mesa: os dois times ativos (Time 1 e Time 2), cada jogador com
+     * o time e a posição na ordem da lista, os demais fora da mesa. Se a partida ativa é desses
+     * times, atualiza os jogadores dela; senão inicia uma nova partida.
+     *
+     * @param ordem jogadores na ordem em que estão sentados, cada um já com o time (setTimeID)
+     */
+    public static void aplicarMesa(Activity activity, Time time1, Time time2, List<Jogador> ordem) {
+        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(activity);
+        boolean mesmaPartida = partidaAtivaDosTimes(activity, time1, time2);
+        long partidaID = SharedPreferencesUtil.getAppSharedPreferences(activity).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+
+        dbs.runInTransaction(() -> {
+            for (Time time : dbs.timeDAO().getAll()) {
+                boolean primeiro = time.getTimeID() == time1.getTimeID();
+                boolean segundo = time.getTimeID() == time2.getTimeID();
+                time.setAtivo(primeiro || segundo);
+                time.setOrdem(primeiro ? 1 : segundo ? 2 : 0);
+                dbs.timeDAO().update(time);
+            }
+            for (Jogador jogador : dbs.jogadorDAO().getAll()) {
+                jogador.setOrdem(0);
+                jogador.setTimeID(0);
+                dbs.jogadorDAO().update(jogador);
+            }
+            for (int i = 0; i < ordem.size(); i++) {
+                Jogador jogador = ordem.get(i);
+                jogador.setOrdem(i + 1);
+                dbs.jogadorDAO().update(jogador);
+                if (!mesmaPartida)
+                    continue;
+                PartidaJogador partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(jogador.getJogadorID(), partidaID);
+                if (partidaJogador == null) {
+                    partidaJogador = new PartidaJogador();
+                    partidaJogador.setJogadorID(jogador.getJogadorID());
+                    partidaJogador.setPartidaID(partidaID);
+                    partidaJogador.setTimeJogadorID(jogador.getTimeID());
+                    dbs.partidaJogadorDAO().insert(partidaJogador);
+                } else {
+                    partidaJogador.setTimeJogadorID(jogador.getTimeID());
+                    dbs.partidaJogadorDAO().update(partidaJogador);
+                }
+            }
+        });
+
+        if (!mesmaPartida)
+            iniciarNovaPartida(activity);
+    }
+
     public static long iniciarNovaPartida(Activity activity) {
         AppRoomDatabase dbs = AppRoomDatabase.getDatabase(activity);
         List<Time> times = dbs.timeDAO().getAtivos();

@@ -29,8 +29,6 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -40,31 +38,25 @@ import java.util.Set;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.adapter.RankingAdapter;
-import br.com.aj.truco.classe.DuplaResumo;
-import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
-import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogador;
-import br.com.aj.truco.classe.QuedaFechada;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.RankingJogador;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.PeriodoUtil;
-import br.com.aj.truco.util.SequenciasUtil;
+import br.com.aj.truco.util.RankingUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
-///Ranking dos jogadores por quedas, mãos como pé ou pedidos de truco, com gráfico dos pedidos
+///Ranking dos jogadores por quedas, mãos como pé, pedidos, duplas, sequências e mãos de onze, com gráficos
 public class RankingFragment extends BaseFragment {
 
     private AppRoomDatabase dbs;
     private ChipGroup radioCriterio, radioPeriodo;
-    //cor do card: time atual (partida atual) ou o time em que o jogador mais jogou (todas)
-    private boolean usarTimeAtual = true;
     private RecyclerView recyclerView;
     private BarChart grafico;
     private LineChart evolucao;
-    private TextView textVazio;
+    private TextView textVazio, textResumo;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -78,6 +70,7 @@ public class RankingFragment extends BaseFragment {
         grafico = root.findViewById(R.id.ranking_grafico);
         evolucao = root.findViewById(R.id.ranking_evolucao);
         textVazio = root.findViewById(R.id.ranking_vazio);
+        textResumo = root.findViewById(R.id.ranking_resumo);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
@@ -97,8 +90,10 @@ public class RankingFragment extends BaseFragment {
     }
 
     //critérios e períodos gravados como texto (o id do botão pode mudar entre versões)
-    private static final String[] CRITERIOS = {"quedas", "maos", "pedidos", "duplas", "sequencias"};
-    private static final int[] CRITERIOS_ID = {R.id.ranking_criterio_quedas, R.id.ranking_criterio_maos, R.id.ranking_criterio_pedidos, R.id.ranking_criterio_duplas, R.id.ranking_criterio_sequencias};
+    private static final String[] CRITERIOS = {"quedas", "maos", "pedidos", "duplas", "sequencias", "rei_do_11", "onze_a_onze"};
+    private static final int[] CRITERIOS_ID = {R.id.ranking_criterio_quedas, R.id.ranking_criterio_maos, R.id.ranking_criterio_pedidos,
+            R.id.ranking_criterio_duplas, R.id.ranking_criterio_sequencias,
+            R.id.ranking_criterio_rei_do_11, R.id.ranking_criterio_onze_a_onze};
     private static final String[] PERIODOS = {"atual", "mes", "ano", "todas"};
     private static final int[] PERIODOS_ID = {R.id.ranking_periodo_atual, R.id.ranking_periodo_mes, R.id.ranking_periodo_ano, R.id.ranking_periodo_todas};
 
@@ -134,43 +129,39 @@ public class RankingFragment extends BaseFragment {
     private void carregar() {
         int periodo = radioPeriodo.getCheckedChipId();
         boolean partidaAtual = periodo == R.id.ranking_periodo_atual;
-        usarTimeAtual = partidaAtual;
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
         //este mês / este ano: lista das partidas do período; null = partida atual ou todas
         List<Long> partidasPeriodo = (periodo == R.id.ranking_periodo_mes || periodo == R.id.ranking_periodo_ano)
                 ? dbs.partidaDAO().getIDsDesde(PeriodoUtil.inicio(Calendar.getInstance(), periodo == R.id.ranking_periodo_ano))
                 : null;
 
-        List<RankingJogador> ranking;
+        RankingUtil calculo = new RankingUtil(requireContext(), dbs, partidaAtual ? partidaID : 0, partidasPeriodo);
         List<PedidoTrucoResumo> pedidos = null;
         int criterio = radioCriterio.getCheckedChipId();
+        String resumo = null;
 
+        List<RankingJogador> ranking;
         if (criterio == R.id.ranking_criterio_duplas) {
-            ranking = rankingDuplas(partidaAtual
-                    ? dbs.partidaJogadorDAO().getDuplasByPartida(partidaID)
-                    : partidasPeriodo != null
-                    ? dbs.partidaJogadorDAO().getDuplasByPartidas(partidasPeriodo)
-                    : dbs.partidaJogadorDAO().getDuplas());
+            ranking = calculo.duplas();
         } else if (criterio == R.id.ranking_criterio_pedidos) {
-            pedidos = partidaAtual
-                    ? dbs.pedidoTrucoDAO().getResumoByPartida(partidaID)
-                    : partidasPeriodo != null
-                    ? dbs.pedidoTrucoDAO().getResumoByPartidas(partidasPeriodo)
-                    : dbs.pedidoTrucoDAO().getResumoTodos();
-            ranking = rankingPedidos(pedidos);
+            ranking = calculo.pedidos();
+            pedidos = calculo.pedidosResumo;
         } else if (criterio == R.id.ranking_criterio_sequencias) {
-            ranking = rankingSequencias(partidaAtual ? Collections.singletonList(partidaID) : partidasPeriodo);
+            ranking = calculo.sequencias();
+        } else if (criterio == R.id.ranking_criterio_rei_do_11) {
+            ranking = calculo.reiDo11();
+        } else if (criterio == R.id.ranking_criterio_onze_a_onze) {
+            ranking = calculo.onzeAOnze();
+            resumo = resumoTimes(calculo.onzeAOnzeTimes());
+        } else if (criterio == R.id.ranking_criterio_maos) {
+            ranking = calculo.maos();
         } else {
-            List<PartidaJogador> estatisticas = partidaAtual
-                    ? dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID)
-                    : partidasPeriodo != null
-                    ? dbs.partidaJogadorDAO().getByPartidas(partidasPeriodo)
-                    : dbs.partidaJogadorDAO().getAllConsolidado();
-            ranking = (criterio == R.id.ranking_criterio_maos) ? rankingMaos(estatisticas) : rankingQuedas(estatisticas);
+            ranking = calculo.quedas();
         }
 
-        //maior valor primeiro; empate: maior volume
-        ranking.sort(Comparator.comparingInt((RankingJogador r) -> r.Valor).thenComparingInt(r -> r.Desempate).reversed());
+        RankingUtil.ordenar(ranking);
+        textResumo.setText(resumo);
+        textResumo.setVisibility(resumo != null ? View.VISIBLE : View.GONE);
 
         recyclerView.setAdapter(new RankingAdapter(getContext(), ranking));
         textVazio.setVisibility(ranking.isEmpty() ? View.VISIBLE : View.GONE);
@@ -187,139 +178,23 @@ public class RankingFragment extends BaseFragment {
             evolucao.setVisibility(View.GONE);
     }
 
-    private List<RankingJogador> rankingQuedas(List<PartidaJogador> estatisticas) {
-        List<RankingJogador> ranking = new ArrayList<>();
-        for (PartidaJogador p : estatisticas) {
-            if (p.getQuedasGanhas() + p.getQuedasPerdidas() == 0)
-                continue;
-            RankingJogador r = novoItem(p.getJogadorID());
-            r.Valor = p.SaldoQuedas();
-            r.Desempate = p.getQuedasGanhas();
-            r.Detalhe = juntar(plural(R.plurals.qtde_ganhas, p.getQuedasGanhas()), plural(R.plurals.qtde_perdidas, p.getQuedasPerdidas()));
-            ranking.add(r);
-        }
-        return ranking;
-    }
-
-    /** Duplas pelo saldo de quedas juntos; empate: mais quedas ganhas. */
-    private List<RankingJogador> rankingDuplas(List<DuplaResumo> duplas) {
-        List<RankingJogador> ranking = new ArrayList<>();
-        for (DuplaResumo d : duplas) {
-            RankingJogador r = new RankingJogador();
-            r.JogadorID = d.Jogador1ID;
-            r.Nome = getString(R.string.ranking_dupla_nome, nomeJogador(d.Jogador1ID), nomeJogador(d.Jogador2ID));
-            //cor só na partida atual: no histórico a dupla pode ter jogado por times diferentes
-            r.Time = d.TimeID > 0 ? dbs.timeDAO().getTime(d.TimeID) : null;
-            r.Valor = d.QuedasGanhas - d.QuedasPerdidas;
-            r.Desempate = d.QuedasGanhas;
-            r.Detalhe = juntar(juntar(plural(R.plurals.qtde_ganhas, d.QuedasGanhas), plural(R.plurals.qtde_perdidas, d.QuedasPerdidas)),
-                    plural(R.plurals.qtde_partidas_juntos, d.Partidas));
-            ranking.add(r);
-        }
-        return ranking;
-    }
-
-    private String nomeJogador(long jogadorID) {
-        Jogador jogador = dbs.jogadorDAO().getJogador(jogadorID);
-        return jogador != null ? jogador.getNome() : getString(R.string.jogador_excluido);
-    }
-
-    private List<RankingJogador> rankingMaos(List<PartidaJogador> estatisticas) {
-        List<RankingJogador> ranking = new ArrayList<>();
-        for (PartidaJogador p : estatisticas) {
-            int total = p.getVitoria() + p.getDerrota();
-            if (total == 0)
-                continue;
-            RankingJogador r = novoItem(p.getJogadorID());
-            r.Percentual = true;
-            r.Valor = Math.round(p.getVitoria() * 100f / total);
-            r.Desempate = total;
-            r.Detalhe = juntar(plural(R.plurals.qtde_vitorias, p.getVitoria()), plural(R.plurals.qtde_derrotas, p.getDerrota()));
-            ranking.add(r);
-        }
-        return ranking;
-    }
-
-    private List<RankingJogador> rankingPedidos(List<PedidoTrucoResumo> pedidos) {
-        List<RankingJogador> ranking = new ArrayList<>();
-        for (PedidoTrucoResumo p : pedidos) {
-            int total = p.Truco + p.Seis + p.Nove + p.Doze;
-            if (total == 0)
-                continue;
-            int ganhos = p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos;
-            RankingJogador r = novoItem(p.JogadorID);
-            r.Percentual = true;
-            r.Valor = Math.round(ganhos * 100f / total);
-            r.Desempate = total;
-            r.Detalhe = plural(R.plurals.qtde_ganhos, ganhos) + " " + plural(R.plurals.qtde_pedidos, total);
-            ranking.add(r);
-        }
-        return ranking;
-    }
-
-    ///Texto no singular ou plural conforme a quantidade (ex.: "1 vitória", "3 vitórias")
-    private String plural(int idPlural, int quantidade) {
-        return getResources().getQuantityString(idPlural, quantidade, quantidade);
-    }
-
-    private String juntar(String parte1, String parte2) {
-        return parte1 + getString(R.string.ranking_separador) + parte2;
-    }
-
-    /**
-     * Maior sequência de quedas ganhas seguidas (desempate: a atual).
-     *
-     * @param partidas partidas do período; null = todas
-     */
-    private List<RankingJogador> rankingSequencias(List<Long> partidas) {
-        Set<Long> filtro = partidas == null ? null : new HashSet<>(partidas);
-        List<QuedaFechada> quedas = new ArrayList<>();
-        for (QuedaFechada q : dbs.partidaJogadaDAO().getQuedasFechadas())
-            if (filtro == null || filtro.contains(q.PartidaID))
-                quedas.add(q);
-
-        //time de cada jogador por partida: o gravado na partida; nas antigas, o time com que foi pé
-        Map<Long, Map<Long, Long>> timesPorPartida = new HashMap<>();
-        for (PartidaJogada mao : dbs.partidaJogadaDAO().getAll())
-            if (mao.getTimeID() != null && mao.getTimeID() > 0)
-                timesPorPartida.computeIfAbsent(mao.getPartidaID(), k -> new HashMap<>())
-                        .put(mao.getJogadorID(), mao.getTimeID());
-        for (PartidaJogador p : dbs.partidaJogadorDAO().getAll())
-            if (p.getTimeJogadorID() > 0)
-                timesPorPartida.computeIfAbsent(p.getPartidaID(), k -> new HashMap<>())
-                        .put(p.getJogadorID(), p.getTimeJogadorID());
-
-        List<RankingJogador> ranking = new ArrayList<>();
-        for (Map.Entry<Long, SequenciasUtil.Sequencia> e : SequenciasUtil.porJogador(quedas, timesPorPartida).entrySet()) {
-            RankingJogador r = novoItem(e.getKey());
-            r.Valor = e.getValue().maior;
-            r.Desempate = e.getValue().atual;
-            r.Contagem = true;
-            r.Detalhe = getString(R.string.sequencia_detalhe,
-                    getResources().getQuantityString(R.plurals.qtde_seguidas, e.getValue().maior, e.getValue().maior),
-                    e.getValue().atual);
-            ranking.add(r);
-        }
-        return ranking;
-    }
-
-    private RankingJogador novoItem(long jogadorID) {
-        RankingJogador r = new RankingJogador();
-        r.JogadorID = jogadorID;
-        Jogador jogador = dbs.jogadorDAO().getJogador(jogadorID);
-        if (jogador != null) {
-            r.Nome = jogador.getNome();
-            long timeID = usarTimeAtual ? jogador.getTimeID() : dbs.partidaJogadorDAO().getTimeMaisFrequente(jogadorID);
-            r.Time = timeID > 0 ? dbs.timeDAO().getTime(timeID) : null;
+    /** Quedas dos times no 11 a 11, por exemplo "Times no 11 a 11: Novos 5 x 3 Velhos". */
+    private String resumoTimes(List<RankingJogador> times) {
+        if (times.isEmpty())
+            return null;
+        RankingUtil.ordenar(times);
+        String placar;
+        if (times.size() == 2) {
+            placar = getString(R.string.placar_times, times.get(0).Nome, times.get(0).Valor, times.get(1).Valor, times.get(1).Nome);
         } else {
-            r.Nome = getString(R.string.jogador_excluido);
+            StringBuilder sb = new StringBuilder();
+            for (RankingJogador t : times)
+                sb.append(sb.length() > 0 ? "\n" : "").append(getString(R.string.time_detalhe, t.Nome, t.Detalhe));
+            placar = sb.toString();
         }
-        return r;
+        return getString(R.string.onze_a_onze_times, placar);
     }
 
-    /**
-     * Barras agrupadas por jogador (na ordem do ranking): total de pedidos x pedidos ganhos.
-     */
     /**
      * Linha do saldo de quedas acumulado de cada jogador do ranking, partida a partida
      * (só partidas com alguma queda). Cores pela paleta dos times, na ordem do ranking.

@@ -15,9 +15,11 @@ import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import br.com.aj.truco.R;
+import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.Time;
@@ -115,8 +117,12 @@ public final class CompartilharUtil {
 
         List<PartidaJogador> estatisticas = dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID);
         //saldo de quedas por jogador só diz algo quando houve troca de integrantes
+        List<MaoDeOnze> maosDeOnze = new ArrayList<>();
+        for (MaoDeOnze m : dbs.partidaJogadaDAO().getMaosDeOnze())
+            if (m.PartidaID == partidaID)
+                maosDeOnze.add(m);
         List<String> destaques = DestaquesUtil.calcular(estatisticas, dbs.pedidoTrucoDAO().getResumoByPartida(partidaID),
-                PartidaJogador.houveTrocaDeIntegrantes(estatisticas)).linhas(context);
+                maosDeOnze, PartidaJogador.houveTrocaDeIntegrantes(estatisticas)).linhas(context);
         if (!destaques.isEmpty())
             texto.append("\n\n").append(context.getString(R.string.compartilhar_destaques))
                     .append("\n").append(String.join("\n", destaques));

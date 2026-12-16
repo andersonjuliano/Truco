@@ -93,7 +93,8 @@ public class MainActivity extends AppCompatActivity {
         mAppBarConfiguration = new AppBarConfiguration.Builder(
                 R.id.nav_jogar, R.id.nav_times, R.id.nav_jogadores, R.id.nav_estatistica,
                 R.id.nav_partidas, R.id.nav_estatistica_jogadores, R.id.nav_estatistica_jogador_partidas,
-                R.id.nav_historico_partida, R.id.nav_ranking)
+                R.id.nav_historico_partida, R.id.nav_ranking, R.id.nav_cara_a_cara, R.id.nav_retrospectiva,
+                R.id.nav_sorteio)
                 .setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);

@@ -22,6 +22,15 @@ public interface PartidaDAO {
     @Query("SELECT PartidaID FROM Partida WHERE DataPartida >= :inicio")
     List<Long> getIDsDesde(long inicio);
 
+    //partidas de um intervalo [inicio, fim) (Retrospectiva do ano)
+    @Query("SELECT PartidaID FROM Partida WHERE DataPartida >= :inicio AND DataPartida < :fim")
+    List<Long> getIDsEntre(long inicio, long fim);
+
+    //anos com partidas, do mais recente para o mais antigo
+    @Query("SELECT DISTINCT CAST(strftime('%Y', DataPartida / 1000, 'unixepoch', 'localtime') AS INTEGER) AS Ano " +
+            "FROM Partida WHERE DataPartida > 0 ORDER BY Ano DESC")
+    List<Integer> getAnos();
+
     @Query("SELECT p.*, DataPartida as DataPartidaInicio, DataPartida as DataPartidaFim FROM Partida p ORDER BY PartidaID DESC")
     List<PartidaPesquisa> getAllP();
 

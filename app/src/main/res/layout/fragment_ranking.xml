@@ -51,6 +51,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_sequencias" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ranking_criterio_rei_do_11"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_rei_do_11" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ranking_criterio_onze_a_onze"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_onze_a_onze" />
     </com.google.android.material.chip.ChipGroup>
 
     <!-- períodos, do menor para o maior: chips quebram para a linha de baixo quando não cabem -->
@@ -110,6 +124,18 @@
         android:contentDescription="@string/grafico_evolucao"
         android:visibility="gone"
         tools:visibility="visible" />
+
+    <!-- resumo do critério (ex.: placar dos times no 11 a 11) -->
+    <TextView
+        android:id="@+id/ranking_resumo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/ranking_vazio"
