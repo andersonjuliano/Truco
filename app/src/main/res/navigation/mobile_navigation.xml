@@ -45,6 +45,11 @@
         android:label="@string/menu_historico_partida"
         tools:layout="@layout/activity_partida_pontos" />
     <fragment
+        android:id="@+id/nav_ranking"
+        android:name="br.com.aj.truco.ui.RankingFragment"
+        android:label="@string/menu_ranking"
+        tools:layout="@layout/fragment_ranking" />
+    <fragment
         android:id="@+id/nav_sobre"
         android:name="br.com.aj.truco.ui.SobreFragment"
         android:label="@string/menu_sobre"
