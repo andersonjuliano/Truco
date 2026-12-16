@@ -71,6 +71,9 @@ public interface PartidaJogadaDAO {
             " WHERE PontosTime1 >= 12 OR PontosTime2 >= 12")
     List<PartidaJogada> getResultadosByPartida(long partidaid, long time1ID, long time2ID);
 
+    @Query("SELECT IFNULL(MAX(PartidaJogadaID), 0) FROM PartidaJogada")
+    long getUltimoID();
+
     @Insert
     long insert(PartidaJogada partidajogada);
 

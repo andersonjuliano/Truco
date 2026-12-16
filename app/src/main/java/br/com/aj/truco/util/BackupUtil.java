@@ -15,6 +15,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.concurrent.TimeUnit;
 
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.dao.AppRoomDatabase;
@@ -36,6 +37,8 @@ public final class BackupUtil {
     private static final String NOME_COPIA_SEGURANCA = "backup_antes_importacao.db";
     //menor versão que as migrações registradas conseguem atualizar (MIGRATION_6_7)
     private static final int VERSAO_MINIMA = 6;
+    //intervalo padrão do lembrete de backup, em dias
+    private static final int LEMBRETE_PADRAO_DIAS = 15;
     private static final String[] TABELAS_OBRIGATORIAS = {"Partida", "Jogador", "Time", "PartidaJogada", "PartidaJogador"};
 
     private BackupUtil() {
@@ -54,9 +57,52 @@ public final class BackupUtil {
                     throw new IOException("Destino indisponível");
                 copiar(in, out);
             }
+            registrarBackup(context);
         } finally {
             apagar(temporario);
         }
+    }
+
+    ///Guarda a data do backup e o número da última mão, usados pelo lembrete
+    private static void registrarBackup(Context context) {
+        SharedPreferencesUtil.getAppSharedPreferences(context).edit()
+                .putLong(SharedPreferencesUtil.KEY_DATA_ULTIMO_BACKUP, System.currentTimeMillis())
+                .putLong(SharedPreferencesUtil.KEY_ULTIMA_JOGADA_BACKUP,
+                        AppRoomDatabase.getDatabase(context).partidaJogadaDAO().getUltimoID())
+                .apply();
+    }
+
+    /**
+     * Dias desde o último backup exportado; -1 se nunca foi feito.
+     */
+    public static int diasDesdeUltimoBackup(Context context) {
+        long data = SharedPreferencesUtil.getAppSharedPreferences(context).getLong(SharedPreferencesUtil.KEY_DATA_ULTIMO_BACKUP, 0);
+        if (data == 0)
+            return -1;
+        return (int) TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - data);
+    }
+
+    /**
+     * Indica se deve lembrar o usuário de fazer backup: o lembrete está ligado, houve mãos
+     * marcadas depois do último backup e ele nunca foi feito ou já passou do intervalo escolhido.
+     */
+    public static boolean precisaLembrar(Context context) {
+        SharedPreferences prefs = SharedPreferencesUtil.getAppSharedPreferences(context);
+        int intervalo;
+        try {
+            intervalo = Integer.parseInt(prefs.getString(SharedPreferencesUtil.KEY_LEMBRETE_BACKUP_DIAS, String.valueOf(LEMBRETE_PADRAO_DIAS)));
+        } catch (NumberFormatException e) {
+            intervalo = LEMBRETE_PADRAO_DIAS;
+        }
+        if (intervalo <= 0)
+            return false;
+
+        long ultimaJogada = AppRoomDatabase.getDatabase(context).partidaJogadaDAO().getUltimoID();
+        if (ultimaJogada <= prefs.getLong(SharedPreferencesUtil.KEY_ULTIMA_JOGADA_BACKUP, 0))
+            return false;
+
+        int dias = diasDesdeUltimoBackup(context);
+        return dias < 0 || dias >= intervalo;
     }
 
     /**

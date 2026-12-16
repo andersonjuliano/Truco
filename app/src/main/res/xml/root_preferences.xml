@@ -42,4 +42,16 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/backup_header">
+
+        <ListPreference
+            app:defaultValue="15"
+            app:entries="@array/lembrete_backup_opcoes"
+            app:entryValues="@array/lembrete_backup_valores"
+            app:key="KEY_LEMBRETE_BACKUP_DIAS"
+            app:title="@string/lembrete_backup"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

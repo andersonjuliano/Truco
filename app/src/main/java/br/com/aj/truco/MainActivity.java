@@ -110,6 +110,34 @@ public class MainActivity extends AppCompatActivity {
 
         this.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        //só ao abrir o app (não ao girar a tela ou trocar o tema)
+        if (savedInstanceState == null)
+            lembrarBackup();
+    }
+
+    ///Abre o seletor de arquivos para salvar o backup do banco
+    private void exportarBackup() {
+        String data = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/octet-stream");
+        intent.putExtra(Intent.EXTRA_TITLE, getString(R.string.backup_nome_arquivo, data));
+        exportarLauncher.launch(intent);
+    }
+
+    ///Sugere exportar o backup quando passou do intervalo configurado e houve jogo desde o último
+    private void lembrarBackup() {
+        if (!BackupUtil.precisaLembrar(this))
+            return;
+        int dias = BackupUtil.diasDesdeUltimoBackup(this);
+        String mensagem = dias < 0
+                ? getString(R.string.backup_lembrete_nunca)
+                : getString(R.string.backup_lembrete, dias);
+        new android.app.AlertDialog.Builder(this)
+                .setMessage(mensagem)
+                .setNegativeButton(R.string.backup_depois, null)
+                .setPositiveButton(R.string.backup_exportar_agora, (dialog, which) -> exportarBackup())
+                .show();
     }
 
     @Override
@@ -318,12 +346,7 @@ public class MainActivity extends AppCompatActivity {
 
         MenuItem mExportar = menu.findItem(R.id.action_exportar);
         mExportar.setOnMenuItemClickListener(item -> {
-            String data = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/octet-stream");
-            intent.putExtra(Intent.EXTRA_TITLE, getString(R.string.backup_nome_arquivo, data));
-            exportarLauncher.launch(intent);
+            exportarBackup();
             return false;
         });
 

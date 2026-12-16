@@ -31,6 +31,17 @@
     <string name="backup_erro_importar">Não foi possível importar o backup. Os dados atuais foram mantidos.</string>
     <string name="backup_arquivo_invalido">O arquivo escolhido não é um backup válido do Truco.</string>
     <string name="backup_versao_nova">Este backup é de uma versão mais nova do app. Atualize o app antes de importar.</string>
+    <string name="backup_header">Backup</string>
+    <string name="lembrete_backup">Lembrete de backup</string>
+    <string name="backup_lembrete">Seu último backup foi há %1$d dias. Deseja exportar os dados agora?</string>
+    <string name="backup_lembrete_nunca">Você ainda não fez backup dos dados. Deseja exportar agora?</string>
+    <string name="backup_exportar_agora">Exportar agora</string>
+    <string name="backup_depois">Depois</string>
+    <string name="dias_7">7 dias</string>
+    <string name="dias_15">15 dias</string>
+    <string name="dias_30">30 dias</string>
+    <string name="dias_60">60 dias</string>
+    <string name="nunca">Nunca</string>
 
     <string name="menu_jogar">Jogar</string>
     <string name="menu_times">Times</string>
