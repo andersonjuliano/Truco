@@ -18,13 +18,13 @@
             android:id="@+id/ranking_criterio_quedas"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:text="@string/ranking_quedas" />
 
         <RadioButton
             android:id="@+id/ranking_criterio_maos"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:checked="true"
             android:text="@string/ranking_maos" />
 
         <RadioButton
@@ -46,13 +46,13 @@
             android:id="@+id/ranking_periodo_todas"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:checked="true"
             android:text="@string/ranking_todas" />
 
         <RadioButton
             android:id="@+id/ranking_periodo_atual"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:checked="true"
             android:text="@string/ranking_partida_atual" />
     </RadioGroup>
 

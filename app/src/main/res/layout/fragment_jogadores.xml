@@ -54,6 +54,7 @@
 
             <Button
                 android:id="@+id/jogadores_cancelar"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
@@ -62,6 +63,9 @@
 
             <Button
                 android:id="@+id/jogadores_deletar"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:textColor="?attr/textColorNegativo"
+                app:strokeColor="?attr/textColorNegativo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/deletar" />
