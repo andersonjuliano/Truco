@@ -8,6 +8,7 @@ import androidx.room.Update;
 
 import java.util.List;
 
+import br.com.aj.truco.classe.DuplaResumo;
 import br.com.aj.truco.classe.PartidaJogador;
 
 
@@ -73,6 +74,30 @@ public interface PartidaJogadorDAO {
 
     @Query("SELECT * FROM PartidaJogador WHERE PartidaID = :partidaid AND JogadorID = :jogadorid")
     PartidaJogador getByJogadorPartida(long jogadorid, long partidaid);
+
+    //duplas (dois jogadores no mesmo time) com as quedas que fizeram juntos, em todas as partidas
+    @Query("SELECT a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, 0 AS TimeID, " +
+            " COUNT(*) AS Partidas, " +
+            " SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) AS QuedasGanhas, " +
+            " SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) AS QuedasPerdidas " +
+            " FROM PartidaJogador a " +
+            " JOIN PartidaJogador b ON b.PartidaID = a.PartidaID AND b.TimeJogadorID = a.TimeJogadorID AND b.JogadorID > a.JogadorID " +
+            " WHERE a.TimeJogadorID > 0 " +
+            " GROUP BY a.JogadorID, b.JogadorID " +
+            " HAVING SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) + SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) > 0")
+    List<DuplaResumo> getDuplas();
+
+    //duplas de uma partida
+    @Query("SELECT a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, MAX(a.TimeJogadorID) AS TimeID, " +
+            " COUNT(*) AS Partidas, " +
+            " SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) AS QuedasGanhas, " +
+            " SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) AS QuedasPerdidas " +
+            " FROM PartidaJogador a " +
+            " JOIN PartidaJogador b ON b.PartidaID = a.PartidaID AND b.TimeJogadorID = a.TimeJogadorID AND b.JogadorID > a.JogadorID " +
+            " WHERE a.TimeJogadorID > 0 AND a.PartidaID = :partidaID" +
+            " GROUP BY a.JogadorID, b.JogadorID " +
+            " HAVING SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) + SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) > 0")
+    List<DuplaResumo> getDuplasByPartida(long partidaID);
 
     //time em que o jogador mais jogou (empate: o da partida mais recente); 0 se não houver registro
     @Query("SELECT TimeJogadorID FROM PartidaJogador WHERE JogadorID = :jogadorID AND TimeJogadorID > 0 " +

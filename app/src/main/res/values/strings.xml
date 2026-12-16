@@ -95,6 +95,8 @@
     <string name="ranking_quedas">Quedas</string>
     <string name="ranking_maos">Mãos como pé</string>
     <string name="ranking_pedidos">Pedidos</string>
+    <string name="ranking_duplas">Duplas</string>
+    <string name="ranking_dupla_nome">%1$s + %2$s</string>
     <string name="ranking_todas">Todas as partidas</string>
     <string name="ranking_partida_atual">Partida atual</string>
     <string name="ranking_posicao">%1$d.</string>
@@ -108,6 +110,10 @@
     <plurals name="qtde_perdidas">
         <item quantity="one">%d perdida</item>
         <item quantity="other">%d perdidas</item>
+    </plurals>
+    <plurals name="qtde_partidas_juntos">
+        <item quantity="one">em %d partida</item>
+        <item quantity="other">em %d partidas</item>
     </plurals>
     <plurals name="qtde_vitorias">
         <item quantity="one">%d vitória</item>

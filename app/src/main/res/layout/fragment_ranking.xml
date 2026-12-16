@@ -6,10 +6,18 @@
     android:orientation="vertical"
     tools:context=".ui.RankingFragment">
 
-    <RadioGroup
-        android:id="@+id/ranking_criterio"
+    <!-- critérios rolam para o lado quando não cabem na largura -->
+    <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+    <RadioGroup
+        android:id="@+id/ranking_criterio"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp">
@@ -32,7 +40,14 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_pedidos" />
+
+        <RadioButton
+            android:id="@+id/ranking_criterio_duplas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_duplas" />
     </RadioGroup>
+    </HorizontalScrollView>
 
     <RadioGroup
         android:id="@+id/ranking_periodo"

@@ -29,6 +29,7 @@ import java.util.Map;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.adapter.RankingAdapter;
+import br.com.aj.truco.classe.DuplaResumo;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
@@ -79,7 +80,11 @@ public class RankingFragment extends BaseFragment {
         List<PedidoTrucoResumo> pedidos = null;
         int criterio = radioCriterio.getCheckedRadioButtonId();
 
-        if (criterio == R.id.ranking_criterio_pedidos) {
+        if (criterio == R.id.ranking_criterio_duplas) {
+            ranking = rankingDuplas(partidaAtual
+                    ? dbs.partidaJogadorDAO().getDuplasByPartida(partidaID)
+                    : dbs.partidaJogadorDAO().getDuplas());
+        } else if (criterio == R.id.ranking_criterio_pedidos) {
             pedidos = partidaAtual
                     ? dbs.pedidoTrucoDAO().getResumoByPartida(partidaID)
                     : dbs.pedidoTrucoDAO().getResumoTodos();
@@ -115,6 +120,29 @@ public class RankingFragment extends BaseFragment {
             ranking.add(r);
         }
         return ranking;
+    }
+
+    /** Duplas pelo saldo de quedas juntos; empate: mais quedas ganhas. */
+    private List<RankingJogador> rankingDuplas(List<DuplaResumo> duplas) {
+        List<RankingJogador> ranking = new ArrayList<>();
+        for (DuplaResumo d : duplas) {
+            RankingJogador r = new RankingJogador();
+            r.JogadorID = d.Jogador1ID;
+            r.Nome = getString(R.string.ranking_dupla_nome, nomeJogador(d.Jogador1ID), nomeJogador(d.Jogador2ID));
+            //cor só na partida atual: no histórico a dupla pode ter jogado por times diferentes
+            r.Time = d.TimeID > 0 ? dbs.timeDAO().getTime(d.TimeID) : null;
+            r.Valor = d.QuedasGanhas - d.QuedasPerdidas;
+            r.Desempate = d.QuedasGanhas;
+            r.Detalhe = juntar(juntar(plural(R.plurals.qtde_ganhas, d.QuedasGanhas), plural(R.plurals.qtde_perdidas, d.QuedasPerdidas)),
+                    plural(R.plurals.qtde_partidas_juntos, d.Partidas));
+            ranking.add(r);
+        }
+        return ranking;
+    }
+
+    private String nomeJogador(long jogadorID) {
+        Jogador jogador = dbs.jogadorDAO().getJogador(jogadorID);
+        return jogador != null ? jogador.getNome() : getString(R.string.jogador_excluido);
     }
 
     private List<RankingJogador> rankingMaos(List<PartidaJogador> estatisticas) {
