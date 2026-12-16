@@ -40,10 +40,47 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
+                    <!-- selo do time com mais quedas, acima do nome (mostrado no código; o outro
+                         lado fica invisible para manter o alinhamento) -->
                     <LinearLayout
+                        android:id="@+id/estatistica_linha_vencedor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/time1_vencedor"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="@string/vencedor"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:visibility="visible" />
+
+                        <Space
+                            android:layout_width="20dp"
+                            android:layout_height="wrap_content" />
+
+                        <TextView
+                            android:id="@+id/time2_vencedor"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="center"
+                            android:text="@string/vencedor"
+                            android:textSize="14sp"
+                            android:textStyle="bold"
+                            android:visibility="gone"
+                            tools:visibility="invisible" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
                         android:orientation="horizontal">
 
                         <LinearLayout
@@ -55,6 +92,8 @@
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:minHeight="36dp"
                                 android:orientation="horizontal">
 
                                 <FrameLayout
@@ -94,6 +133,7 @@
 
                             </LinearLayout>
 
+
                             <androidx.recyclerview.widget.RecyclerView
                                 android:id="@+id/recycleview_jogador_time1"
                                 android:layout_width="wrap_content"
@@ -105,7 +145,7 @@
 
                         <TextView
                             android:layout_width="20dp"
-                            android:layout_height="wrap_content"
+                            android:layout_height="36dp"
                             android:gravity="center"
                             android:text="@string/x"
                             android:textSize="18sp"
@@ -120,6 +160,8 @@
                             <LinearLayout
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:minHeight="36dp"
                                 android:orientation="horizontal">
 
                                 <TextView
@@ -156,6 +198,7 @@
                                 </FrameLayout>
                             </LinearLayout>
 
+
                             <androidx.recyclerview.widget.RecyclerView
                                 android:id="@+id/recycleview_jogador_time2"
                                 android:layout_width="wrap_content"
@@ -165,6 +208,29 @@
                                 tools:listitem="@layout/item_partida_jogador_time" />
                         </LinearLayout>
                     </LinearLayout>
+
+                    <!-- empate em quedas e placar da queda em andamento (mostrados no código) -->
+                    <TextView
+                        android:id="@+id/estatistica_empate"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:text="@string/empate"
+                        android:textSize="14sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/estatistica_queda_atual"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:textSize="16sp"
+                        android:visibility="gone"
+                        tools:text="Queda atual: 8 × 5"
+                        tools:visibility="visible" />
+
                     <androidx.recyclerview.widget.RecyclerView
                         android:id="@+id/recycleview_partidas"
                         android:layout_width="wrap_content"
@@ -172,6 +238,19 @@
                         android:layout_gravity="center"
                         tools:itemCount="3"
                         tools:listitem="@layout/item_resultado_partidas" />
+
+                    <!-- destaques dos jogadores (mesmos do Compartilhar placar) -->
+                    <TextView
+                        android:id="@+id/estatistica_destaques"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="12dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginBottom="10dp"
+                        android:textSize="14sp"
+                        android:visibility="gone"
+                        tools:text="Destaques\n• Mais mãos ganhas como pé: Juliano (9)"
+                        tools:visibility="visible" />
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>

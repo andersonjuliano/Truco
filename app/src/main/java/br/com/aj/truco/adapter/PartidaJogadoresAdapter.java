@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import br.com.aj.truco.util.DestaquesUtil;
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.PartidaJogador;
@@ -29,6 +30,13 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
 
     public void setMostrarQuedas(boolean mostrarQuedas) {
         this.mostrarQuedas = mostrarQuedas;
+    }
+
+    private DestaquesUtil destaques;
+
+    /** Selos de destaque (👑 🎯 ⬆) ao lado do nome dos jogadores destacados. */
+    public void setDestaques(DestaquesUtil destaques) {
+        this.destaques = destaques;
     }
 
     private final Map<Long, PedidoTrucoResumo> pedidos = new HashMap<>();
@@ -66,8 +74,13 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
 
         Jogador jogador = dbs.jogadorDAO().getJogador(partidaJogador.getJogadorID());
 
-        if (jogador != null)
-            holder.viewNomeJogador.setText(jogador.getNome());
+        if (jogador != null) {
+            String selos = destaques == null ? "" : destaques.selos(jogador.getJogadorID());
+            if (selos.isEmpty())
+                holder.viewNomeJogador.setText(jogador.getNome());
+            else
+                holder.viewNomeJogador.setText(mcontext.getString(R.string.nome_com_selos, jogador.getNome(), selos));
+        }
         else
             holder.viewNomeJogador.setText(R.string.jogador_excluido);
 

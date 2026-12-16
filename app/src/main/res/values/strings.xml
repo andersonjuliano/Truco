@@ -16,6 +16,10 @@
     <string name="compartilhar_escolher">Compartilhar placar</string>
     <string name="compartilhar_sem_partida">Nenhuma partida ativa para compartilhar.</string>
     <string name="partida_encerrada">Partida encerrada</string>
+    <string name="vencedor">🏆 Vencedor</string>
+    <string name="empate">Empate</string>
+    <string name="destaques_bloco">Destaques\n%1$s</string>
+    <string name="nome_com_selos">%1$s %2$s</string>
     <string name="trocar_time_titulo">Trocar %1$s por:</string>
     <string name="trocar_time_sem_opcao">Cadastre outro time para poder trocar.</string>
     <string name="trocar_time_como">A partida atual já tem mãos marcadas. Como aplicar a troca?</string>

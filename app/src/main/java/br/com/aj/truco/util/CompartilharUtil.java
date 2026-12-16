@@ -8,10 +8,8 @@ import android.widget.Toast;
 import java.util.List;
 
 import br.com.aj.truco.R;
-import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogador;
-import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 
@@ -72,57 +70,15 @@ public final class CompartilharUtil {
         texto.append(context.getString(R.string.compartilhar_quedas, time1, partida.getVitoriaTime1(), partida.getVitoriaTime2(), time2)).append("\n");
         texto.append(context.getString(R.string.compartilhar_queda_atual, partida.getPontosTime1(), partida.getPontosTime2()));
 
-        StringBuilder destaques = new StringBuilder();
         List<PartidaJogador> estatisticas = dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID);
-
-        //mais mãos ganhas como pé (empate: melhor aproveitamento)
-        PartidaJogador melhorPe = null;
-        for (PartidaJogador p : estatisticas) {
-            if (p.getVitoria() == 0)
-                continue;
-            if (melhorPe == null || p.getVitoria() > melhorPe.getVitoria()
-                    || (p.getVitoria() == melhorPe.getVitoria() && p.getDerrota() < melhorPe.getDerrota()))
-                melhorPe = p;
-        }
-        if (melhorPe != null)
-            linha(destaques, context.getString(R.string.compartilhar_destaque_maos, nomeJogador(context, dbs, melhorPe.getJogadorID()), melhorPe.getVitoria()));
-
-        //mais pedidos ganhos (empate: menos pedidos feitos)
-        PedidoTrucoResumo melhorPedido = null;
-        int ganhosMelhor = 0, totalMelhor = 0;
-        for (PedidoTrucoResumo p : dbs.pedidoTrucoDAO().getResumoByPartida(partidaID)) {
-            int ganhos = p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos;
-            int total = p.Truco + p.Seis + p.Nove + p.Doze;
-            if (ganhos == 0)
-                continue;
-            if (melhorPedido == null || ganhos > ganhosMelhor || (ganhos == ganhosMelhor && total < totalMelhor)) {
-                melhorPedido = p;
-                ganhosMelhor = ganhos;
-                totalMelhor = total;
-            }
-        }
-        if (melhorPedido != null)
-            linha(destaques, context.getString(R.string.compartilhar_destaque_pedidos, nomeJogador(context, dbs, melhorPedido.JogadorID), ganhosMelhor, totalMelhor));
-
         //saldo de quedas por jogador só diz algo quando houve troca de integrantes
-        if (PartidaJogador.houveTrocaDeIntegrantes(estatisticas)) {
-            PartidaJogador melhorSaldo = null;
-            for (PartidaJogador p : estatisticas) {
-                if (melhorSaldo == null || p.SaldoQuedas() > melhorSaldo.SaldoQuedas())
-                    melhorSaldo = p;
-            }
-            if (melhorSaldo != null && melhorSaldo.SaldoQuedas() > 0)
-                linha(destaques, context.getString(R.string.compartilhar_destaque_quedas, nomeJogador(context, dbs, melhorSaldo.getJogadorID()), melhorSaldo.SaldoQuedas()));
-        }
-
-        if (destaques.length() > 0)
-            texto.append("\n\n").append(context.getString(R.string.compartilhar_destaques)).append(destaques);
+        List<String> destaques = DestaquesUtil.calcular(estatisticas, dbs.pedidoTrucoDAO().getResumoByPartida(partidaID),
+                PartidaJogador.houveTrocaDeIntegrantes(estatisticas)).linhas(context);
+        if (!destaques.isEmpty())
+            texto.append("\n\n").append(context.getString(R.string.compartilhar_destaques))
+                    .append("\n").append(String.join("\n", destaques));
 
         return texto.toString();
-    }
-
-    private static void linha(StringBuilder destaques, String texto) {
-        destaques.append("\n").append(texto);
     }
 
     private static String nomeTime(AppRoomDatabase dbs, String nomeGravado, long timeID) {
@@ -130,10 +86,5 @@ public final class CompartilharUtil {
             return nomeGravado;
         Time time = dbs.timeDAO().getTime(timeID);
         return (time != null) ? time.getNome() : "";
-    }
-
-    private static String nomeJogador(Context context, AppRoomDatabase dbs, long jogadorID) {
-        Jogador jogador = dbs.jogadorDAO().getJogador(jogadorID);
-        return (jogador != null) ? jogador.getNome() : context.getString(R.string.jogador_excluido);
     }
 }

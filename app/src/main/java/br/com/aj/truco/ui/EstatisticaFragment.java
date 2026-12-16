@@ -4,11 +4,14 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -32,6 +35,7 @@ import br.com.aj.truco.R;
 import br.com.aj.truco.databinding.FragmentEstatisticaBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
 import br.com.aj.truco.util.CorTimeUtil;
+import br.com.aj.truco.util.DestaquesUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class EstatisticaFragment extends Fragment {
@@ -42,6 +46,7 @@ public class EstatisticaFragment extends Fragment {
     private RecyclerView recyclerView;
     private Activity activity;
     private PartidaJogadoresAdapter adapter;
+    private ColorStateList corTextoPadrao;   //cor original do texto, para desfazer destaques
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -59,45 +64,11 @@ public class EstatisticaFragment extends Fragment {
         AppRoomDatabase dbs = AppRoomDatabase.getDatabase(getContext());
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
 
+        corTextoPadrao = binding.time1Vitorias.getTextColors();
         Partida partida = dbs.partidaDAO().getPartida(partidaID);
-        if (partida != null) {
-
+        if (partida != null)
             binding.estatisticaPartidaText.setText(getString(R.string.partida_titulo, partida.getTitulo()));
-            binding.time1Nome.setText(partida.getNomeTime1());
-            binding.time1Vitorias.setText(String.valueOf(partida.getVitoriaTime1()));
-            binding.time2Nome.setText(partida.getNomeTime2());
-            binding.time2Vitorias.setText(String.valueOf(partida.getVitoriaTime2()));
-
-            //nomes dos times em etiqueta na cor de cada time
-            int corTime1 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime1ID()));
-            CorTimeUtil.aplicarEtiqueta(binding.time1Nome, corTime1, binding.time1Nome.getTextColors());
-            int corTime2 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime2ID()));
-            CorTimeUtil.aplicarEtiqueta(binding.time2Nome, corTime2, binding.time2Nome.getTextColors());
-
-            LinearLayoutManager linearLayoutManager = new LinearLayoutManager(getContext());
-            linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
-            binding.recycleviewJogadorTime1.setLayoutManager(linearLayoutManager);
-            List<Jogador> jogadores1 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime1ID());
-            JogadoresTimesAdapter adapter1 = new JogadoresTimesAdapter(activity, jogadores1, null, null);
-            binding.recycleviewJogadorTime1.setAdapter(adapter1);
-
-            LinearLayoutManager linearLayoutManager2 = new LinearLayoutManager(getContext());
-            linearLayoutManager2.setOrientation(LinearLayoutManager.VERTICAL);
-            binding.recycleviewJogadorTime2.setLayoutManager(linearLayoutManager2);
-            List<Jogador> jogadores2 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime2ID());
-            JogadoresTimesAdapter adapter2 = new JogadoresTimesAdapter(activity, jogadores2, null, null);
-            binding.recycleviewJogadorTime2.setAdapter(adapter2);
-
-            LinearLayoutManager linearLayoutManager3 = new LinearLayoutManager(getContext());
-            linearLayoutManager3.setOrientation(LinearLayoutManager.VERTICAL);
-            binding.recycleviewPartidas.setLayoutManager(linearLayoutManager3);
-            binding.recycleviewPartidas.setHasFixedSize(true);
-            List<PartidaJogada> partidaJogada = dbs.partidaJogadaDAO().getResultadosByPartida(partidaID, partida.getTime1ID(), partida.getTime2ID());
-            ResultadoPartidasAdapter adapter3 = new ResultadoPartidasAdapter(activity, partidaJogada, null, null, partida);
-            binding.recycleviewPartidas.setAdapter(adapter3);
-
-
-        }
+        CarregarResumoPartida(dbs, partida);
 
 
         List<PartidaJogador> partidaJogadores = dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID);
@@ -108,8 +79,13 @@ public class EstatisticaFragment extends Fragment {
         recyclerView.setHasFixedSize(true);
 
         adapter = new PartidaJogadoresAdapter(activity, partidaJogadores, listClickListener, null);
-        adapter.setMostrarQuedas(PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores));
-        adapter.setPedidos(dbs.pedidoTrucoDAO().getResumoByPartida(partidaID));
+        boolean mostrarQuedas = PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores);
+        List<PedidoTrucoResumo> pedidosPartida = dbs.pedidoTrucoDAO().getResumoByPartida(partidaID);
+        adapter.setMostrarQuedas(mostrarQuedas);
+        adapter.setPedidos(pedidosPartida);
+        DestaquesUtil destaques = DestaquesUtil.calcular(partidaJogadores, pedidosPartida, mostrarQuedas);
+        adapter.setDestaques(destaques);
+        MostrarDestaques(partida != null ? destaques : null);
         recyclerView.setAdapter(adapter);
 
         binding.estatisticaPartidaText.setOnClickListener(new View.OnClickListener() {
@@ -199,11 +175,22 @@ public class EstatisticaFragment extends Fragment {
                             adapter = new PartidaJogadoresAdapter(activity, partidaJogadores, listClickListener, null);
                             //várias partidas não têm um time de referência: mostra se alguém tem quedas
                             boolean consolidadoOuTodos = consolidado || todos;
-                            adapter.setMostrarQuedas(consolidadoOuTodos
+                            boolean mostrarQuedasFiltro = consolidadoOuTodos
                                     ? PartidaJogador.temQuedas(partidaJogadores)
-                                    : PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores));
+                                    : PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores);
+                            adapter.setMostrarQuedas(mostrarQuedasFiltro);
                             adapter.setPedidos(pedidos);
+                            DestaquesUtil destaquesFiltro = DestaquesUtil.calcular(partidaJogadores, pedidos, mostrarQuedasFiltro);
+                            adapter.setDestaques(destaquesFiltro);
                             recyclerView.setAdapter(adapter);
+
+                            //card da partida: a partida escolhida (ou a ativa); várias partidas não têm vencedor
+                            Partida partidaCard = null;
+                            if (!consolidadoOuTodos)
+                                partidaCard = dbs.partidaDAO().getPartida(partidas.size() == 1 ? partidas.get(0)
+                                        : SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0));
+                            CarregarResumoPartida(dbs, partidaCard);
+                            MostrarDestaques(partidaCard != null ? destaquesFiltro : null);
                         }
                     }
                 });
@@ -245,6 +232,91 @@ public class EstatisticaFragment extends Fragment {
 //            }
 //        });
         return root;
+    }
+
+    /**
+     * Card da partida: times, quedas com destaque do vencedor, empate, queda atual, jogadores
+     * e resultados; esconde o card se não houver partida (ex.: várias partidas selecionadas).
+     */
+    private void CarregarResumoPartida(AppRoomDatabase dbs, Partida partida) {
+        if (partida == null) {
+            binding.estatisticaResumoPartida.setVisibility(View.GONE);
+            return;
+        }
+        binding.estatisticaResumoPartida.setVisibility(View.VISIBLE);
+
+            binding.time1Nome.setText(partida.getNomeTime1());
+            binding.time1Vitorias.setText(String.valueOf(partida.getVitoriaTime1()));
+            binding.time2Nome.setText(partida.getNomeTime2());
+            binding.time2Vitorias.setText(String.valueOf(partida.getVitoriaTime2()));
+
+            //nomes dos times em etiqueta na cor de cada time
+            int corTime1 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime1ID()));
+            CorTimeUtil.aplicarEtiqueta(binding.time1Nome, corTime1, corTextoPadrao);
+            int corTime2 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime2ID()));
+            CorTimeUtil.aplicarEtiqueta(binding.time2Nome, corTime2, corTextoPadrao);
+
+            LinearLayoutManager linearLayoutManager = new LinearLayoutManager(getContext());
+            linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
+            binding.recycleviewJogadorTime1.setLayoutManager(linearLayoutManager);
+            List<Jogador> jogadores1 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime1ID());
+            JogadoresTimesAdapter adapter1 = new JogadoresTimesAdapter(activity, jogadores1, null, null);
+            binding.recycleviewJogadorTime1.setAdapter(adapter1);
+
+            LinearLayoutManager linearLayoutManager2 = new LinearLayoutManager(getContext());
+            linearLayoutManager2.setOrientation(LinearLayoutManager.VERTICAL);
+            binding.recycleviewJogadorTime2.setLayoutManager(linearLayoutManager2);
+            List<Jogador> jogadores2 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime2ID());
+            JogadoresTimesAdapter adapter2 = new JogadoresTimesAdapter(activity, jogadores2, null, null);
+            binding.recycleviewJogadorTime2.setAdapter(adapter2);
+
+            LinearLayoutManager linearLayoutManager3 = new LinearLayoutManager(getContext());
+            linearLayoutManager3.setOrientation(LinearLayoutManager.VERTICAL);
+            binding.recycleviewPartidas.setLayoutManager(linearLayoutManager3);
+            binding.recycleviewPartidas.setHasFixedSize(true);
+            List<PartidaJogada> partidaJogada = dbs.partidaJogadaDAO().getResultadosByPartida(partida.getPartidaID(), partida.getTime1ID(), partida.getTime2ID());
+            ResultadoPartidasAdapter adapter3 = new ResultadoPartidasAdapter(activity, partidaJogada, null, null, partida);
+            binding.recycleviewPartidas.setAdapter(adapter3);
+
+        //destaque do vencedor: mais quedas; o perdedor fica mais apagado
+        int quedas1 = partida.getVitoriaTime1();
+        int quedas2 = partida.getVitoriaTime2();
+        DestacarTime(binding.time1Nome, binding.time1Vitorias, binding.time1Vencedor, corTime1, quedas1 > quedas2, quedas2 > quedas1);
+        DestacarTime(binding.time2Nome, binding.time2Vitorias, binding.time2Vencedor, corTime2, quedas2 > quedas1, quedas1 > quedas2);
+        binding.estatisticaEmpate.setVisibility(quedas1 == quedas2 && quedas1 > 0 ? View.VISIBLE : View.GONE);
+
+        //placar da queda em andamento
+        if (partida.getPontosTime1() > 0 || partida.getPontosTime2() > 0) {
+            binding.estatisticaQuedaAtual.setText(getString(R.string.compartilhar_queda_atual, partida.getPontosTime1(), partida.getPontosTime2()));
+            binding.estatisticaQuedaAtual.setVisibility(View.VISIBLE);
+        } else
+            binding.estatisticaQuedaAtual.setVisibility(View.GONE);
+    }
+
+    private void DestacarTime(TextView nome, TextView quedas, TextView selo, int cor, boolean vencedor, boolean perdedor) {
+        //perdedor: invisible (reserva o espaço e mantém o alinhamento); empate/sem quedas: some a linha
+        selo.setVisibility(vencedor ? View.VISIBLE : (perdedor ? View.INVISIBLE : View.GONE));
+        if (cor != 0)
+            selo.setTextColor(cor);
+        quedas.setTextSize(TypedValue.COMPLEX_UNIT_SP, vencedor ? 24 : 18);
+        if (vencedor && cor != 0)
+            quedas.setTextColor(cor);
+        else
+            quedas.setTextColor(corTextoPadrao);
+        float alpha = perdedor ? 0.6f : 1f;
+        nome.setAlpha(alpha);
+        quedas.setAlpha(alpha);
+    }
+
+    /** Bloco "Destaques" no card da partida; null ou sem destaques esconde o bloco. */
+    private void MostrarDestaques(DestaquesUtil destaques) {
+        List<String> linhas = destaques == null ? new ArrayList<>() : destaques.linhas(getContext(), true);
+        if (linhas.isEmpty()) {
+            binding.estatisticaDestaques.setVisibility(View.GONE);
+            return;
+        }
+        binding.estatisticaDestaques.setText(getString(R.string.destaques_bloco, String.join("\n", linhas)));
+        binding.estatisticaDestaques.setVisibility(View.VISIBLE);
     }
 
     @Override
