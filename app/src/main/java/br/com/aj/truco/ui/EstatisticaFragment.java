@@ -76,7 +76,6 @@ public class EstatisticaFragment extends Fragment {
             LinearLayoutManager linearLayoutManager = new LinearLayoutManager(getContext());
             linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
             binding.recycleviewJogadorTime1.setLayoutManager(linearLayoutManager);
-            binding.recycleviewJogadorTime1.setHasFixedSize(true);
             List<Jogador> jogadores1 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime1ID());
             JogadoresTimesAdapter adapter1 = new JogadoresTimesAdapter(activity, jogadores1, null, null);
             binding.recycleviewJogadorTime1.setAdapter(adapter1);
@@ -84,7 +83,6 @@ public class EstatisticaFragment extends Fragment {
             LinearLayoutManager linearLayoutManager2 = new LinearLayoutManager(getContext());
             linearLayoutManager2.setOrientation(LinearLayoutManager.VERTICAL);
             binding.recycleviewJogadorTime2.setLayoutManager(linearLayoutManager2);
-            binding.recycleviewJogadorTime2.setHasFixedSize(true);
             List<Jogador> jogadores2 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime2ID());
             JogadoresTimesAdapter adapter2 = new JogadoresTimesAdapter(activity, jogadores2, null, null);
             binding.recycleviewJogadorTime2.setAdapter(adapter2);

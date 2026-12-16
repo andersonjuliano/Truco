@@ -2,17 +2,11 @@ package br.com.aj.truco.dao;
 
 import android.content.Context;
 
-import androidx.lifecycle.LiveData;
-import androidx.lifecycle.MutableLiveData;
-import androidx.room.AutoMigration;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
@@ -20,7 +14,6 @@ import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.Time;
-
 
 @Database(entities = {
         Jogador.class,
@@ -48,30 +41,18 @@ public abstract class AppRoomDatabase extends RoomDatabase {
     public abstract PedidoTrucoDAO pedidoTrucoDAO();
 
     private static volatile AppRoomDatabase INSTANCE;
-    //static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
-    static final ExecutorService databaseWriteExecutor = Executors.newSingleThreadExecutor();
-
     public static final int DBVERSION = 14;
-    public static final String DATABASE_NAME = "truco-db.db";
-    private final MutableLiveData<Boolean> mIsDatabaseCreated = new MutableLiveData<>();
-
     /**
-     * Check whether the database already exists and expose it via {@link #getDatabaseCreated()}
+     * Fecha o banco e descarta a instância (usado na importação do backup).
      */
-    private void updateDatabaseCreated(final Context context) {
-        if (context.getDatabasePath(DATABASE_NAME).exists()) {
-            setDatabaseCreated();
+    public static void fecharBanco() {
+        synchronized (AppRoomDatabase.class) {
+            if (INSTANCE != null) {
+                INSTANCE.close();
+                INSTANCE = null;
+            }
         }
     }
-
-    private void setDatabaseCreated() {
-        mIsDatabaseCreated.postValue(true);
-    }
-
-    public LiveData<Boolean> getDatabaseCreated() {
-        return mIsDatabaseCreated;
-    }
-
 
     public static AppRoomDatabase getDatabase(final Context context) {
         if (INSTANCE == null) {
@@ -100,7 +81,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
 
-            database.execSQL("ALTER TABLE PartidaJogada ADD COLUMN TimeID INTEGER NULL");
+            database.execSQL("ALTER TABLE PartidaJogada ADD COLUMN TimeID INTEGER");
 
         }
     };

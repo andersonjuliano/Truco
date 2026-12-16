@@ -21,6 +21,16 @@
     <string name="action_apagar_confirmar">TODA A BASE DE DADOS SERÁ APAGADA, ESSA AÇÃO NÃO PODERÁ SER DESFEITA! CONFIRMA?</string>
     <string name="action_sobre">Sobre</string>
     <string name="action_configuracoes">Configurações</string>
+    <string name="action_exportar">Exportar Dados</string>
+    <string name="action_importar">Importar Dados</string>
+    <string name="backup_nome_arquivo">truco-backup-%1$s.db</string>
+    <string name="backup_exportado">Backup exportado com sucesso.</string>
+    <string name="backup_erro_exportar">Não foi possível exportar o backup.</string>
+    <string name="backup_importar_confirmar">Os dados atuais serão substituídos pelos do backup. Uma cópia dos dados atuais será guardada no aparelho. Confirma?</string>
+    <string name="backup_importado">Backup importado com sucesso.</string>
+    <string name="backup_erro_importar">Não foi possível importar o backup. Os dados atuais foram mantidos.</string>
+    <string name="backup_arquivo_invalido">O arquivo escolhido não é um backup válido do Truco.</string>
+    <string name="backup_versao_nova">Este backup é de uma versão mais nova do app. Atualize o app antes de importar.</string>
 
     <string name="menu_jogar">Jogar</string>
     <string name="menu_times">Times</string>

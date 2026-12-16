@@ -60,8 +60,7 @@ public class PartidasAdapter extends GenericAdapter<PartidaPesquisa, PartidasAda
             LinearLayoutManager linearLayoutManager = new LinearLayoutManager(mcontext);
             linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
             holder.rvJogadoresTime1.setLayoutManager(linearLayoutManager);
-            holder.rvJogadoresTime1.setHasFixedSize(true);
-            List<Jogador> jogadorList = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), 1);
+            List<Jogador> jogadorList = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime1ID());
             JogadoresTimesAdapter jtaTime1 = new JogadoresTimesAdapter(mcontext, jogadorList, null, null);
             holder.rvJogadoresTime1.setAdapter(jtaTime1);
 
@@ -69,8 +68,7 @@ public class PartidasAdapter extends GenericAdapter<PartidaPesquisa, PartidasAda
             LinearLayoutManager linearLayoutManager2 = new LinearLayoutManager(mcontext);
             linearLayoutManager2.setOrientation(LinearLayoutManager.VERTICAL);
             holder.rvJogadoresTime2.setLayoutManager(linearLayoutManager2);
-            holder.rvJogadoresTime2.setHasFixedSize(true);
-            List<Jogador> jogadorList2 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), 2);
+            List<Jogador> jogadorList2 = dbs.jogadorDAO().getJogadoresByPartidaTime(partida.getPartidaID(), partida.getTime2ID());
             JogadoresTimesAdapter jtaTime2 = new JogadoresTimesAdapter(mcontext, jogadorList2, null, null);
             holder.rvJogadoresTime2.setAdapter(jtaTime2);
 
