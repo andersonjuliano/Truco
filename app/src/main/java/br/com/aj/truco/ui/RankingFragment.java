@@ -47,6 +47,7 @@ import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.RankingJogador;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.util.BaseFragment;
+import br.com.aj.truco.util.PeriodoUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 ///Ranking dos jogadores por quedas, mãos como pé ou pedidos de truco, com gráfico dos pedidos
@@ -97,19 +98,6 @@ public class RankingFragment extends BaseFragment {
     private static final String[] PERIODOS = {"atual", "mes", "ano", "todas"};
     private static final int[] PERIODOS_ID = {R.id.ranking_periodo_atual, R.id.ranking_periodo_mes, R.id.ranking_periodo_ano, R.id.ranking_periodo_todas};
 
-    /** Início (0h) do mês corrente ou, com doAno, de 1º de janeiro do ano corrente. */
-    private static long inicioDoPeriodo(boolean doAno) {
-        Calendar c = Calendar.getInstance();
-        if (doAno)
-            c.set(Calendar.MONTH, Calendar.JANUARY);
-        c.set(Calendar.DAY_OF_MONTH, 1);
-        c.set(Calendar.HOUR_OF_DAY, 0);
-        c.set(Calendar.MINUTE, 0);
-        c.set(Calendar.SECOND, 0);
-        c.set(Calendar.MILLISECOND, 0);
-        return c.getTimeInMillis();
-    }
-
     /** Marca a última escolha salva; sem nada salvo, ficam os padrões do layout. */
     private void restaurarEscolha() {
         SharedPreferences prefs = SharedPreferencesUtil.getAppSharedPreferences(getContext());
@@ -146,7 +134,7 @@ public class RankingFragment extends BaseFragment {
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
         //este mês / este ano: lista das partidas do período; null = partida atual ou todas
         List<Long> partidasPeriodo = (periodo == R.id.ranking_periodo_mes || periodo == R.id.ranking_periodo_ano)
-                ? dbs.partidaDAO().getIDsDesde(inicioDoPeriodo(periodo == R.id.ranking_periodo_ano))
+                ? dbs.partidaDAO().getIDsDesde(PeriodoUtil.inicio(Calendar.getInstance(), periodo == R.id.ranking_periodo_ano))
                 : null;
 
         List<RankingJogador> ranking;

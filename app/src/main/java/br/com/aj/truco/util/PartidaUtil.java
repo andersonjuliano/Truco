@@ -28,7 +28,12 @@ public class PartidaUtil {
      * nos jogadores, na partida e nas mãos/pedidos desta partida (outras partidas ficam intactas).
      */
     public static void trocarTimeNaPartida(Context context, Partida partida, Time antigo, Time novo) {
-        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(context);
+        trocarTimeNoBanco(AppRoomDatabase.getDatabase(context), partida, antigo, novo);
+        avisarTrocaFeita(context);
+    }
+
+    /** Parte de banco da correção da partida (sem avisos na tela: usada também nos testes). */
+    static void trocarTimeNoBanco(AppRoomDatabase dbs, Partida partida, Time antigo, Time novo) {
         dbs.runInTransaction(() -> {
             trocarTimeAtivo(dbs, partida, antigo, novo);
 
@@ -45,6 +50,9 @@ public class PartidaUtil {
             dbs.pedidoTrucoDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
             dbs.partidaJogadorDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
         });
+    }
+
+    private static void avisarTrocaFeita(Context context) {
         //o placar relê a partida ao voltar para a tela (onResume), mantendo o pé atual
         Toast.makeText(context, R.string.time_trocado, Toast.LENGTH_LONG).show();
     }
@@ -86,7 +94,7 @@ public class PartidaUtil {
     }
 
     /** Insere a partida e o registro de cada jogador da mesa, com o time dele. */
-    private static long criarPartida(AppRoomDatabase dbs, Time time1, Time time2) {
+    static long criarPartida(AppRoomDatabase dbs, Time time1, Time time2) {
         Partida partida = new Partida();
         partida.setDataPartida(Calendar.getInstance().getTime().getTime());
         partida.setTime1ID(time1.getTimeID());

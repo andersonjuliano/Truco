@@ -43,11 +43,6 @@
             android:screenOrientation="portrait"
             android:exported="false"
             android:label="Pontos" />
-        <activity
-            android:name="br.com.aj.truco.ui.EstatisticaJogadorGraficoActivity"
-            android:screenOrientation="portrait"
-            android:exported="false"
-            android:label="Estatisticas" />
         <!-- compartilha a imagem da Estatística (só a pasta cache/imagens) -->
         <provider
             android:name="androidx.core.content.FileProvider"

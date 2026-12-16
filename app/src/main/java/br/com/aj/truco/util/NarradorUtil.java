@@ -55,56 +55,74 @@ public class NarradorUtil {
             tts.speak(texto, TextToSpeech.QUEUE_FLUSH, null, "placar");
     }
 
+    /** Tipo da frase a falar depois de uma mão. */
+    public enum Fala { NADA, QUEDA, QUEDA_EMPATE, PLACAR, MAO_DE_ONZE, CHEGOU_A_NOVE, ONZE_A_ONZE }
+
     /**
-     * Decide o que falar depois de uma mão.
+     * Narra o placar depois de uma mão (a decisão fica em decidir()).
      *
-     * @param opcao       valor de KEY_NARRAR_PLACAR
-     * @param antes1      pontos do time 1 antes da mão (antes2: time 2)
-     * @param depois1     pontos do time 1 depois da mão (0 x 0 quando a queda fechou)
-     * @param fechouQueda a mão levou um time a 12
+     * @param opcao         valor de KEY_NARRAR_PLACAR
+     * @param antes1        pontos do time 1 antes da mão (antes2: time 2)
+     * @param depois1       pontos do time 1 depois da mão (0 x 0 quando a queda fechou)
+     * @param fechouQueda   a mão levou um time a 12
      * @param vencedorTime1 quem ganhou a mão foi o time 1
-     * @param quedas1     quedas do time 1 depois da mão (quedas2: time 2)
+     * @param quedas1       quedas do time 1 depois da mão (quedas2: time 2)
      */
     public void narrarMao(String opcao, String nome1, String nome2, int antes1, int antes2, int depois1, int depois2,
                           boolean fechouQueda, boolean vencedorTime1, int quedas1, int quedas2) {
+        String nomeX = vencedorTime1 ? nome1 : nome2;
+        switch (decidir(opcao, antes1, antes2, depois1, depois2, fechouQueda, vencedorTime1, quedas1, quedas2)) {
+            case QUEDA:
+                falar(context.getString(R.string.narrar_queda, nomeX, nome1, quedas1, nome2, quedas2));
+                break;
+            case QUEDA_EMPATE:
+                falar(context.getString(R.string.narrar_queda_empate, nomeX, quedas1));
+                break;
+            case PLACAR:
+                falar(context.getString(R.string.narrar_mao, nome1, depois1, nome2, depois2));
+                break;
+            case MAO_DE_ONZE:
+                falar(context.getString(R.string.narrar_onze, nomeX, nome1, depois1, nome2, depois2));
+                break;
+            case CHEGOU_A_NOVE:
+                falar(context.getString(R.string.narrar_nove, nomeX, nome1, depois1, nome2, depois2));
+                break;
+            case ONZE_A_ONZE:
+                falar(context.getString(R.string.narrar_onze_a_onze));
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** Regra do que falar depois de uma mão, conforme a opção "Narrar placar" (sem Android: testável). */
+    public static Fala decidir(String opcao, int antes1, int antes2, int depois1, int depois2,
+                               boolean fechouQueda, boolean vencedorTime1, int quedas1, int quedas2) {
         if (opcao == null || SharedPreferencesUtil.NARRAR_DESLIGADO.equals(opcao))
-            return;
+            return Fala.NADA;
 
         //queda: avisada em todas as opções (menos desligado)
-        if (fechouQueda) {
-            String vencedor = vencedorTime1 ? nome1 : nome2;
-            if (quedas1 == quedas2)
-                falar(context.getString(R.string.narrar_queda_empate, vencedor, quedas1));
-            else
-                falar(context.getString(R.string.narrar_queda, vencedor, nome1, quedas1, nome2, quedas2));
-            return;
-        }
+        if (fechouQueda)
+            return quedas1 == quedas2 ? Fala.QUEDA_EMPATE : Fala.QUEDA;
         if (SharedPreferencesUtil.NARRAR_QUEDAS.equals(opcao))
-            return;
-
-        if (SharedPreferencesUtil.NARRAR_TODA_MAO.equals(opcao)) {
-            falar(context.getString(R.string.narrar_mao, nome1, depois1, nome2, depois2));
-            return;
-        }
+            return Fala.NADA;
+        if (SharedPreferencesUtil.NARRAR_TODA_MAO.equals(opcao))
+            return Fala.PLACAR;
 
         //time que marcou a mão (X) e o outro (Y)
-        String nomeX = vencedorTime1 ? nome1 : nome2;
         int antesX = vencedorTime1 ? antes1 : antes2;
         int depoisX = vencedorTime1 ? depois1 : depois2;
         int depoisY = vencedorTime1 ? depois2 : depois1;
-        boolean intermediario = SharedPreferencesUtil.NARRAR_INTERMEDIARIO.equals(opcao);
 
-        if (passou(antesX, depoisX, 11)) {
-            if (depoisY == 11)
-                falar(context.getString(R.string.narrar_onze_a_onze));
-            else
-                falar(context.getString(R.string.narrar_onze, nomeX, nome1, depois1, nome2, depois2));
-        } else if (depoisY == 11 && passou(antesX, depoisX, 9)) {
-            //o time que está perdendo chegou a 9 com o outro na mão de onze
-            falar(context.getString(R.string.narrar_nove, nomeX, nome1, depois1, nome2, depois2));
-        } else if (intermediario && (passou(antesX, depoisX, 3) || passou(antesX, depoisX, 6) || passou(antesX, depoisX, 9))) {
-            falar(context.getString(R.string.narrar_mao, nome1, depois1, nome2, depois2));
-        }
+        if (passou(antesX, depoisX, 11))
+            return depoisY == 11 ? Fala.ONZE_A_ONZE : Fala.MAO_DE_ONZE;
+        //o time que está perdendo chegou a 9 com o outro na mão de onze
+        if (depoisY == 11 && passou(antesX, depoisX, 9))
+            return Fala.CHEGOU_A_NOVE;
+        if (SharedPreferencesUtil.NARRAR_INTERMEDIARIO.equals(opcao)
+                && (passou(antesX, depoisX, 3) || passou(antesX, depoisX, 6) || passou(antesX, depoisX, 9)))
+            return Fala.PLACAR;
+        return Fala.NADA;
     }
 
     /** O placar passou pela marca nesta mão (podia estar abaixo e pular por cima dela). */
