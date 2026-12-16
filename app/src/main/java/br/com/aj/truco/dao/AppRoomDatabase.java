@@ -78,7 +78,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
         return INSTANCE;
     }
 
-    static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
 
@@ -86,7 +86,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
 
         }
     };
-    static final Migration MIGRATION_7_8 = new Migration(7, 8) {
+    public static final Migration MIGRATION_7_8 = new Migration(7, 8) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
 
@@ -94,7 +94,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
 
         }
     };
-    static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+    public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
 
@@ -104,7 +104,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
 
         }
     };
-    static final Migration MIGRATION_9_10 = new Migration(9, 10) {
+    public static final Migration MIGRATION_9_10 = new Migration(9, 10) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE 'Partida' ADD COLUMN 'Time1ID' INTEGER NOT NULL DEFAULT 0");
@@ -114,7 +114,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
 
         }
     };
-    static final Migration MIGRATION_10_11 = new Migration(10, 11) {
+    public static final Migration MIGRATION_10_11 = new Migration(10, 11) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE 'Time' ADD COLUMN 'Ordem' INTEGER NOT NULL DEFAULT 0");
@@ -128,7 +128,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
      * Versão 12: sem alteração de estrutura. Zera as quedas gravadas até aqui, pois estavam
      * incorretas (TimeJogadorID não era gravado). A contagem correta começa a partir desta versão.
      */
-    static final Migration MIGRATION_11_12 = new Migration(11, 12) {
+    public static final Migration MIGRATION_11_12 = new Migration(11, 12) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("UPDATE PartidaJogador SET QuedasGanhas = 0, QuedasPerdidas = 0");
@@ -138,7 +138,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
     /**
      * Versão 13: nova tabela PedidoTruco, com quem pediu truco, seis, nove ou doze em cada mão.
      */
-    static final Migration MIGRATION_12_13 = new Migration(12, 13) {
+    public static final Migration MIGRATION_12_13 = new Migration(12, 13) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("CREATE TABLE IF NOT EXISTS `PedidoTruco` (`PedidoTrucoID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
@@ -150,7 +150,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
     /**
      * Versão 14: cor do time (posição na paleta; 0 = sem cor escolhida, usa a cor padrão pela ordem).
      */
-    static final Migration MIGRATION_13_14 = new Migration(13, 14) {
+    public static final Migration MIGRATION_13_14 = new Migration(13, 14) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE 'Time' ADD COLUMN 'Cor' INTEGER NOT NULL DEFAULT 0");
@@ -162,7 +162,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
      * partida e jogador), criadas pelo bug da nova partida na tela de Jogadores: a linha mais antiga
      * recebe a soma de todas e as demais são apagadas.
      */
-    static final Migration MIGRATION_14_15 = new Migration(14, 15) {
+    public static final Migration MIGRATION_14_15 = new Migration(14, 15) {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("UPDATE PartidaJogador SET " +
