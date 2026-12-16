@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#BB86FC</color>
     <color name="purple_300">#7600ee</color>
     <color name="purple_500">#6200EE</color>
     <color name="purple_700">#3700B3</color>
@@ -13,25 +12,20 @@
 
     <color name="red">#FF0000</color>
     <color name="red_66">#FF6666</color>
-    <color name="red_93">#FF9393</color>
 
     <color name="amarelo">#ffff00</color>
-    <color name="amarelo_7a">#7a7a00 </color>
     <color name="amarelo_3d">#3D3D00 </color>
 
-    <color name="green">#008000</color>
-    <color name="green_33">#003300</color>
 
     <color name="blue">#0000FF</color>
     <color name="blue_66">#6666FF</color>
-    <color name="blue_bebe">#89cff0</color>
 
     <color name="principal_centro">#009688</color>
     <color name="principal_fim">#00695C</color>
     <color name="principal_inicio">#4DB6AC</color>
 
-    <color name="botoesPadraoShape">#273469</color>
 
+    <!-- usada só por drawable/cardview_border_inativo.xml (sem uso; sugerido apagar os dois juntos) -->
     <color name="borderInativo">@color/cinza_20</color>
     <color name="borderAtivo">@color/purple_500</color>
 

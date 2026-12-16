@@ -37,7 +37,7 @@
     <string name="time_trocado">Time trocado na partida atual.</string>
     <string name="aviso_times_partida">Os times ativos não são os da partida atual. Confira na tela de Times.</string>
     <string name="abrir_times">Abrir Times</string>
-    <string name="dica_times">Toque em um time para ativar ou desativar (a partida usa 2 times ativos). Toque e segure para editar.</string>
+    <string name="dica_times">Toque em um time para ativar ou desativar (a partida usa 2 times ativos). Nos times da partida, o toque oferece a troca. Toque e segure para editar.</string>
     <string name="montar_mesa">Montar mesa</string>
     <string name="montar_mesa_instrucao">Toque nos jogadores na ordem em que vão dar as cartas.\nPróximo: %1$dº – %2$s</string>
     <string name="compartilhar">Compartilhar</string>
@@ -111,6 +111,10 @@
         <item quantity="one">%d perdida</item>
         <item quantity="other">%d perdidas</item>
     </plurals>
+    <plurals name="qtde_pontos">
+        <item quantity="one">%d ponto</item>
+        <item quantity="other">%d pontos</item>
+    </plurals>
     <plurals name="qtde_partidas_juntos">
         <item quantity="one">em %d partida</item>
         <item quantity="other">em %d partidas</item>
@@ -139,7 +143,9 @@
     <string name="menu_partidas">Partidas</string>
     <string name="menu_sobre">Sobre</string>
     <string name="menu_outros">Outros</string>
-    <string name="msg_dialog_desfazer">Desfazer a última jogada?</string>
+    <string name="desfazer_detalhe">Desfazer a mão de %1$s ganha por %2$s? (pé: %3$s)</string>
+    <string name="desfazer_queda">Esta mão fechou uma queda, que também será desfeita.</string>
+    <string name="desfazer_nada">Não há jogada para desfazer.</string>
 
     <string name="msg_dialog_times_ativos">Já tem 2 times ativos. Inative um antes de continuar</string>
     <string name="msg_dialog_exclusao_jogador_registro">Este jogador já tem registros de jogadas. Confirma a exclusão?</string>
@@ -155,23 +161,12 @@
 
 
     <!-- Error View -->
-    <string name="app_error_view_retry">Tente Novamente</string>
-    <string name="app_error_view_retry_no">Não, obrigado</string>
 
     <!-- Preference Titles -->
-    <string name="messages_header">Messages</string>
-    <string name="sync_header">Sync</string>
 
     <!-- Messages Preferences -->
-    <string name="signature_title">Your signature</string>
-    <string name="reply_title">Default reply action</string>
 
     <!-- Sync Preferences -->
-    <string name="sync_title">Sync email periodically</string>
-    <string name="attachment_title">Download incoming attachments</string>
-    <string name="attachment_summary_on">Automatically download attachments for incoming emails
-    </string>
-    <string name="attachment_summary_off">Only download attachments when manually requested</string>
 
 
     <string name="tema_header">Tema</string>
@@ -216,14 +211,12 @@
     <string name="vitoria">Vitória</string>
     <string name="partidas_">Partidas:</string>
     <string name="pontos_">Pontos:</string>
-    <string name="ponto_da_partida">Ponto da Partida:</string>
     <string name="vale_ponto">Vale %1$d</string>
     <string name="pe">Pé:</string>
     <string name="somente_jogadores_ativos">Somente Jogadores Ativos</string>
     <string name="deletar">Deletar</string>
     <string name="cancelar">Cancelar</string>
     <string name="ativo">Ativo</string>
-    <string name="novo">Novo</string>
     <string name="ok">OK</string>
     <string name="sim">Sim</string>
     <string name="nao">Não</string>
@@ -240,7 +233,6 @@
     <string name="partidas_do_time">Partidas do Time %1$d</string>
     <string name="aviso_dois_times_ativos">É necessário que 2 times estejam ativos.</string>
     <string name="aviso_mais_de_dois_times">Mais de 2 times estão ativos.</string>
-    <string name="reordenar">Reordenar</string>
     <string name="desfazer">Desfazer</string>
 
     <!-- sobre -->

@@ -1,5 +1,6 @@
 package br.com.aj.truco.ui;
 
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -63,12 +64,54 @@ public class RankingFragment extends BaseFragment {
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
-        radioCriterio.setOnCheckedChangeListener((group, checkedId) -> carregar());
-        radioPeriodo.setOnCheckedChangeListener((group, checkedId) -> carregar());
+        restaurarEscolha();
+        radioCriterio.setOnCheckedChangeListener((group, checkedId) -> {
+            salvarEscolha();
+            carregar();
+        });
+        radioPeriodo.setOnCheckedChangeListener((group, checkedId) -> {
+            salvarEscolha();
+            carregar();
+        });
 
         carregar();
 
         return root;
+    }
+
+    //critérios e períodos gravados como texto (o id do botão pode mudar entre versões)
+    private static final String[] CRITERIOS = {"quedas", "maos", "pedidos", "duplas"};
+    private static final int[] CRITERIOS_ID = {R.id.ranking_criterio_quedas, R.id.ranking_criterio_maos, R.id.ranking_criterio_pedidos, R.id.ranking_criterio_duplas};
+    private static final String[] PERIODOS = {"atual", "todas"};
+    private static final int[] PERIODOS_ID = {R.id.ranking_periodo_atual, R.id.ranking_periodo_todas};
+
+    /** Marca a última escolha salva; sem nada salvo, ficam os padrões do layout. */
+    private void restaurarEscolha() {
+        SharedPreferences prefs = SharedPreferencesUtil.getAppSharedPreferences(getContext());
+        marcar(radioCriterio, CRITERIOS, CRITERIOS_ID, prefs.getString(SharedPreferencesUtil.KEY_RANKING_CRITERIO, null));
+        marcar(radioPeriodo, PERIODOS, PERIODOS_ID, prefs.getString(SharedPreferencesUtil.KEY_RANKING_PERIODO, null));
+    }
+
+    private void marcar(RadioGroup grupo, String[] valores, int[] ids, String valor) {
+        for (int i = 0; i < valores.length; i++) {
+            if (valores[i].equals(valor))
+                grupo.check(ids[i]);
+        }
+    }
+
+    private void salvarEscolha() {
+        SharedPreferencesUtil.getAppSharedPreferences(getContext()).edit()
+                .putString(SharedPreferencesUtil.KEY_RANKING_CRITERIO, valorDe(radioCriterio, CRITERIOS, CRITERIOS_ID))
+                .putString(SharedPreferencesUtil.KEY_RANKING_PERIODO, valorDe(radioPeriodo, PERIODOS, PERIODOS_ID))
+                .apply();
+    }
+
+    private String valorDe(RadioGroup grupo, String[] valores, int[] ids) {
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i] == grupo.getCheckedRadioButtonId())
+                return valores[i];
+        }
+        return null;
     }
 
     private void carregar() {

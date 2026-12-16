@@ -23,6 +23,9 @@ public class SharedPreferencesUtil {
     public static final String KEY_ULTIMA_JOGADA_BACKUP = "KEY_ULTIMA_JOGADA_BACKUP";
     //estilo dos quadros do placar (ListPreference): preenchido ou só a borda na cor do time
     public static final String KEY_ESTILO_PLACAR = "KEY_ESTILO_PLACAR";
+    //última escolha do Ranking (gravada como texto, não como id do botão)
+    public static final String KEY_RANKING_CRITERIO = "KEY_RANKING_CRITERIO";
+    public static final String KEY_RANKING_PERIODO = "KEY_RANKING_PERIODO";
     public static final String ESTILO_PLACAR_PREENCHIDO = "preenchido";
     public static final String ESTILO_PLACAR_BORDA = "borda";
 
