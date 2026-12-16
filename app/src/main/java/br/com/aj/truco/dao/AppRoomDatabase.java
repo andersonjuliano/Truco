@@ -41,7 +41,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
     public abstract PedidoTrucoDAO pedidoTrucoDAO();
 
     private static volatile AppRoomDatabase INSTANCE;
-    public static final int DBVERSION = 14;
+    public static final int DBVERSION = 15;
     /**
      * Fecha o banco e descarta a instância (usado na importação do backup).
      */
@@ -68,6 +68,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_11_12)
                             .addMigrations(MIGRATION_12_13)
                             .addMigrations(MIGRATION_13_14)
+                            .addMigrations(MIGRATION_14_15)
                             // .fallbackToDestructiveMigration()
                             .allowMainThreadQueries()
                             .build();
@@ -153,6 +154,31 @@ public abstract class AppRoomDatabase extends RoomDatabase {
         @Override
         public void migrate(SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE 'Time' ADD COLUMN 'Cor' INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
+    /**
+     * Versão 15: sem alteração de estrutura. Junta as linhas duplicadas de PartidaJogador (mesma
+     * partida e jogador), criadas pelo bug da nova partida na tela de Jogadores: a linha mais antiga
+     * recebe a soma de todas e as demais são apagadas.
+     */
+    static final Migration MIGRATION_14_15 = new Migration(14, 15) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("UPDATE PartidaJogador SET " +
+                    "   Vitoria = (SELECT SUM(Vitoria) FROM PartidaJogador p WHERE p.PartidaID = PartidaJogador.PartidaID AND p.JogadorID = PartidaJogador.JogadorID)," +
+                    "   Derrota = (SELECT SUM(Derrota) FROM PartidaJogador p WHERE p.PartidaID = PartidaJogador.PartidaID AND p.JogadorID = PartidaJogador.JogadorID)," +
+                    "   PontosGanhos = (SELECT SUM(PontosGanhos) FROM PartidaJogador p WHERE p.PartidaID = PartidaJogador.PartidaID AND p.JogadorID = PartidaJogador.JogadorID)," +
+                    "   PontosPerdidos = (SELECT SUM(PontosPerdidos) FROM PartidaJogador p WHERE p.PartidaID = PartidaJogador.PartidaID AND p.JogadorID = PartidaJogador.JogadorID)," +
+                    "   QuedasGanhas = (SELECT SUM(QuedasGanhas) FROM PartidaJogador p WHERE p.PartidaID = PartidaJogador.PartidaID AND p.JogadorID = PartidaJogador.JogadorID)," +
+                    "   QuedasPerdidas = (SELECT SUM(QuedasPerdidas) FROM PartidaJogador p WHERE p.PartidaID = PartidaJogador.PartidaID AND p.JogadorID = PartidaJogador.JogadorID)," +
+                    "   TimeJogadorID = (SELECT MAX(TimeJogadorID) FROM PartidaJogador p WHERE p.PartidaID = PartidaJogador.PartidaID AND p.JogadorID = PartidaJogador.JogadorID)" +
+                    " WHERE PartidaJogadorID IN (SELECT MIN(PartidaJogadorID) FROM PartidaJogador " +
+                    "                             GROUP BY PartidaID, JogadorID HAVING COUNT(*) > 1)");
+
+            database.execSQL("DELETE FROM PartidaJogador " +
+                    " WHERE PartidaJogadorID NOT IN (SELECT MIN(PartidaJogadorID) FROM PartidaJogador " +
+                    "                                 GROUP BY PartidaID, JogadorID)");
         }
     };
 }
