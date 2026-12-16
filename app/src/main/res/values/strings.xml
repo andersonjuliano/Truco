@@ -163,6 +163,8 @@
     <string name="retro_onze_a_onze">⚖️ Times no 11 a 11</string>
     <string name="retro_pe_quente">🍀 Pé quente no 11 a 11</string>
     <string name="retro_pe_frio">🥶 Pé frio no 11 a 11</string>
+    <string name="retro_viradas">🔄 Viradas dos times</string>
+    <string name="retro_maior_virada">🔄 Maior virada</string>
 
     <!-- Recordes -->
     <string name="menu_recordes">Recordes</string>
@@ -376,6 +378,10 @@
 
 
 
+    <plurals name="qtde_viradas">
+        <item quantity="one">%d virada</item>
+        <item quantity="other">%d viradas</item>
+    </plurals>
     <plurals name="qtde_pedidos_feitos">
         <item quantity="one">%d pedido</item>
         <item quantity="other">%d pedidos</item>

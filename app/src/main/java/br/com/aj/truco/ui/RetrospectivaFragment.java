@@ -1,6 +1,7 @@
 package br.com.aj.truco.ui;
 
 import android.os.Bundle;
+import android.text.format.DateFormat;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,13 +16,16 @@ import com.google.android.material.chip.ChipDrawable;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import br.com.aj.truco.R;
+import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.QuedaFechada;
@@ -32,6 +36,9 @@ import br.com.aj.truco.databinding.FragmentRetrospectivaBinding;
 import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.RankingUtil;
+import br.com.aj.truco.util.RecordesUtil;
+import br.com.aj.truco.util.SharedPreferencesUtil;
+import br.com.aj.truco.util.ViradasUtil;
 
 ///Retrospectiva do ano: números e destaques, para compartilhar como imagem
 public class RetrospectivaFragment extends BaseFragment {
@@ -109,6 +116,50 @@ public class RetrospectivaFragment extends BaseFragment {
                 .thenComparingInt(r -> r.Valor)));
         adicionar(R.string.retro_pe_frio, melhores(onzeAOnze, Comparator.comparingInt((RankingJogador r) -> r.Desempate - r.Valor)
                 .thenComparingInt(r -> -r.Desempate)));
+        adicionarViradas(partidas, calculo);
+    }
+
+    /** Viradas dos times no ano e a maior delas (limite de pontos das configurações). */
+    private void adicionarViradas(List<Long> partidas, RankingUtil calculo) {
+        Set<Long> ids = new HashSet<>(partidas);
+        List<Mao> maos = new ArrayList<>();
+        for (Mao m : dbs.partidaJogadaDAO().getMaos())
+            if (ids.contains(m.PartidaID))
+                maos.add(m);
+        List<ViradasUtil.Queda> quedas = ViradasUtil.quedas(maos);
+        int minimo = SharedPreferencesUtil.getDesvantagemVirada(getContext());
+
+        //viradas por time; o time que só sofreu virada aparece com 0
+        Map<Long, Integer> viradas = new LinkedHashMap<>();
+        for (ViradasUtil.Queda q : quedas) {
+            if (!q.virada(minimo))
+                continue;
+            viradas.merge(q.TimeVencedorID, 1, Integer::sum);
+            viradas.putIfAbsent(q.TimePerdedorID, 0);
+        }
+        List<RankingJogador> times = new ArrayList<>();
+        for (Map.Entry<Long, Integer> e : viradas.entrySet()) {
+            RankingJogador r = new RankingJogador();
+            r.Nome = nomeTime(e.getKey());
+            r.Valor = e.getValue();
+            r.Detalhe = plural(R.plurals.qtde_viradas, e.getValue());
+            times.add(r);
+        }
+        adicionar(R.string.retro_viradas, placar(times));
+
+        ViradasUtil.Queda maior = RecordesUtil.maiorVirada(quedas, minimo);
+        if (maior != null) {
+            Partida partida = dbs.partidaDAO().getPartida(maior.PartidaID);
+            String data = partida == null ? "" : DateFormat.getDateFormat(requireContext()).format(new Date(partida.getDataPartida()));
+            adicionar(R.string.retro_maior_virada, getString(R.string.recorde_virada_valor, nomeTime(maior.TimeVencedorID),
+                    maior.vencedorNaDesvantagem, maior.perdedorNaDesvantagem, maior.perdedorFinal,
+                    calculo.nomeJogador(maior.PeID), data));
+        }
+    }
+
+    private String nomeTime(long timeID) {
+        Time time = dbs.timeDAO().getTime(timeID);
+        return time != null ? time.getNome() : getString(R.string.time_excluido);
     }
 
     /** Dias de jogo, partidas, quedas e mãos do ano. */
