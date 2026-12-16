@@ -9,6 +9,8 @@
     <color name="white">#FFFFFF</color>
     <color name="cinza_20">#333333</color>
     <color name="cinza_84">#d6d6d6</color>
+    <!-- fundo das telas no tema claro (cinza bem claro, para os cards brancos destacarem) -->
+    <color name="fundo_claro">#F0F0F0</color>
 
     <color name="red">#FF0000</color>
     <color name="red_66">#FF6666</color>

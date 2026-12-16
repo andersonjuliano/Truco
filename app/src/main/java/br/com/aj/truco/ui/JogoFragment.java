@@ -328,7 +328,12 @@ public class JogoFragment extends BaseFragment {
      */
     private void SelecionarQuemPediu(int proximoPonto) {
 
-        final List<Jogador> jogadoresNaMesa = dbs.jogadorDAO().getJogadoresNaPartida();
+        //os pedidos alternam de time: só aparece quem pode pedir este valor
+        long timePermitido = TimeQuePodePedir(proximoPonto);
+        final List<Jogador> jogadoresNaMesa = new ArrayList<>();
+        for (Jogador jogador : dbs.jogadorDAO().getJogadoresNaPartida())
+            if (timePermitido == 0 || jogador.getTimeID() == timePermitido)
+                jogadoresNaMesa.add(jogador);
 
         String[] nomes = new String[jogadoresNaMesa.size() + 1];
         for (int i = 0; i < jogadoresNaMesa.size(); i++)
@@ -336,7 +341,9 @@ public class JogoFragment extends BaseFragment {
         nomes[jogadoresNaMesa.size()] = getString(R.string.nao_informar);
 
         new AlertDialog.Builder(getContext())
-                .setTitle(getString(R.string.quem_pediu, getNomePedido(proximoPonto)))
+                .setTitle(timePermitido == 0
+                        ? getString(R.string.quem_pediu, getNomePedido(proximoPonto))
+                        : getString(R.string.quem_pediu_time, getNomePedido(proximoPonto), NomeDoTime(timePermitido)))
                 .setItems(nomes, (dialog, which) -> {
                     if (which < jogadoresNaMesa.size()) {
                         Jogador jogador = jogadoresNaMesa.get(which);
@@ -350,6 +357,27 @@ public class JogoFragment extends BaseFragment {
                 })
                 .setNegativeButton(R.string.cancelar, null)
                 .show();
+    }
+
+    /**
+     * Time que pode fazer o pedido deste valor, pela alternância (truco de um time, seis do outro,
+     * nove do primeiro...), a partir do último pedido informado na mão; 0 = qualquer time.
+     */
+    private long TimeQuePodePedir(int proximoPonto) {
+        for (int i = pedidosDaMao.size() - 1; i >= 0; i--) {
+            PedidoTruco anterior = pedidosDaMao.get(i);
+            if (anterior.getTimeID() == 0)
+                continue;
+            int niveis = (proximoPonto - anterior.getPontos()) / 3;
+            if (niveis % 2 == 0)
+                return anterior.getTimeID();
+            return anterior.getTimeID() == partida.getTime1ID() ? partida.getTime2ID() : partida.getTime1ID();
+        }
+        return 0;
+    }
+
+    private String NomeDoTime(long timeID) {
+        return (timeID == partida.getTime1ID() ? textTime1Nome : textTime2Nome).getText().toString();
     }
 
     private String getNomePedido(int ponto) {
