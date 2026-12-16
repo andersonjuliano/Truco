@@ -35,9 +35,13 @@
     <PreferenceCategory app:title="@string/tema_header"
         >
 
-        <SwitchPreferenceCompat
-            app:key="KEY_TEMA_ESCURO"
-            app:title="@string/tema_escuro" />
+        <ListPreference
+            app:defaultValue="sistema"
+            app:entries="@array/tema_opcoes"
+            app:entryValues="@array/tema_valores"
+            app:key="KEY_TEMA"
+            app:title="@string/tema"
+            app:useSimpleSummaryProvider="true" />
 
 
     </PreferenceCategory>

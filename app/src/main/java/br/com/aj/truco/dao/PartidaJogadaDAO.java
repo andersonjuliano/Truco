@@ -90,5 +90,9 @@ public interface PartidaJogadaDAO {
     @Query("DELETE FROM PartidaJogada WHERE JogadorID = :jogadorID")
     void deleteByJogador(long jogadorID);
 
+    //corrige o time vencedor das mãos de uma partida (troca de time na partida)
+    @Query("UPDATE PartidaJogada SET TimeID = :timeNovoID WHERE PartidaID = :partidaID AND TimeID = :timeAntigoID")
+    void trocarTime(long partidaID, long timeAntigoID, long timeNovoID);
+
 
 }

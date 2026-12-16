@@ -16,6 +16,14 @@
     <string name="compartilhar_escolher">Compartilhar placar</string>
     <string name="compartilhar_sem_partida">Nenhuma partida ativa para compartilhar.</string>
     <string name="partida_encerrada">Partida encerrada</string>
+    <string name="trocar_time_titulo">Trocar %1$s por:</string>
+    <string name="trocar_time_sem_opcao">Cadastre outro time para poder trocar.</string>
+    <string name="trocar_time_como">A partida atual já tem mãos marcadas. Como aplicar a troca?</string>
+    <string name="trocar_corrigir">Corrigir esta partida</string>
+    <string name="trocar_nova_partida">Nova partida</string>
+    <string name="time_trocado">Time trocado na partida atual.</string>
+    <string name="aviso_times_partida">Os times ativos não são os da partida atual. Confira na tela de Times.</string>
+    <string name="abrir_times">Abrir Times</string>
     <string name="dica_times">Toque em um time para ativar ou desativar (a partida usa 2 times ativos). Toque e segure para editar.</string>
     <string name="montar_mesa">Montar mesa</string>
     <string name="montar_mesa_instrucao">Toque nos jogadores na ordem em que vão dar as cartas.\nPróximo: %1$dº – %2$s</string>
@@ -27,8 +35,6 @@
     <string name="action_times_ativos">É necessário que 2 times estejam ativos.</string>
     <string name="action_nova_partida_iniciada">Nova partida iniciada.</string>
     <string name="action_limpar_historico">Limpar Histórico</string>
-    <string name="action_tema_escuro">Tema escuro</string>
-    <string name="action_tema_claro">Tema claro</string>
     <string name="action_limpar_historico_confirmar">Confirma a limpeza do histórico?</string>
     <string name="action_limpar_estatisticas">Limpar Estatísticas</string>
     <string name="action_limpar_estatisticas_confirmar">Será apagado todas as estatísticas de todos os jogadores excluídos, sem pontos e partidas sem movimentação, confirma?</string>
@@ -150,7 +156,10 @@
 
 
     <string name="tema_header">Tema</string>
-    <string name="tema_escuro">Tema Escuro</string>
+    <string name="tema">Tema</string>
+    <string name="tema_sistema">Seguir o sistema</string>
+    <string name="tema_claro">Claro</string>
+    <string name="tema_escuro_opcao">Escuro</string>
 
 
     <string name="x">x</string>

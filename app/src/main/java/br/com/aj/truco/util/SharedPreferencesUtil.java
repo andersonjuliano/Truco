@@ -4,10 +4,18 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
 
+import androidx.appcompat.app.AppCompatDelegate;
+
 public class SharedPreferencesUtil {
 
     public static final String KEY_PARTIDAID_ATIVA = "KEY_PARTIDAID_ATIVA";
+    //antiga chave liga/desliga do tema escuro; usada só para converter para KEY_TEMA
     public static final String KEY_TEMA_ESCURO = "KEY_TEMA_ESCURO";
+    //tema do app (ListPreference): seguir o sistema, claro ou escuro
+    public static final String KEY_TEMA = "KEY_TEMA";
+    public static final String TEMA_SISTEMA = "sistema";
+    public static final String TEMA_CLARO = "claro";
+    public static final String TEMA_ESCURO = "escuro";
     //lembrete de backup: intervalo em dias (texto, vem do ListPreference; "0" = nunca)
     public static final String KEY_LEMBRETE_BACKUP_DIAS = "KEY_LEMBRETE_BACKUP_DIAS";
     //data (ms) do último Exportar e número da última mão naquele momento
@@ -18,6 +26,36 @@ public class SharedPreferencesUtil {
     public static final String ESTILO_PLACAR_PREENCHIDO = "preenchido";
     public static final String ESTILO_PLACAR_BORDA = "borda";
 
+
+    /**
+     * Retorna o tema escolhido. Na primeira vez converte a antiga opção liga/desliga
+     * (KEY_TEMA_ESCURO) e grava o resultado; instalação nova segue o sistema.
+     */
+    public static String getTema(Context context) {
+        SharedPreferences prefs = getAppSharedPreferences(context);
+        String tema = prefs.getString(KEY_TEMA, null);
+        if (tema == null) {
+            if (prefs.contains(KEY_TEMA_ESCURO))
+                tema = prefs.getBoolean(KEY_TEMA_ESCURO, false) ? TEMA_ESCURO : TEMA_CLARO;
+            else
+                tema = TEMA_SISTEMA;
+            prefs.edit().putString(KEY_TEMA, tema).apply();
+        }
+        return tema;
+    }
+
+    public static void aplicarTema(Context context) {
+        aplicarTema(getTema(context));
+    }
+
+    public static void aplicarTema(String tema) {
+        if (TEMA_ESCURO.equals(tema))
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+        else if (TEMA_CLARO.equals(tema))
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
+        else
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+    }
 
     public static SharedPreferences getAppSharedPreferences(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context);

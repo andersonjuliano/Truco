@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import br.com.aj.truco.R;
@@ -25,6 +26,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentTimesBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
 import br.com.aj.truco.util.CorTimeUtil;
+import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 
@@ -129,6 +131,13 @@ public class TimesFragment extends Fragment {
         @Override
         public void onClickListener(View view, int position, Time time) {
 
+            //time que está na partida ativa: não desativa, oferece a troca por outro time
+            Partida partida = getPartidaAtiva();
+            if (partida != null && (partida.getTime1ID() == time.getTimeID() || partida.getTime2ID() == time.getTimeID())) {
+                escolherTimeSubstituto(partida, time);
+                return;
+            }
+
             int count = dbs.timeDAO().CountAtivos(time.getTimeID());
             //se já tiver +2 times ativos, deverá desativar um time antes de iniciar
             //não é para acontecer isso, porém já deixei tratado caso ocorra
@@ -165,6 +174,58 @@ public class TimesFragment extends Fragment {
 
         }
     };
+    private Partida getPartidaAtiva() {
+        long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        return partidaID > 0 ? dbs.partidaDAO().getPartida(partidaID) : null;
+    }
+
+    /**
+     * Lista os times fora da partida para substituir o time tocado; se a partida já tem mãos,
+     * pergunta se corrige a partida atual ou inicia uma nova.
+     */
+    private void escolherTimeSubstituto(Partida partida, Time antigo) {
+        List<Time> opcoes = new ArrayList<>();
+        for (Time t : dbs.timeDAO().getAll()) {
+            if (t.getTimeID() != partida.getTime1ID() && t.getTimeID() != partida.getTime2ID())
+                opcoes.add(t);
+        }
+        if (opcoes.isEmpty()) {
+            Toast.makeText(getContext(), R.string.trocar_time_sem_opcao, Toast.LENGTH_LONG).show();
+            return;
+        }
+        String[] nomes = new String[opcoes.size()];
+        for (int i = 0; i < opcoes.size(); i++)
+            nomes[i] = opcoes.get(i).getNome();
+
+        new android.app.AlertDialog.Builder(getContext())
+                .setTitle(getString(R.string.trocar_time_titulo, antigo.getNome()))
+                .setItems(nomes, (dialog, which) -> {
+                    Time novo = opcoes.get(which);
+                    if (dbs.partidaJogadaDAO().getLast(partida.getPartidaID()) == null) {
+                        //partida sem mãos: não há histórico a proteger
+                        PartidaUtil.trocarTimeNaPartida(getContext(), partida, antigo, novo);
+                        carregar();
+                        avisarMesmaCor();
+                        return;
+                    }
+                    new android.app.AlertDialog.Builder(getContext())
+                            .setMessage(R.string.trocar_time_como)
+                            .setNeutralButton(R.string.cancelar, null)
+                            .setNegativeButton(R.string.trocar_nova_partida, (d, w) -> {
+                                PartidaUtil.trocarTimeENovaPartida(requireActivity(), partida, antigo, novo);
+                                carregar();
+                                avisarMesmaCor();
+                            })
+                            .setPositiveButton(R.string.trocar_corrigir, (d, w) -> {
+                                PartidaUtil.trocarTimeNaPartida(getContext(), partida, antigo, novo);
+                                carregar();
+                                avisarMesmaCor();
+                            }).show();
+                })
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
+    }
+
     private RecyclerViewListenerHack.OnLongClickListener listLongClickListener = new RecyclerViewListenerHack.OnLongClickListener<Time>() {
         @Override
         public void onLongPressClickListener(View view, int position, Time time) {

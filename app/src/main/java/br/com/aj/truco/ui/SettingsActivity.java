@@ -4,12 +4,12 @@ import android.os.Bundle;
 import android.view.View;
 
 import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.SwitchPreferenceCompat;
+import androidx.preference.ListPreference;
 
 import br.com.aj.truco.BaseActivity;
 import br.com.aj.truco.R;
+import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class SettingsActivity extends BaseActivity {
 
@@ -39,18 +39,15 @@ public class SettingsActivity extends BaseActivity {
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey);
 
-            SwitchPreferenceCompat switchPreferenceCompat = findPreference("KEY_TEMA_ESCURO");
-            switchPreferenceCompat.setOnPreferenceChangeListener((preference, newValue) -> {
-                boolean bTemaEscuro = (boolean) newValue;
-                if (bTemaEscuro) {
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-                } else {
-                    AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-                }
-
-
-                return true;
-            });
+            ListPreference tema = findPreference(SharedPreferencesUtil.KEY_TEMA);
+            if (tema != null) {
+                //garante que a lista mostre o tema atual (inclusive o convertido da opção antiga)
+                tema.setValue(SharedPreferencesUtil.getTema(requireContext()));
+                tema.setOnPreferenceChangeListener((preference, newValue) -> {
+                    SharedPreferencesUtil.aplicarTema((String) newValue);
+                    return true;
+                });
+            }
 
 
         }

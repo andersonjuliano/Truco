@@ -27,6 +27,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.widget.TooltipCompat;
 import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+import androidx.navigation.Navigation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,6 +54,7 @@ public class JogoFragment extends BaseFragment {
 
     private Jogador jogadorPe;
     private Partida partida;
+    private boolean avisoTimesAberto = false;   //evita abrir o aviso de times mais de uma vez
     private int PontoPartida = 1;
     private PartidaJogador partidaJogador;
     private final List<PedidoTruco> pedidosDaMao = new ArrayList<>();
@@ -798,8 +800,59 @@ public class JogoFragment extends BaseFragment {
     @Override
     public void onResume() {
         super.onResume();
+        RecarregarSeTimeTrocado();
         //reaplica as cores e o estilo do placar (podem ter mudado nas Configurações)
         AplicarCoresTimes();
+        ConferirTimesAtivos();
+    }
+
+    /**
+     * A tela de Times pode ter trocado um time da partida (correção): relê a partida e o
+     * jogador do pé do banco, mantendo o pé atual.
+     */
+    private void RecarregarSeTimeTrocado() {
+        if (partida == null)
+            return;
+        Partida atual = dbs.partidaDAO().getPartida(partida.getPartidaID());
+        Jogador peAtual = jogadorPe == null ? null : dbs.jogadorDAO().getJogador(jogadorPe.getJogadorID());
+        boolean mudou = atual != null && (atual.getTime1ID() != partida.getTime1ID() || atual.getTime2ID() != partida.getTime2ID()
+                || (peAtual != null && peAtual.getTimeID() != jogadorPe.getTimeID()));
+        if (!mudou)
+            return;
+
+        atual.setJogadorID(partida.getJogadorID());
+        partida = atual;
+        if (peAtual != null)
+            jogadorPe = peAtual;
+        Time time = dbs.timeDAO().getTime(partida.getTime1ID());
+        if (time != null)
+            textTime1Nome.setText(time.getNome());
+        time = dbs.timeDAO().getTime(partida.getTime2ID());
+        if (time != null)
+            textTime2Nome.setText(time.getNome());
+        CarregarTela();
+    }
+
+    /**
+     * Avisa se os times da partida não são os times ativos (ex.: Montar mesa com outros times
+     * e nova partida cancelada), com atalho para a tela de Times; o placar não é bloqueado.
+     */
+    private void ConferirTimesAtivos() {
+        if (partida == null || avisoTimesAberto)
+            return;
+        Time time1 = dbs.timeDAO().getTime(partida.getTime1ID());
+        Time time2 = dbs.timeDAO().getTime(partida.getTime2ID());
+        if (time1 != null && time2 != null && Boolean.TRUE.equals(time1.isAtivo()) && Boolean.TRUE.equals(time2.isAtivo()))
+            return;
+
+        avisoTimesAberto = true;
+        new AlertDialog.Builder(getContext())
+                .setMessage(R.string.aviso_times_partida)
+                .setNegativeButton(R.string.fechar, null)
+                .setPositiveButton(R.string.abrir_times, (dialog, which) ->
+                        Navigation.findNavController(requireView()).navigate(R.id.nav_times))
+                .setOnDismissListener(dialog -> avisoTimesAberto = false)
+                .show();
     }
 
     private void AplicarCoresTimes() {

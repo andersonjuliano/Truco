@@ -10,6 +10,19 @@
         <item>reply_all</item>
     </string-array>
 
+    <!-- Tema do app -->
+    <string-array name="tema_opcoes">
+        <item>@string/tema_sistema</item>
+        <item>@string/tema_claro</item>
+        <item>@string/tema_escuro_opcao</item>
+    </string-array>
+
+    <string-array name="tema_valores">
+        <item>sistema</item>
+        <item>claro</item>
+        <item>escuro</item>
+    </string-array>
+
     <!-- Estilo dos quadros do placar -->
     <string-array name="estilo_placar_opcoes">
         <item>@string/estilo_preenchido</item>

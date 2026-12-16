@@ -66,4 +66,8 @@ public interface JogadorDAO {
 
     @Update
     void update(Jogador jogador);
+
+    //passa os jogadores de um time para outro (troca de time na partida)
+    @Query("UPDATE Jogador SET TimeID = :timeNovoID WHERE TimeID = :timeAntigoID")
+    void trocarTime(long timeAntigoID, long timeNovoID);
 }

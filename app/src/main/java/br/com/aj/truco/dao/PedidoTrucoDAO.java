@@ -50,4 +50,8 @@ public interface PedidoTrucoDAO {
 
     @Query("DELETE FROM PedidoTruco")
     int deleteAll();
+
+    //corrige o time dos pedidos de uma partida (troca de time na partida)
+    @Query("UPDATE PedidoTruco SET TimeID = :timeNovoID WHERE PartidaID = :partidaID AND TimeID = :timeAntigoID")
+    void trocarTime(long partidaID, long timeAntigoID, long timeNovoID);
 }
