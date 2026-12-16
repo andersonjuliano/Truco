@@ -525,7 +525,7 @@ public class MainActivity extends AppCompatActivity {
         for (Jogador jogador : jogadorList) {
 
             PartidaJogador partidaJogador = new PartidaJogador();
-            //partidaJogador.setTimeJogadorID(jogador.getTimeID());
+            partidaJogador.setTimeJogadorID(jogador.getTimeID());
             partidaJogador.setJogadorID(jogador.getJogadorID());
             partidaJogador.setPartidaID(partidaID);
             dbs.partidaJogadorDAO().insert(partidaJogador);

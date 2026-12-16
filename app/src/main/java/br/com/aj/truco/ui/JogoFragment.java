@@ -668,7 +668,7 @@ public class JogoFragment extends BaseFragment {
                 partidaJogador = new PartidaJogador();
                 partidaJogador.setJogadorID(jogadorPe.getJogadorID());
                 partidaJogador.setPartidaID(partida.getPartidaID());
-                //partidaJogador.setTimeJogadorID(jogadorPe.getTimeID());
+                partidaJogador.setTimeJogadorID(jogadorPe.getTimeID());
                 partidaJogador.setPartidaJogadorID(dbs.partidaJogadorDAO().insert(partidaJogador));
             }
 

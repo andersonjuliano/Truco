@@ -74,6 +74,15 @@ public interface PartidaJogadorDAO {
     @Query("SELECT * FROM PartidaJogador WHERE PartidaID = :partidaid AND JogadorID = :jogadorid")
     PartidaJogador getByJogadorPartida(long jogadorid, long partidaid);
 
+    //time em que o jogador mais jogou (empate: o da partida mais recente); 0 se não houver registro
+    @Query("SELECT TimeJogadorID FROM PartidaJogador WHERE JogadorID = :jogadorID AND TimeJogadorID > 0 " +
+            "GROUP BY TimeJogadorID ORDER BY COUNT(*) DESC, MAX(PartidaID) DESC LIMIT 1")
+    long getTimeMaisFrequente(long jogadorID);
+
+    //corrige o time gravado dos jogadores de uma partida (troca de time na partida)
+    @Query("UPDATE PartidaJogador SET TimeJogadorID = :timeNovoID WHERE PartidaID = :partidaID AND TimeJogadorID = :timeAntigoID")
+    void trocarTime(long partidaID, long timeAntigoID, long timeNovoID);
+
     @Query("SELECT * FROM PartidaJogador WHERE JogadorID = :jogadorid ORDER BY PartidaID DESC LIMIT :limit")
     List<PartidaJogador> getLastByJogador(long jogadorid, int limit);
 

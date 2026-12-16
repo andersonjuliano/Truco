@@ -42,6 +42,8 @@ public class RankingFragment extends BaseFragment {
 
     private AppRoomDatabase dbs;
     private RadioGroup radioCriterio, radioPeriodo;
+    //cor do card: time atual (partida atual) ou o time em que o jogador mais jogou (todas)
+    private boolean usarTimeAtual = true;
     private RecyclerView recyclerView;
     private BarChart grafico;
     private TextView textVazio;
@@ -70,6 +72,7 @@ public class RankingFragment extends BaseFragment {
 
     private void carregar() {
         boolean partidaAtual = radioPeriodo.getCheckedRadioButtonId() == R.id.ranking_periodo_atual;
+        usarTimeAtual = partidaAtual;
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
 
         List<RankingJogador> ranking;
@@ -162,7 +165,8 @@ public class RankingFragment extends BaseFragment {
         Jogador jogador = dbs.jogadorDAO().getJogador(jogadorID);
         if (jogador != null) {
             r.Nome = jogador.getNome();
-            r.Time = dbs.timeDAO().getTime(jogador.getTimeID());
+            long timeID = usarTimeAtual ? jogador.getTimeID() : dbs.partidaJogadorDAO().getTimeMaisFrequente(jogadorID);
+            r.Time = timeID > 0 ? dbs.timeDAO().getTime(timeID) : null;
         } else {
             r.Nome = getString(R.string.jogador_excluido);
         }

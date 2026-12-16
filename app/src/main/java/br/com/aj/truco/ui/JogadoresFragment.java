@@ -263,7 +263,7 @@ public class JogadoresFragment extends Fragment {
                                     for (Jogador jogador : jogadorList) {
 
                                         PartidaJogador partidaJogador = new PartidaJogador();
-                                        //partidaJogador.setTimeJogadorID(jogador.getTimeID());
+                                        partidaJogador.setTimeJogadorID(jogador.getTimeID());
                                         partidaJogador.setJogadorID(jogador.getJogadorID());
                                         partidaJogador.setPartidaID(id);
                                         dbs.partidaJogadorDAO().insert(partidaJogador);
@@ -426,11 +426,13 @@ public class JogadoresFragment extends Fragment {
                 if (partidaID > 0) {
                     PartidaJogador partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(jogador.getJogadorID(), partidaID);
                     if (partidaJogador != null) {
+                        partidaJogador.setTimeJogadorID(jogador.getTimeID());
                         dbs.partidaJogadorDAO().update(partidaJogador);
                     } else {
                         partidaJogador = new PartidaJogador();
                         partidaJogador.setJogadorID(jogador.getJogadorID());
                         partidaJogador.setPartidaID(partidaID);
+                        partidaJogador.setTimeJogadorID(jogador.getTimeID());
                         dbs.partidaJogadorDAO().insert(partidaJogador);
                     }
                 }

@@ -42,6 +42,7 @@ public class PartidaUtil {
 
             dbs.partidaJogadaDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
             dbs.pedidoTrucoDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
+            dbs.partidaJogadorDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
         });
         //o placar relê a partida ao voltar para a tela (onResume), mantendo o pé atual
         Toast.makeText(context, R.string.time_trocado, Toast.LENGTH_LONG).show();
@@ -72,6 +73,7 @@ public class PartidaUtil {
                 PartidaJogador partidaJogador = new PartidaJogador();
                 partidaJogador.setJogadorID(jogador.getJogadorID());
                 partidaJogador.setPartidaID(novaID[0]);
+                partidaJogador.setTimeJogadorID(jogador.getTimeID());
                 dbs.partidaJogadorDAO().insert(partidaJogador);
             }
         });
