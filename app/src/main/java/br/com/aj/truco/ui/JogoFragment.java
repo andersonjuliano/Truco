@@ -460,7 +460,7 @@ public class JogoFragment extends BaseFragment {
 
 
                                 } else {
-                                    Toast.makeText(getContext(), "Não foi possível desfazer a jogada.", Toast.LENGTH_LONG).show();
+                                    Toast.makeText(getContext(), R.string.erro_desfazer, Toast.LENGTH_LONG).show();
                                 }
 
 

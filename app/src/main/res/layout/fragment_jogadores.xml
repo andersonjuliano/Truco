@@ -91,6 +91,19 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
+        <!-- instrução do modo Montar mesa (texto preenchido no código) -->
+        <TextView
+            android:id="@+id/jogadores_instrucao"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/fundoAlternativo"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="8dp"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:text="Toque nos jogadores na ordem em que vão dar as cartas.\nPróximo: 1º – Novos"
+            tools:visibility="visible" />
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -154,16 +167,16 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 tools:visibility="visible" />
 
-            <ImageButton
+            <!-- define a ordem do pé e o time de cada jogador -->
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_reordenar"
-                android:contentDescription="@string/reordenar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="8dp"
-                android:background="@drawable/round_button"
-                android:padding="10dp"
-                android:src="@drawable/baseline_reorder_24"
+                android:text="@string/montar_mesa"
+                app:cornerRadius="24dp"
+                app:icon="@drawable/baseline_groups_24"
                 app:layout_constraintBottom_toTopOf="@+id/button_novo"
                 app:layout_constraintEnd_toEndOf="parent" />
 

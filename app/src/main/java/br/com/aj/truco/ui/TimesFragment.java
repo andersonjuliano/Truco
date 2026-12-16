@@ -207,7 +207,15 @@ public class TimesFragment extends Fragment {
             long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
             if (partidaID > 0) {
                 Partida partida = dbs.partidaDAO().getPartida(partidaID);
-                if (partida != null) {
+                //só pergunta se o time está na partida ativa e o nome mudou
+                String nomeNaPartida = null;
+                if (partida != null && timeNovo.getTimeID() == partida.getTime1ID())
+                    nomeNaPartida = partida.getNomeTime1();
+                else if (partida != null && timeNovo.getTimeID() == partida.getTime2ID())
+                    nomeNaPartida = partida.getNomeTime2();
+                if (partida != null && timeNovo.getTimeID() != 0
+                        && (partida.getTime1ID() == timeNovo.getTimeID() || partida.getTime2ID() == timeNovo.getTimeID())
+                        && !timeNovo.getNome().equals(nomeNaPartida)) {
                     new android.app.AlertDialog.Builder(getContext())
                             .setMessage(getString(R.string.msg_dialog_alterar_time))
                             .setCancelable(false)

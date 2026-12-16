@@ -36,6 +36,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.ActivityMainBinding;
 import br.com.aj.truco.ui.SettingsActivity;
 import br.com.aj.truco.util.BackupUtil;
+import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.Constantes;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
@@ -164,6 +165,10 @@ public class MainActivity extends AppCompatActivity {
                                 return;
                             }
 
+                            //partida que será encerrada, para mostrar o resumo depois
+                            long partidaAnteriorID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext())
+                                    .getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+
                             Calendar c = Calendar.getInstance();
 
                             Partida partida = new Partida();
@@ -187,6 +192,8 @@ public class MainActivity extends AppCompatActivity {
 
                             Intent receiverIntent = new Intent(Constantes.ACTION_NOVA_PARTIDA);
                             LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(receiverIntent);
+
+                            CompartilharUtil.mostrarPartidaEncerrada(MainActivity.this, partidaAnteriorID);
 
 
                         }).show();
@@ -341,6 +348,13 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(getBaseContext(), e.getMessage(), Toast.LENGTH_LONG).show();
             }
 
+            return false;
+        });
+
+        MenuItem mCompartilhar = menu.findItem(R.id.action_compartilhar);
+        mCompartilhar.setOnMenuItemClickListener(item -> {
+            long partidaID = SharedPreferencesUtil.getAppSharedPreferences(this).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+            CompartilharUtil.compartilhar(this, partidaID);
             return false;
         });
 

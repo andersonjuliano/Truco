@@ -98,6 +98,17 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- dica de uso: tocar ativa/desativa, segurar edita -->
+    <TextView
+        android:id="@+id/times_dica"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
+        android:text="@string/dica_times"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="14sp" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent">

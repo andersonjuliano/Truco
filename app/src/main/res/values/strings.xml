@@ -5,6 +5,23 @@
     <string name="nav_header_desc">Navigation header</string>
 
     <string name="action_nova_partida">Nova Partida</string>
+    <string name="action_compartilhar">Compartilhar placar</string>
+    <string name="compartilhar_titulo">🃏 Truco – Partida %1$s</string>
+    <string name="compartilhar_quedas">%1$s %2$d × %3$d %4$s</string>
+    <string name="compartilhar_queda_atual">Queda atual: %1$d × %2$d</string>
+    <string name="compartilhar_destaques">Destaques</string>
+    <string name="compartilhar_destaque_maos">• Mais mãos ganhas como pé: %1$s (%2$d)</string>
+    <string name="compartilhar_destaque_pedidos">• Melhor nos pedidos: %1$s (ganhou %2$d de %3$d)</string>
+    <string name="compartilhar_destaque_quedas">• Melhor saldo de quedas: %1$s (+%2$d)</string>
+    <string name="compartilhar_escolher">Compartilhar placar</string>
+    <string name="compartilhar_sem_partida">Nenhuma partida ativa para compartilhar.</string>
+    <string name="partida_encerrada">Partida encerrada</string>
+    <string name="dica_times">Toque em um time para ativar ou desativar (a partida usa 2 times ativos). Toque e segure para editar.</string>
+    <string name="montar_mesa">Montar mesa</string>
+    <string name="montar_mesa_instrucao">Toque nos jogadores na ordem em que vão dar as cartas.\nPróximo: %1$dº – %2$s</string>
+    <string name="compartilhar">Compartilhar</string>
+    <string name="fechar">Fechar</string>
+    <string name="erro_desfazer">Não foi possível desfazer a jogada.</string>
     <string name="action_nova_partida_confirmar">Inicia uma nova partida?</string>
     <string name="action_nova_partida_confirmar_times">Houve alteração nos times ativos, é necessário iniciar uma nova partida, confirma?</string>
     <string name="action_times_ativos">É necessário que 2 times estejam ativos.</string>

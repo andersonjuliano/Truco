@@ -29,6 +29,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentJogadoresBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
 import br.com.aj.truco.util.Constantes;
+import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class JogadoresFragment extends Fragment {
@@ -117,6 +118,7 @@ public class JogadoresFragment extends Fragment {
         binding.jogadoresNovoJogador.setVisibility(View.GONE);
 
         ordenarJogadores = false;
+        AtualizarInstrucaoMesa();
 
     }
 
@@ -169,7 +171,6 @@ public class JogadoresFragment extends Fragment {
                 return;
             }
 
-            Toast.makeText(getContext(), "Time 1 - " + times.get(0).getNome() + "\n\rTime 2 - " + times.get(1).getNome(), Toast.LENGTH_SHORT).show();
 
             ordenarJogadores = true;
 
@@ -189,6 +190,7 @@ public class JogadoresFragment extends Fragment {
             Ordem = 1;
             Time = 0;
             carregar();
+            AtualizarInstrucaoMesa();
 
         }
     };
@@ -247,6 +249,7 @@ public class JogadoresFragment extends Fragment {
                                     partida.setTime2ID(times.get(1).getTimeID());
                                     partida.setNomeTime2(times.get(1).getNome());
 
+                                    long partidaAnteriorID = partidaID;   //partida encerrada, para mostrar o resumo depois
                                     long id = dbs.partidaDAO().insert(partida);
                                     partidaID = id;   //a tela passa a usar a nova partida
 
@@ -272,6 +275,8 @@ public class JogadoresFragment extends Fragment {
                                     Intent receiverIntent = new Intent(Constantes.ACTION_NOVA_PARTIDA);
                                     LocalBroadcastManager.getInstance(getActivity()).sendBroadcast(receiverIntent);
 
+                                    CompartilharUtil.mostrarPartidaEncerrada(getActivity(), partidaAnteriorID);
+
 
                                 }).show();
 
@@ -287,6 +292,7 @@ public class JogadoresFragment extends Fragment {
 
 
             ordenarJogadores = false;
+            AtualizarInstrucaoMesa();
 
         }
     };
@@ -310,6 +316,7 @@ public class JogadoresFragment extends Fragment {
             carregar();
 
             ordenarJogadores = false;
+            AtualizarInstrucaoMesa();
 
 
         }
@@ -347,6 +354,7 @@ public class JogadoresFragment extends Fragment {
             jogadorNovo = new Jogador();
             binding.jogadoresNovoJogador.setVisibility(View.GONE);
             ordenarJogadores = false;
+            AtualizarInstrucaoMesa();
 
         }
     };
@@ -384,12 +392,26 @@ public class JogadoresFragment extends Fragment {
             jogadorNovo = new Jogador();
             binding.jogadoresNovoJogador.setVisibility(View.GONE);
             ordenarJogadores = false;
+            AtualizarInstrucaoMesa();
         }
     };
     private View.OnClickListener jogadoresAtivoFiltroClick = v -> {
         carregar();
     };
 
+
+    /**
+     * Mostra a faixa do modo Montar mesa com o próximo jogador a tocar (posição e time);
+     * fora desse modo, esconde a faixa.
+     */
+    private void AtualizarInstrucaoMesa() {
+        if (!ordenarJogadores || times == null || times.size() < 2) {
+            binding.jogadoresInstrucao.setVisibility(View.GONE);
+            return;
+        }
+        binding.jogadoresInstrucao.setText(getString(R.string.montar_mesa_instrucao, Ordem, times.get(Time).getNome()));
+        binding.jogadoresInstrucao.setVisibility(View.VISIBLE);
+    }
 
     private RecyclerViewListenerHack.OnClickListener listClickListener = new RecyclerViewListenerHack.OnClickListener<Jogador>() {
         @Override
@@ -421,6 +443,7 @@ public class JogadoresFragment extends Fragment {
 
                 adapter = new JogadoresAdapter(activity, jogadores, listClickListener, listLongClickListener);
                 recyclerView.setAdapter(adapter);
+                AtualizarInstrucaoMesa();
 
             }
         }
