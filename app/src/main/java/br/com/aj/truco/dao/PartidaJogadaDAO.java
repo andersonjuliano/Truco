@@ -8,6 +8,7 @@ import androidx.room.Update;
 
 import java.util.List;
 
+import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaPontos;
@@ -92,14 +93,20 @@ public interface PartidaJogadaDAO {
     @Query(SELECT_QUEDAS + " AND j.PartidaID = :partidaID ORDER BY j.PartidaJogadaID")
     List<QuedaFechada> getQuedasFechadasByPartida(long partidaID);
 
-    //mãos com algum time em 11 (placar antes da mão), com o pé e quem ganhou, em ordem
-    @Query("SELECT j.PartidaID, j.PartidaJogadaID, j.JogadorID, j.TimeID AS TimePeID, j.Pontos, " +
+    //mãos com o placar antes da mão, o pé e quem ganhou
+    String SELECT_MAOS = "SELECT j.PartidaID, j.PartidaJogadaID, j.JogadorID, j.TimeID AS TimePeID, j.Pontos, " +
             " j.PontosTime1, j.PontosTime2, p.Time1ID, p.Time2ID, " +
             " CASE WHEN " + VENCEU_TIME1 + " THEN p.Time1ID ELSE p.Time2ID END AS TimeVencedorID, " +
             " CASE WHEN " + VENCEU_TIME1 + " THEN p.Time2ID ELSE p.Time1ID END AS TimePerdedorID " +
             " FROM PartidaJogada j JOIN Partida p ON p.PartidaID = j.PartidaID " +
-            " WHERE j.TimeID > 0 AND (j.PontosTime1 = 11 OR j.PontosTime2 = 11) " +
-            " ORDER BY j.PartidaJogadaID")
+            " WHERE j.TimeID > 0 ";
+
+    //todas as mãos, em ordem (viradas e recordes)
+    @Query(SELECT_MAOS + " ORDER BY j.PartidaJogadaID")
+    List<Mao> getMaos();
+
+    //mãos com algum time em 11, em ordem
+    @Query(SELECT_MAOS + " AND (j.PontosTime1 = 11 OR j.PontosTime2 = 11) ORDER BY j.PartidaJogadaID")
     List<MaoDeOnze> getMaosDeOnze();
 
     @Insert

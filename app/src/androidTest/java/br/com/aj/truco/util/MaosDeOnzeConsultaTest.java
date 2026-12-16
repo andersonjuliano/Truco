@@ -16,6 +16,7 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.List;
 
+import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
@@ -85,6 +86,22 @@ public class MaosDeOnzeConsultaTest {
         assertEquals(TIME1, maos.get(1).TimeVencedorID);
         assertEquals(TIME2, maos.get(1).TimePerdedorID);
         assertTrue(MaoDeOnzeUtil.onzeAOnze(maos.get(1)));
+    }
+
+    @Test
+    public void maos_todasEmOrdemComPlacarEVencedor() {
+        long id = partida(data(2026, Calendar.MARCH, 1));
+        long primeira = mao(id, 1, TIME1, true, 0, 0);
+        long segunda = mao(id, 2, TIME2, true, 3, 0);    //pé do time 2 ganhou
+
+        List<Mao> maos = dbs.partidaJogadaDAO().getMaos();
+        assertEquals(2, maos.size());
+        assertEquals(primeira, maos.get(0).PartidaJogadaID);
+        assertEquals(TIME1, maos.get(0).TimeVencedorID);
+        assertEquals(segunda, maos.get(1).PartidaJogadaID);
+        assertEquals(3, maos.get(1).PontosTime1);
+        assertEquals(TIME2, maos.get(1).TimeVencedorID);
+        assertEquals(TIME1, maos.get(1).TimePerdedorID);
     }
 
     @Test

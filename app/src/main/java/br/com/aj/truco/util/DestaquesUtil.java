@@ -3,19 +3,24 @@ package br.com.aj.truco.util;
 import android.content.Context;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
+import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
+import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 
 /**
- * Destaques dos jogadores (melhor e pior pé, melhor e pior truqueiro, Rei do 11, melhor saldo
- * de quedas), usados no Compartilhar placar e na tela de Estatística.
+ * Destaques dos jogadores (melhor e pior pé, melhor e pior truqueiro, Rei do 11, viradas, melhor
+ * saldo de quedas), usados no Compartilhar placar e na tela de Estatística.
  */
 public class DestaquesUtil {
 
@@ -25,6 +30,7 @@ public class DestaquesUtil {
     public static final String SELO_PIOR_PEDIDOS = "🐔";
     public static final String SELO_REI_DO_11 = "🤴";
     public static final String SELO_QUEDAS = "⬆";
+    public static final String SELO_VIRADA = "🔄";
 
     public PartidaJogador melhorPe;
     public PartidaJogador piorPe;
@@ -36,6 +42,10 @@ public class DestaquesUtil {
     //empatados no Rei do 11 (mesmas quedas e mesmas mãos de 11 dando as cartas)
     public final List<Long> reisDo11 = new ArrayList<>();
     public int reiDo11Quedas;
+    //viradas por time vencedor, times envolvidos nelas e a maior virada
+    public final Map<Long, Integer> viradasPorTime = new HashMap<>();
+    public final Set<Long> timesNasViradas = new LinkedHashSet<>();
+    public ViradasUtil.Queda maiorVirada;
     //empatados no melhor saldo (mesmo saldo e mesmas quedas ganhas)
     public final List<PartidaJogador> melhoresSaldo = new ArrayList<>();
 
@@ -50,6 +60,16 @@ public class DestaquesUtil {
      */
     public static DestaquesUtil calcular(List<PartidaJogador> estatisticas, List<PedidoTrucoResumo> pedidos,
                                          List<MaoDeOnze> maosDeOnze, boolean considerarQuedas) {
+        return calcular(estatisticas, pedidos, maosDeOnze, null, 0, considerarQuedas);
+    }
+
+    /**
+     * @param maos              todas as mãos das partidas mostradas, em ordem (viradas); null = sem
+     * @param desvantagemMinima pontos atrás para a queda ser uma virada
+     */
+    public static DestaquesUtil calcular(List<PartidaJogador> estatisticas, List<PedidoTrucoResumo> pedidos,
+                                         List<MaoDeOnze> maosDeOnze, List<Mao> maos, int desvantagemMinima,
+                                         boolean considerarQuedas) {
         DestaquesUtil d = new DestaquesUtil();
         if (estatisticas == null)
             estatisticas = new ArrayList<>();
@@ -115,6 +135,19 @@ public class DestaquesUtil {
             }
         }
 
+        //viradas: quantas cada time fez e a maior (empate: a primeira)
+        if (maos != null) {
+            List<ViradasUtil.Queda> quedas = ViradasUtil.quedas(maos);
+            for (ViradasUtil.Queda q : quedas) {
+                if (!q.virada(desvantagemMinima))
+                    continue;
+                d.viradasPorTime.merge(q.TimeVencedorID, 1, Integer::sum);
+                d.timesNasViradas.add(q.TimeVencedorID);
+                d.timesNasViradas.add(q.TimePerdedorID);
+            }
+            d.maiorVirada = RecordesUtil.maiorVirada(quedas, desvantagemMinima);
+        }
+
         //melhor saldo de quedas (empate: mais quedas ganhas; persistindo, todos os empatados)
         if (considerarQuedas) {
             for (PartidaJogador p : estatisticas) {
@@ -170,6 +203,25 @@ public class DestaquesUtil {
             linhas.add(selo(comSelos, SELO_REI_DO_11, context.getString(R.string.compartilhar_destaque_rei_do_11,
                     nomes(context, dbs, reisDo11),
                     context.getResources().getQuantityString(R.plurals.qtde_quedas, reiDo11Quedas, reiDo11Quedas))));
+        if (maiorVirada != null) {
+            //times com mais viradas primeiro; dois times: "Novos 2 x 1 Velhos"
+            List<Long> times = new ArrayList<>(timesNasViradas);
+            times.sort((a, b) -> viradas(b) - viradas(a));
+            String placar;
+            if (times.size() == 2) {
+                placar = context.getString(R.string.placar_times, nomeTime(context, dbs, times.get(0)), viradas(times.get(0)),
+                        viradas(times.get(1)), nomeTime(context, dbs, times.get(1)));
+            } else {
+                List<String> partes = new ArrayList<>();
+                for (long time : times)
+                    partes.add(context.getString(R.string.viradas_time, nomeTime(context, dbs, time), viradas(time)));
+                placar = String.join(context.getString(R.string.separador_ponto), partes);
+            }
+            linhas.add(selo(comSelos, SELO_VIRADA, context.getString(R.string.compartilhar_destaque_viradas, placar)));
+            linhas.add(selo(comSelos, SELO_VIRADA, context.getString(R.string.compartilhar_destaque_maior_virada,
+                    nomeTime(context, dbs, maiorVirada.TimeVencedorID), maiorVirada.vencedorNaDesvantagem,
+                    maiorVirada.perdedorNaDesvantagem, maiorVirada.perdedorFinal, nomeJogador(context, dbs, maiorVirada.PeID))));
+        }
         if (!melhoresSaldo.isEmpty()) {
             List<Long> ids = new ArrayList<>();
             for (PartidaJogador p : melhoresSaldo)
@@ -189,6 +241,16 @@ public class DestaquesUtil {
             nomes.append(nomeJogador(context, dbs, jogadores.get(i)));
         }
         return nomes.toString();
+    }
+
+    private int viradas(long timeID) {
+        Integer qtde = viradasPorTime.get(timeID);
+        return qtde == null ? 0 : qtde;
+    }
+
+    private static String nomeTime(Context context, AppRoomDatabase dbs, long timeID) {
+        Time time = dbs.timeDAO().getTime(timeID);
+        return time != null ? time.getNome() : context.getString(R.string.time_excluido);
     }
 
     private static String selo(boolean comSelos, String selo, String linha) {
@@ -211,6 +273,8 @@ public class DestaquesUtil {
         for (PartidaJogador p : melhoresSaldo)
             if (p.getJogadorID() == jogadorID)
                 s.append(SELO_QUEDAS).append(' ');
+        if (maiorVirada != null && maiorVirada.PeID == jogadorID)
+            s.append(SELO_VIRADA).append(' ');
         return s.toString().trim();
     }
 

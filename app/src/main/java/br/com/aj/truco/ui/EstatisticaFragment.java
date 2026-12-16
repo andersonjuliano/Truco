@@ -32,6 +32,7 @@ import br.com.aj.truco.adapter.JogadoresTimesAdapter;
 import br.com.aj.truco.adapter.PartidaJogadoresAdapter;
 import br.com.aj.truco.adapter.ResultadoPartidasAdapter;
 import br.com.aj.truco.classe.Jogador;
+import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
@@ -93,7 +94,8 @@ public class EstatisticaFragment extends Fragment {
         adapter.setMostrarQuedas(mostrarQuedas);
         adapter.setPedidos(pedidosPartida);
         DestaquesUtil destaques = DestaquesUtil.calcular(partidaJogadores, pedidosPartida,
-                MaosDeOnze(Collections.singletonList(partidaID)), mostrarQuedas);
+                MaosDeOnze(Collections.singletonList(partidaID)), Maos(Collections.singletonList(partidaID)),
+                SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedas);
         adapter.setDestaques(destaques);
         MostrarDestaques(partida != null ? destaques : null);
         recyclerView.setAdapter(adapter);
@@ -202,7 +204,8 @@ public class EstatisticaFragment extends Fragment {
                                     : Collections.singletonList(SharedPreferencesUtil.getAppSharedPreferences(getContext())
                                     .getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0));
                             DestaquesUtil destaquesFiltro = DestaquesUtil.calcular(partidaJogadores, pedidos,
-                                    MaosDeOnze(partidasMostradas), mostrarQuedasFiltro);
+                                    MaosDeOnze(partidasMostradas), Maos(partidasMostradas),
+                                    SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedasFiltro);
                             adapter.setDestaques(destaquesFiltro);
                             recyclerView.setAdapter(adapter);
 
@@ -328,6 +331,15 @@ public class EstatisticaFragment extends Fragment {
         float alpha = perdedor ? 0.6f : 1f;
         nome.setAlpha(alpha);
         quedas.setAlpha(alpha);
+    }
+
+    /** Todas as mãos das partidas (null = todas), em ordem, para as viradas. */
+    private List<Mao> Maos(List<Long> partidas) {
+        List<Mao> maos = new ArrayList<>();
+        for (Mao m : AppRoomDatabase.getDatabase(getContext()).partidaJogadaDAO().getMaos())
+            if (partidas == null || partidas.contains(m.PartidaID))
+                maos.add(m);
+        return maos;
     }
 
     /** Mãos com algum time em 11 das partidas (null = todas), para o Rei do 11. */

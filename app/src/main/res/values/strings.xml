@@ -163,6 +163,30 @@
     <string name="retro_onze_a_onze">⚖️ Times no 11 a 11</string>
     <string name="retro_pe_quente">🍀 Pé quente no 11 a 11</string>
     <string name="retro_pe_frio">🥶 Pé frio no 11 a 11</string>
+
+    <!-- Recordes -->
+    <string name="menu_recordes">Recordes</string>
+    <string name="recordes_titulo">🏅 Recordes de todos os tempos</string>
+    <string name="recordes_sem_dados">Ainda não há quedas registradas.</string>
+    <string name="recorde_valor">%1$s · %2$s · %3$s</string>
+    <string name="recorde_com_data">%1$s · %2$s</string>
+    <string name="recorde_sequencia">🔥 Maior sequência de quedas</string>
+    <string name="recorde_partida">📈 Mais quedas numa partida</string>
+    <string name="recorde_virada">🔄 Maior virada</string>
+    <string name="recorde_virada_valor">%1$s, de %2$d x %3$d para 12 x %4$d · pé: %5$s · %6$s</string>
+    <string name="recorde_rapida">⚡ Queda mais rápida</string>
+    <string name="recorde_longa">🐢 Queda mais longa</string>
+    <string name="recorde_queda_valor">%1$s · em %2$s · %3$s</string>
+    <string name="recorde_seis">💣 Mais pedidos de seis ou mais numa partida</string>
+    <string name="recorde_doze">👑 Mãos de 12 ganhas como pé</string>
+    <string name="recorde_doze_valor">%1$s · %2$d · a última em %3$s</string>
+
+    <!-- Viradas -->
+    <string name="compartilhar_destaque_viradas">• Viradas: %1$s</string>
+    <string name="compartilhar_destaque_maior_virada">• Maior virada: %1$s, de %2$d x %3$d para 12 x %4$d (pé: %5$s)</string>
+    <string name="viradas_time">%1$s %2$d</string>
+    <string name="separador_ponto">" · "</string>
+    <string name="virada_desvantagem">Virada: mínimo de pontos atrás</string>
     <plurals name="qtde_dias_de_jogo">
         <item quantity="one">%d dia de jogo</item>
         <item quantity="other">%d dias de jogo</item>
@@ -352,4 +376,8 @@
 
 
 
+    <plurals name="qtde_pedidos_feitos">
+        <item quantity="one">%d pedido</item>
+        <item quantity="other">%d pedidos</item>
+    </plurals>
 </resources>

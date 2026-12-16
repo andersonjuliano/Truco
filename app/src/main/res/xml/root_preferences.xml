@@ -75,6 +75,14 @@
             app:summary="@string/marcar_pedidos_resumo"
             app:title="@string/marcar_pedidos" />
 
+        <ListPreference
+            app:defaultValue="6"
+            app:entries="@array/virada_desvantagem_valores"
+            app:entryValues="@array/virada_desvantagem_valores"
+            app:key="KEY_VIRADA_DESVANTAGEM"
+            app:title="@string/virada_desvantagem"
+            app:useSimpleSummaryProvider="true" />
+
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/backup_header">

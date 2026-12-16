@@ -35,6 +35,10 @@ public interface PedidoTrucoDAO {
     @Query(SELECT_RESUMO + " WHERE PartidaID = :partidaID AND JogadorID = :jogadorID GROUP BY JogadorID")
     PedidoTrucoResumo getResumo(long partidaID, long jogadorID);
 
+    //pedidos de seis, nove ou doze, em ordem (recordes)
+    @Query("SELECT * FROM PedidoTruco WHERE Pontos >= 6 ORDER BY PedidoTrucoID")
+    List<PedidoTruco> getSeisOuMais();
+
     @Query("SELECT * FROM PedidoTruco WHERE PartidaJogadaID = :partidaJogadaID ORDER BY Pontos")
     List<PedidoTruco> getByPartidaJogada(long partidaJogadaID);
 

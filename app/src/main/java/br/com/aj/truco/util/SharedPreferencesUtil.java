@@ -33,6 +33,8 @@ public class SharedPreferencesUtil {
     //placar: vibrar ao fechar a queda e perguntar quem pediu truco (ambos ligados por padrão)
     public static final String KEY_VIBRAR_QUEDA = "KEY_VIBRAR_QUEDA";
     public static final String KEY_MARCAR_PEDIDOS = "KEY_MARCAR_PEDIDOS";
+    //pontos atrás (6 a 11) que o vencedor precisa ter superado para a queda ser uma virada
+    public static final String KEY_VIRADA_DESVANTAGEM = "KEY_VIRADA_DESVANTAGEM";
     public static final String NARRAR_DESLIGADO = "desligado";
     public static final String NARRAR_QUEDAS = "quedas";
     public static final String NARRAR_MAO_DE_ONZE = "mao_de_onze";
@@ -72,5 +74,15 @@ public class SharedPreferencesUtil {
 
     public static SharedPreferences getAppSharedPreferences(Context context) {
         return PreferenceManager.getDefaultSharedPreferences(context);
+    }
+
+    /** Desvantagem mínima da virada escolhida nas configurações (padrão 6). */
+    public static int getDesvantagemVirada(Context context) {
+        try {
+            return Integer.parseInt(getAppSharedPreferences(context).getString(KEY_VIRADA_DESVANTAGEM,
+                    String.valueOf(ViradasUtil.DESVANTAGEM_PADRAO)));
+        } catch (NumberFormatException e) {
+            return ViradasUtil.DESVANTAGEM_PADRAO;
+        }
     }
 }

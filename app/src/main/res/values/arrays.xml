@@ -57,4 +57,14 @@
         <item>60</item>
         <item>0</item>
     </string-array>
+
+    <!-- Virada: pontos atrás que o vencedor precisa ter superado -->
+    <string-array name="virada_desvantagem_valores">
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+        <item>10</item>
+        <item>11</item>
+    </string-array>
 </resources>

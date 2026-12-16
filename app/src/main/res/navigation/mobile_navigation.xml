@@ -60,6 +60,11 @@
         android:label="@string/menu_retrospectiva"
         tools:layout="@layout/fragment_retrospectiva" />
     <fragment
+        android:id="@+id/nav_recordes"
+        android:name="br.com.aj.truco.ui.RecordesFragment"
+        android:label="@string/menu_recordes"
+        tools:layout="@layout/fragment_recordes" />
+    <fragment
         android:id="@+id/nav_sorteio"
         android:name="br.com.aj.truco.ui.SorteioFragment"
         android:label="@string/menu_sorteio"
