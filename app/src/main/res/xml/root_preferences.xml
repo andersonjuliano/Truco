@@ -56,6 +56,14 @@
             app:title="@string/estilo_placar"
             app:useSimpleSummaryProvider="true" />
 
+        <ListPreference
+            app:defaultValue="desligado"
+            app:entries="@array/narrar_opcoes"
+            app:entryValues="@array/narrar_valores"
+            app:key="KEY_NARRAR_PLACAR"
+            app:title="@string/narrar_placar"
+            app:useSimpleSummaryProvider="true" />
+
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/backup_header">

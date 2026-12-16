@@ -45,6 +45,7 @@ import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.Constantes;
 import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.LogUtil;
+import br.com.aj.truco.util.NarradorUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class JogoFragment extends BaseFragment {
@@ -54,6 +55,7 @@ public class JogoFragment extends BaseFragment {
 
     private Jogador jogadorPe;
     private Partida partida;
+    private NarradorUtil narrador;   //leitor de voz do placar (null quando a narração está desligada)
     private boolean avisoTimesAberto = false;   //evita abrir o aviso de times mais de uma vez
     private int PontoPartida = 1;
     private PartidaJogador partidaJogador;
@@ -203,6 +205,7 @@ public class JogoFragment extends BaseFragment {
                 partidaJogada.setVitoria(false);
             }
 
+            int antes1 = partida.getPontosTime1(), antes2 = partida.getPontosTime2();
             partida.SomarPontoTime1(PontoPartida);
 
             //fechou a queda: queda ganha para quem está na mesa no time 1 e perdida para o time 2
@@ -216,6 +219,7 @@ public class JogoFragment extends BaseFragment {
 
 
             FinalizaRodada();
+            NarrarMao(antes1, antes2, true);
         }
     };
     private View.OnClickListener btnVitoriaTime2 = new View.OnClickListener() {
@@ -245,6 +249,7 @@ public class JogoFragment extends BaseFragment {
                 partidaJogada.setVitoria(false);
             }
 
+            int antes1 = partida.getPontosTime1(), antes2 = partida.getPontosTime2();
             partida.SomarPontoTime2(PontoPartida);
 
             //fechou a queda: queda ganha para quem está na mesa no time 2 e perdida para o time 1
@@ -258,6 +263,7 @@ public class JogoFragment extends BaseFragment {
 
 
             FinalizaRodada();
+            NarrarMao(antes1, antes2, false);
         }
     };
     private View.OnClickListener btnTruco = new View.OnClickListener() {
@@ -829,10 +835,43 @@ public class JogoFragment extends BaseFragment {
     @Override
     public void onResume() {
         super.onResume();
+        PrepararNarrador();
         RecarregarSeTimeTrocado();
         //reaplica as cores e o estilo do placar (podem ter mudado nas Configurações)
         AplicarCoresTimes();
         ConferirTimesAtivos();
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (narrador != null) {
+            narrador.encerrar();
+            narrador = null;
+        }
+        super.onDestroyView();
+    }
+
+    private String OpcaoNarrar() {
+        return SharedPreferencesUtil.getAppSharedPreferences(getContext())
+                .getString(SharedPreferencesUtil.KEY_NARRAR_PLACAR, SharedPreferencesUtil.NARRAR_DESLIGADO);
+    }
+
+    /** Liga o leitor de voz antes da primeira mão (ele demora um pouco para ficar pronto). */
+    private void PrepararNarrador() {
+        if (narrador == null && !SharedPreferencesUtil.NARRAR_DESLIGADO.equals(OpcaoNarrar()))
+            narrador = new NarradorUtil(requireContext());
+    }
+
+    /** Narra o placar depois da mão, conforme a opção "Narrar placar". */
+    private void NarrarMao(int antes1, int antes2, boolean vencedorTime1) {
+        String opcao = OpcaoNarrar();
+        if (SharedPreferencesUtil.NARRAR_DESLIGADO.equals(opcao) || partida == null)
+            return;
+        PrepararNarrador();
+        boolean fechouQueda = partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0;
+        narrador.narrarMao(opcao, textTime1Nome.getText().toString(), textTime2Nome.getText().toString(),
+                antes1, antes2, partida.getPontosTime1(), partida.getPontosTime2(),
+                fechouQueda, vencedorTime1, partida.getVitoriaTime1(), partida.getVitoriaTime2());
     }
 
     /**

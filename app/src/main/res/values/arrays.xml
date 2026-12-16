@@ -24,6 +24,23 @@
         <item>borda</item>
     </string-array>
 
+    <!-- Narração do placar -->
+    <string-array name="narrar_opcoes">
+        <item>@string/narrar_desligado</item>
+        <item>@string/narrar_quedas</item>
+        <item>@string/narrar_mao_de_onze_opcao</item>
+        <item>@string/narrar_intermediario</item>
+        <item>@string/narrar_toda_mao</item>
+    </string-array>
+
+    <string-array name="narrar_valores">
+        <item>desligado</item>
+        <item>quedas</item>
+        <item>mao_de_onze</item>
+        <item>intermediario</item>
+        <item>toda_mao</item>
+    </string-array>
+
     <!-- Lembrete de backup (dias; 0 = nunca) -->
     <string-array name="lembrete_backup_opcoes">
         <item>@string/dias_7</item>

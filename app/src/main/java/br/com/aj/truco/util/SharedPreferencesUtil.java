@@ -28,6 +28,13 @@ public class SharedPreferencesUtil {
     public static final String KEY_RANKING_PERIODO = "KEY_RANKING_PERIODO";
     public static final String ESTILO_PLACAR_PREENCHIDO = "preenchido";
     public static final String ESTILO_PLACAR_BORDA = "borda";
+    //narração do placar (ListPreference)
+    public static final String KEY_NARRAR_PLACAR = "KEY_NARRAR_PLACAR";
+    public static final String NARRAR_DESLIGADO = "desligado";
+    public static final String NARRAR_QUEDAS = "quedas";
+    public static final String NARRAR_MAO_DE_ONZE = "mao_de_onze";
+    public static final String NARRAR_INTERMEDIARIO = "intermediario";
+    public static final String NARRAR_TODA_MAO = "toda_mao";
 
 
     /**
