@@ -8,9 +8,9 @@
         android:title="@string/action_nova_partida"
         app:showAsAction="never" />
 <!--    <item-->
-<!--        android:id="@+id/action_limpar_hitorico"-->
+<!--        android:id="@+id/action_limpar_historico"-->
 <!--        android:orderInCategory="100"-->
-<!--        android:title="@string/action_limpar_hitorico"-->
+<!--        android:title="@string/action_limpar_historico"-->
 <!--        app:showAsAction="never" />-->
 <!--     <item-->
 <!--        android:id="@+id/action_tema_escuro"-->

@@ -69,7 +69,7 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         if (jogador != null)
             holder.viewNomeJogador.setText(jogador.getNome());
         else
-            holder.viewNomeJogador.setText("Jogador excluido");
+            holder.viewNomeJogador.setText(R.string.jogador_excluido);
 
         holder.viewPontosVitoria.setText(String.valueOf(partidaJogador.getPontosGanhos()));
         holder.viewPontosDerrota.setText(String.valueOf(partidaJogador.getPontosPerdidos()));

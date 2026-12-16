@@ -9,10 +9,10 @@
     <string name="action_nova_partida_confirmar_times">Houve alteração nos times ativos, é necessário iniciar uma nova partida, confirma?</string>
     <string name="action_times_ativos">É necessário que 2 times estejam ativos.</string>
     <string name="action_nova_partida_iniciada">Nova partida iniciada.</string>
-    <string name="action_limpar_hitorico">Limpar Histórico</string>
+    <string name="action_limpar_historico">Limpar Histórico</string>
     <string name="action_tema_escuro">Tema escuro</string>
     <string name="action_tema_claro">Tema claro</string>
-    <string name="action_limpar_hitorico_confirmar">Confirma a limpeza do histórico?</string>
+    <string name="action_limpar_historico_confirmar">Confirma a limpeza do histórico?</string>
     <string name="action_limpar_estatisticas">Limpar Estatísticas</string>
     <string name="action_limpar_estatisticas_confirmar">Será apagado todas as estatísticas de todos os jogadores excluídos, sem pontos e partidas sem movimentação, confirma?</string>
     <string name="action_corrigir_estatisticas">Corrigir Estatísticas</string>
@@ -148,6 +148,21 @@
     <string name="ativo">Ativo</string>
     <string name="novo">Novo</string>
     <string name="ok">OK</string>
+    <string name="sim">Sim</string>
+    <string name="nao">Não</string>
+    <string name="voltar">Voltar</string>
+    <string name="qtde">Qtde</string>
+    <string name="sem_time">-</string>
+    <string name="partida_titulo">Partida: %1$s</string>
+    <string name="todas_as_partidas">Todas as partidas</string>
+    <string name="selecione_partida">Selecione a partida</string>
+    <string name="selecione_jogador">Selecione o jogador</string>
+    <string name="selecione_pontuacao">Selecione a pontuação</string>
+    <string name="selecione_qtde_partidas">Selecione a quantidade de partidas</string>
+    <string name="pontos_do_time">Pontos do Time %1$d</string>
+    <string name="partidas_do_time">Partidas do Time %1$d</string>
+    <string name="aviso_dois_times_ativos">É necessário que 2 times estejam ativos.</string>
+    <string name="aviso_mais_de_dois_times">Mais de 2 times estão ativos.</string>
     <string name="reordenar">Reordenar</string>
     <string name="desfazer">Desfazer</string>
 

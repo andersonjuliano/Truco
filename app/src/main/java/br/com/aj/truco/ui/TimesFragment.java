@@ -136,7 +136,7 @@ public class TimesFragment extends Fragment {
                 new android.app.AlertDialog.Builder(getContext())
                         .setMessage(getString(R.string.msg_dialog_times_ativos))
                         .setCancelable(false)
-                        .setPositiveButton("OK", null).show();
+                        .setPositiveButton(R.string.ok, null).show();
 
             } else {
 
@@ -211,8 +211,8 @@ public class TimesFragment extends Fragment {
                     new android.app.AlertDialog.Builder(getContext())
                             .setMessage(getString(R.string.msg_dialog_alterar_time))
                             .setCancelable(false)
-                            .setNegativeButton("Não", null)
-                            .setPositiveButton("Sim", new DialogInterface.OnClickListener() {
+                            .setNegativeButton(R.string.nao, null)
+                            .setPositiveButton(R.string.sim, new DialogInterface.OnClickListener() {
                                 @Override
                                 public void onClick(DialogInterface dialogInterface, int i) {
 
@@ -243,8 +243,8 @@ public class TimesFragment extends Fragment {
                 new android.app.AlertDialog.Builder(getContext())
                         .setMessage(getString(jogadas > 0 ? R.string.msg_dialog_exclusao_time_registro : R.string.msg_dialog_exclusao_time))
                         .setCancelable(false)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialogInterface, int i) {
 

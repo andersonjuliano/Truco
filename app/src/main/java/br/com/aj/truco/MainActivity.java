@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
         else
             AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
 
-        CarregarIncial();
+        CarregarInicial();
 
         br.com.aj.truco.databinding.ActivityMainBinding objBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(objBinding.getRoot());
@@ -153,8 +153,8 @@ public class MainActivity extends AppCompatActivity {
                 new android.app.AlertDialog.Builder(MainActivity.this)
                         .setMessage(getString(R.string.action_nova_partida_confirmar))
                         .setCancelable(false)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("OK", (dialogInterface, i) -> {
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
 
 
                             List<Time> times = dbs.timeDAO().getAtivos();
@@ -201,13 +201,13 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-//        MenuItem mLimparHistorico = menu.findItem(R.id.action_limpar_hitorico);
+//        MenuItem mLimparHistorico = menu.findItem(R.id.action_limpar_historico);
 //        mLimparHistorico.setOnMenuItemClickListener(item -> {
 //
 //            try {
 //
 //                new android.app.AlertDialog.Builder(MainActivity.this)
-//                        .setMessage(getString(R.string.action_limpar_hitorico_confirmar))
+//                        .setMessage(getString(R.string.action_limpar_historico_confirmar))
 //                        .setCancelable(false)
 //                        .setNegativeButton("Cancelar", null)
 //                        .setPositiveButton("OK", (dialogInterface, i) -> Toast.makeText(getBaseContext(), "Limpeza ainda não implementada", Toast.LENGTH_LONG).show()).show();
@@ -255,16 +255,16 @@ public class MainActivity extends AppCompatActivity {
 //        });
 
 
-        MenuItem mLimparEstatitica = menu.findItem(R.id.action_limpar_estatistica);
-        mLimparEstatitica.setOnMenuItemClickListener(item -> {
+        MenuItem mLimparEstatistica = menu.findItem(R.id.action_limpar_estatistica);
+        mLimparEstatistica.setOnMenuItemClickListener(item -> {
 
             try {
 
                 new android.app.AlertDialog.Builder(MainActivity.this)
                         .setMessage(getString(R.string.action_limpar_estatisticas_confirmar))
                         .setCancelable(false)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("OK", (dialogInterface, i) -> {
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
 
                             long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
                             int qtde = dbs.partidaJogadorDAO().deleteJogadorExcluido();
@@ -282,16 +282,16 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
-        MenuItem mCorrigirEstatitica = menu.findItem(R.id.action_corrigir_estatistica);
-        mCorrigirEstatitica.setOnMenuItemClickListener(item -> {
+        MenuItem mCorrigirEstatistica = menu.findItem(R.id.action_corrigir_estatistica);
+        mCorrigirEstatistica.setOnMenuItemClickListener(item -> {
 
             try {
 
                 new android.app.AlertDialog.Builder(MainActivity.this)
                         .setMessage(getString(R.string.action_corrigir_estatisticas_confirmar))
                         .setCancelable(false)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("OK", (dialogInterface, i) -> {
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
 
                             //partida atual selecionada
                             long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
@@ -367,8 +367,8 @@ public class MainActivity extends AppCompatActivity {
                 new android.app.AlertDialog.Builder(MainActivity.this)
                         .setMessage(getString(R.string.action_apagar_confirmar))
                         .setCancelable(false)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("OK", (dialogInterface, i) -> {
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
 
                             dbs.pedidoTrucoDAO().deleteAll();
                             dbs.partidaJogadaDAO().deleteAll();
@@ -440,7 +440,7 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
-    private void CarregarIncial() {
+    private void CarregarInicial() {
 
         if (dbs.timeDAO().CountAll() == 0) {
             Time time = new Time();

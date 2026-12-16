@@ -157,15 +157,15 @@ public class JogadoresFragment extends Fragment {
 
             if (times.size() < 2) {
                 new android.app.AlertDialog.Builder(getContext())
-                        .setMessage("É necessátio que 2 time esteja ativo.")
+                        .setMessage(getString(R.string.aviso_dois_times_ativos))
                         .setCancelable(false)
-                        .setPositiveButton("OK", null).show();
+                        .setPositiveButton(R.string.ok, null).show();
                 return;
             } else if (times.size() > 2) {
                 new android.app.AlertDialog.Builder(getContext())
-                        .setMessage("Mais de 2 time está ativo.")
+                        .setMessage(getString(R.string.aviso_mais_de_dois_times))
                         .setCancelable(false)
-                        .setPositiveButton("OK", null).show();
+                        .setPositiveButton(R.string.ok, null).show();
                 return;
             }
 
@@ -215,7 +215,7 @@ public class JogadoresFragment extends Fragment {
                         new android.app.AlertDialog.Builder(getActivity())
                                 .setMessage(getString(R.string.action_nova_partida_confirmar_times))
                                 .setCancelable(false)
-                                .setNegativeButton("Cancelar", (dialogInterface, i) -> {
+                                .setNegativeButton(R.string.cancelar, (dialogInterface, i) -> {
                                     List<Jogador> TodosJogadores = dbs.jogadorDAO().getAll();
                                     for (Jogador jogador : TodosJogadores) {
                                         jogador.setOrdem(0);
@@ -226,7 +226,7 @@ public class JogadoresFragment extends Fragment {
                                     carregar();
 
                                 })
-                                .setPositiveButton("OK", (dialogInterface, i) -> {
+                                .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
 
 
                                     List<Time> times = dbs.timeDAO().getAtivos();
@@ -361,8 +361,8 @@ public class JogadoresFragment extends Fragment {
                 new android.app.AlertDialog.Builder(getContext())
                         .setMessage(getString(jogadas > 0 ? R.string.msg_dialog_exclusao_jogador_registro : R.string.msg_dialog_exclusao_jogador))
                         .setCancelable(false)
-                        .setNegativeButton("Cancelar", null)
-                        .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialogInterface, int i) {
 

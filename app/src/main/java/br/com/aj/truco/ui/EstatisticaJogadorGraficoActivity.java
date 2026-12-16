@@ -198,7 +198,7 @@ public class EstatisticaJogadorGraficoActivity extends BaseActivity implements S
 
 
             // create a dataset and give it a type
-            set1 = new LineDataSet(pontos, "Pontos");
+            set1 = new LineDataSet(pontos, getString(R.string.pontos));
 
             //set1.setAxisDependency(YAxis.AxisDependency.LEFT);
             set1.setColor(Color.BLUE);
@@ -213,7 +213,7 @@ public class EstatisticaJogadorGraficoActivity extends BaseActivity implements S
 
 
             // create a dataset and give it a type
-            set2 = new LineDataSet(partidas, "Partidas");
+            set2 = new LineDataSet(partidas, getString(R.string.partidas));
             //set2.setAxisDependency(YAxis.AxisDependency.RIGHT);
             set2.setColor(Color.RED);
             set2.setCircleColor(Color.RED);

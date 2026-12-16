@@ -288,15 +288,15 @@ public class JogoFragment extends BaseFragment {
         PontoPartida = ponto;
 
         if (PontoPartida == 1)
-            buttonTrucar.setText("Truco");
+            buttonTrucar.setText(R.string.truco);
         else if (PontoPartida == 3)
-            buttonTrucar.setText("Seis");
+            buttonTrucar.setText(R.string.seis);
         else if (PontoPartida == 6)
-            buttonTrucar.setText("Nove");
+            buttonTrucar.setText(R.string.nove);
         else if (PontoPartida == 9)
-            buttonTrucar.setText("Doze");
+            buttonTrucar.setText(R.string.doze);
         else if (PontoPartida == 12)
-            buttonTrucar.setText("Voltar");
+            buttonTrucar.setText(R.string.voltar);
 
 //            buttonDesfazer.setVisibility(View.VISIBLE);
         textPontosPartida.setText(String.valueOf(PontoPartida));
@@ -403,13 +403,13 @@ public class JogoFragment extends BaseFragment {
                 new android.app.AlertDialog.Builder(getActivity())
                         .setMessage(getString(R.string.msg_dialog_desfazer))
                         .setCancelable(false)
-                        .setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
+                        .setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
 
                             }
                         })
-                        .setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                        .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialogInterface, int i) {
 
@@ -508,8 +508,8 @@ public class JogoFragment extends BaseFragment {
         final AlertDialog.Builder d = new AlertDialog.Builder(getContext());
         LayoutInflater inflater = this.getLayoutInflater();
         View dialogView = inflater.inflate(layout.number_picker_dialog, null);
-        d.setTitle("Pontos do Time " + String.valueOf(time));
-        d.setMessage("Selecione a pontuação");
+        d.setTitle(getString(R.string.pontos_do_time, time));
+        d.setMessage(R.string.selecione_pontuacao);
         d.setView(dialogView);
         final NumberPicker numberPicker = (NumberPicker) dialogView.findViewById(id.dialog_number_picker);
         numberPicker.setMaxValue(11);
@@ -521,7 +521,7 @@ public class JogoFragment extends BaseFragment {
                 //Log.d(TAG, "onValueChange: ");
             }
         });
-        d.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+        d.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
                 //Log.d(TAG, "onClick: " + numberPicker.getValue());
@@ -535,7 +535,7 @@ public class JogoFragment extends BaseFragment {
                 }
             }
         });
-        d.setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
+        d.setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
             }
@@ -551,8 +551,8 @@ public class JogoFragment extends BaseFragment {
         final AlertDialog.Builder d = new AlertDialog.Builder(getContext());
         LayoutInflater inflater = this.getLayoutInflater();
         View dialogView = inflater.inflate(layout.number_picker_dialog, null);
-        d.setTitle("Partidas do Time " + String.valueOf(time));
-        d.setMessage("Selecione a pontuação");
+        d.setTitle(getString(R.string.partidas_do_time, time));
+        d.setMessage(R.string.selecione_pontuacao);
         d.setView(dialogView);
         final NumberPicker numberPicker = (NumberPicker) dialogView.findViewById(id.dialog_number_picker);
         numberPicker.setMaxValue(20);
@@ -564,7 +564,7 @@ public class JogoFragment extends BaseFragment {
                 //Log.d(TAG, "onValueChange: ");
             }
         });
-        d.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+        d.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
                 //Log.d(TAG, "onClick: " + numberPicker.getValue());
@@ -578,7 +578,7 @@ public class JogoFragment extends BaseFragment {
                 }
             }
         });
-        d.setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
+        d.setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialogInterface, int i) {
             }
@@ -591,7 +591,7 @@ public class JogoFragment extends BaseFragment {
 
         AlertDialog.Builder builderSingle = new AlertDialog.Builder(getContext());
         //builderSingle.setIcon(R.drawable.ic_launcher);
-        builderSingle.setTitle("Selecione o jogador");
+        builderSingle.setTitle(R.string.selecione_jogador);
 
         List<Jogador> jogadores = dbs.jogadorDAO().getJogadoresNaPartida();
 
@@ -601,7 +601,7 @@ public class JogoFragment extends BaseFragment {
         }
 
 
-        builderSingle.setNegativeButton("cancel", new DialogInterface.OnClickListener() {
+        builderSingle.setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();
@@ -797,7 +797,7 @@ public class JogoFragment extends BaseFragment {
     private void FinalizaRodada() {
         pedidosDaMao.clear();
         PontoPartida = 1;
-        buttonTrucar.setText("Truco");
+        buttonTrucar.setText(R.string.truco);
 
         dbs.partidaJogadorDAO().update(partidaJogador);
 

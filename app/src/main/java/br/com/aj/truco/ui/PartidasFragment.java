@@ -104,7 +104,7 @@ public class PartidasFragment extends Fragment {
                 final AlertDialog.Builder d = new AlertDialog.Builder(getContext());
                 LayoutInflater inflater = getLayoutInflater();
                 View dialogView = inflater.inflate(R.layout.number_picker_dialog, null);
-                d.setTitle("Selecione a quatidade de partidas");
+                d.setTitle(getString(R.string.selecione_qtde_partidas));
                 d.setView(dialogView);
                 final NumberPicker numberPicker = (NumberPicker) dialogView.findViewById(R.id.dialog_number_picker);
                 numberPicker.setMaxValue(99);
@@ -116,7 +116,7 @@ public class PartidasFragment extends Fragment {
                         //Log.d(TAG, "onValueChange: ");
                     }
                 });
-                d.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                d.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
 
@@ -126,7 +126,7 @@ public class PartidasFragment extends Fragment {
                         recyclerView.setAdapter(adapter);
                     }
                 });
-                d.setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
+                d.setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialogInterface, int i) {
                     }

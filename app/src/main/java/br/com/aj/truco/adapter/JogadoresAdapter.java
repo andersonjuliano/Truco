@@ -45,7 +45,7 @@ public class JogadoresAdapter extends GenericAdapter<Jogador, JogadoresAdapter.V
         Time time = dbs.timeDAO().getTime(jogador.getTimeID());
 
         holder.viewNome.setText(jogador.getNome());
-        holder.viewNomeTime.setText(" - ");
+        holder.viewNomeTime.setText(R.string.sem_time);
 
         if (time != null)
             holder.viewNomeTime.setText(time.getNome());

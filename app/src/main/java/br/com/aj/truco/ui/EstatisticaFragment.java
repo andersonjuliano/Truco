@@ -28,6 +28,7 @@ import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.PartidaSelecao;
 import br.com.aj.truco.dao.AppRoomDatabase;
+import br.com.aj.truco.R;
 import br.com.aj.truco.databinding.FragmentEstatisticaBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
 import br.com.aj.truco.util.CorTimeUtil;
@@ -61,7 +62,7 @@ public class EstatisticaFragment extends Fragment {
         Partida partida = dbs.partidaDAO().getPartida(partidaID);
         if (partida != null) {
 
-            binding.estatisticaPartidaText.setText("Partida: " + partida.getTitulo());
+            binding.estatisticaPartidaText.setText(getString(R.string.partida_titulo, partida.getTitulo()));
             binding.time1Nome.setText(partida.getNomeTime1());
             binding.time1Vitorias.setText(String.valueOf(partida.getVitoriaTime1()));
             binding.time2Nome.setText(partida.getNomeTime2());
@@ -116,7 +117,7 @@ public class EstatisticaFragment extends Fragment {
             public void onClick(View v) {
                 AlertDialog.Builder builderSingle = new AlertDialog.Builder(getContext());
                 //builderSingle.setIcon(R.drawable.ic_launcher);
-                builderSingle.setTitle("Selecione a partida");
+                builderSingle.setTitle(R.string.selecione_partida);
 
                 List<Partida> partidaList = dbs.partidaDAO().getAll();
                 final ArrayAdapter<PartidaSelecao> arrayPartidasSelecionadas = new ArrayAdapter<PartidaSelecao>(getContext(), android.R.layout.select_dialog_multichoice);
@@ -138,7 +139,7 @@ public class EstatisticaFragment extends Fragment {
                 }
 
 
-                builderSingle.setNegativeButton("Cancelar", new DialogInterface.OnClickListener() {
+                builderSingle.setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         dialog.dismiss();
@@ -146,7 +147,7 @@ public class EstatisticaFragment extends Fragment {
                 });
 
 
-                builderSingle.setPositiveButton("OK", new DialogInterface.OnClickListener() {
+                builderSingle.setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
 
@@ -162,11 +163,11 @@ public class EstatisticaFragment extends Fragment {
                                     partidaJogadores = dbs.partidaJogadorDAO().getAllConsolidado();
                                     pedidos = dbs.pedidoTrucoDAO().getResumoTodos();
                                     todos = true;
-                                    titulo = "Todas as partidas";
+                                    titulo = getString(R.string.todas_as_partidas);
                                     break;
                                 } else {
                                     partidas.add(arrayPartidasSelecionadas.getItem(i).PartidaID);
-                                    titulo = "Partida: " + arrayPartidasSelecionadas.getItem(i).Nome;
+                                    titulo = getString(R.string.partida_titulo, arrayPartidasSelecionadas.getItem(i).Nome);
                                 }
                             }
                         }
@@ -185,7 +186,7 @@ public class EstatisticaFragment extends Fragment {
                                 long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
                                 Partida partida = dbs.partidaDAO().getPartida(partidaID);
                                 if (partida != null)
-                                    titulo = "Partida: " + partida.getTitulo();
+                                    titulo = getString(R.string.partida_titulo, partida.getTitulo());
 
                                 partidaJogadores = dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID);
                                 pedidos = dbs.pedidoTrucoDAO().getResumoByPartida(partidaID);
