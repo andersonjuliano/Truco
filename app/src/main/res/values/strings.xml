@@ -17,6 +17,13 @@
     <string name="compartilhar_sem_partida">Nenhuma partida ativa para compartilhar.</string>
     <string name="partida_encerrada">Partida encerrada</string>
     <string name="vencedor">🏆 Vencedor</string>
+    <string name="action_cadastrar_exemplo">Cadastrar exemplo</string>
+    <string name="exemplo_confirmar">Cadastrar 2 times e 6 jogadores de exemplo? Depois você pode renomear ou apagar.</string>
+    <string name="exemplo_cadastrado">Exemplo cadastrado. Ative 2 times e use Montar mesa na tela de Jogadores.</string>
+    <string name="exemplo_ja_existe">O exemplo só pode ser cadastrado quando não há times nem jogadores.</string>
+    <string name="exemplo_convite">Nenhum time ou jogador cadastrado. Deseja cadastrar um exemplo?</string>
+    <string name="exemplo_time">Time %1$d</string>
+    <string name="exemplo_jogador">Jogador %1$d</string>
     <string name="compartilhar_imagem">Compartilhar como imagem</string>
     <string name="erro_compartilhar_imagem">Não foi possível gerar a imagem.</string>
     <string name="empate">Empate</string>

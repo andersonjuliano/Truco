@@ -16,6 +16,7 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
+import androidx.navigation.NavOptions;
 import androidx.navigation.ui.AppBarConfiguration;
 import androidx.navigation.ui.NavigationUI;
 
@@ -85,8 +86,6 @@ public class MainActivity extends AppCompatActivity {
 
         SharedPreferencesUtil.aplicarTema(getBaseContext());
 
-        CarregarInicial();
-
         br.com.aj.truco.databinding.ActivityMainBinding objBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(objBinding.getRoot());
 
@@ -108,8 +107,13 @@ public class MainActivity extends AppCompatActivity {
         this.getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         //só ao abrir o app (não ao girar a tela ou trocar o tema)
-        if (savedInstanceState == null)
-            lembrarBackup();
+        //banco vazio: convida a cadastrar o exemplo (não há o que lembrar de backup)
+        if (savedInstanceState == null) {
+            if (bancoVazio())
+                convidarExemplo();
+            else
+                lembrarBackup();
+        }
     }
 
     ///Abre o seletor de arquivos para salvar o backup do banco
@@ -396,6 +400,20 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
+        MenuItem mCadastrarExemplo = menu.findItem(R.id.action_cadastrar_exemplo);
+        mCadastrarExemplo.setOnMenuItemClickListener(item -> {
+            if (!bancoVazio()) {
+                Toast.makeText(getBaseContext(), R.string.exemplo_ja_existe, Toast.LENGTH_LONG).show();
+                return false;
+            }
+            new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setMessage(R.string.exemplo_confirmar)
+                    .setNegativeButton(R.string.cancelar, null)
+                    .setPositiveButton(R.string.sim, (dialog, which) -> cadastrarExemplo())
+                    .show();
+            return false;
+        });
+
         MenuItem mConfiguracoes = menu.findItem(R.id.action_configuracoes);
         mConfiguracoes.setOnMenuItemClickListener(item -> {
 
@@ -450,76 +468,55 @@ public class MainActivity extends AppCompatActivity {
         finish();
     }
 
-    private void CarregarInicial() {
-
-        if (dbs.timeDAO().CountAll() == 0) {
-            Time time = new Time();
-            time.setNome("Novos");
-            dbs.timeDAO().insert(time);
-
-            time = new Time();
-            time.setNome("Velhos");
-            dbs.timeDAO().insert(time);
-        }
-        if (dbs.jogadorDAO().CountAll() == 0)
-            cargaInicialJogadores();
-
+    private boolean bancoVazio() {
+        return dbs.timeDAO().CountAll() == 0 && dbs.jogadorDAO().CountAll() == 0;
     }
 
-    private List<Jogador> cargaInicialJogadores() {
+    private void convidarExemplo() {
+        new android.app.AlertDialog.Builder(MainActivity.this)
+                .setMessage(R.string.exemplo_convite)
+                .setNegativeButton(R.string.nao, null)
+                .setPositiveButton(R.string.sim, (dialog, which) -> cadastrarExemplo())
+                .show();
+    }
 
+    /**
+     * Cadastro de exemplo (função de ajuda do menu): 2 times inativos e 6 jogadores ativos,
+     * sem time e sem posição. Só com o banco sem times nem jogadores, para não misturar com
+     * dados reais.
+     */
+    private void cadastrarExemplo() {
+        if (!bancoVazio()) {
+            Toast.makeText(getBaseContext(), R.string.exemplo_ja_existe, Toast.LENGTH_LONG).show();
+            return;
+        }
+        dbs.runInTransaction(() -> {
+            for (int i = 1; i <= 2; i++) {
+                Time time = new Time();
+                time.setNome(getString(R.string.exemplo_time, i));
+                dbs.timeDAO().insert(time);
+            }
+            for (int i = 1; i <= 6; i++) {
+                Jogador jogador = new Jogador();
+                jogador.setNome(getString(R.string.exemplo_jogador, i));
+                jogador.setAtivo(true);
+                dbs.jogadorDAO().insert(jogador);
+            }
+        });
+        Toast.makeText(getBaseContext(), R.string.exemplo_cadastrado, Toast.LENGTH_LONG).show();
 
-        Jogador jogador = new Jogador();
-        jogador.setOrdem(1);
-        jogador.setTimeID(1);
-        jogador.setNome("Juliano");
-        jogador.setAtivo(true);
-        dbs.jogadorDAO().insert(jogador);
-
-        jogador = new Jogador();
-        jogador.setOrdem(2);
-        jogador.setTimeID(2);
-        jogador.setNome("Genesio");
-        jogador.setAtivo(true);
-        dbs.jogadorDAO().insert(jogador);
-
-        jogador = new Jogador();
-        jogador.setOrdem(3);
-        jogador.setTimeID(1);
-        jogador.setNome("Eder");
-        jogador.setAtivo(true);
-        dbs.jogadorDAO().insert(jogador);
-
-        jogador = new Jogador();
-        jogador.setOrdem(4);
-        jogador.setTimeID(2);
-        jogador.setNome("Zé");
-        jogador.setAtivo(true);
-        dbs.jogadorDAO().insert(jogador);
-
-        jogador = new Jogador();
-        jogador.setOrdem(5);
-        jogador.setTimeID(1);
-        jogador.setNome("Gustavo");
-        jogador.setAtivo(true);
-        dbs.jogadorDAO().insert(jogador);
-
-        jogador = new Jogador();
-        jogador.setOrdem(6);
-        jogador.setTimeID(2);
-        jogador.setNome("Nelson");
-        jogador.setAtivo(true);
-        dbs.jogadorDAO().insert(jogador);
-
-        return dbs.jogadorDAO().getAll();
-
+        //atualiza a tela aberta (Times/Jogadores) com os novos cadastros
+        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
+        if (navController.getCurrentDestination() != null) {
+            int atual = navController.getCurrentDestination().getId();
+            //recria a tela atual sem empilhar outra cópia dela
+            navController.navigate(atual, null, new NavOptions.Builder().setPopUpTo(atual, true).build());
+        }
     }
 
     private void carregarPartidaJogador(long partidaID) {
 
         List<Jogador> jogadorList = dbs.jogadorDAO().getAll();
-        if (jogadorList == null || (long) jogadorList.size() == 0)
-            jogadorList = cargaInicialJogadores();
 
 
         for (Jogador jogador : jogadorList) {

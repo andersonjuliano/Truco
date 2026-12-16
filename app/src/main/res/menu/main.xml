@@ -47,6 +47,11 @@
         android:title="@string/action_apagar"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_cadastrar_exemplo"
+        android:orderInCategory="100"
+        android:title="@string/action_cadastrar_exemplo"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_configuracoes"
         android:orderInCategory="100"
         android:title="@string/action_configuracoes"
