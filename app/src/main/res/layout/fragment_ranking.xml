@@ -1,94 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     tools:context=".ui.RankingFragment">
 
-    <!-- critérios rolam para o lado quando não cabem na largura -->
-    <HorizontalScrollView
+    <!-- critérios: chips quebram para a linha de baixo quando não cabem -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ranking_criterio"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fillViewport="true"
-        android:scrollbars="none">
+        android:paddingHorizontal="12dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
-    <RadioGroup
-        android:id="@+id/ranking_criterio"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
-
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_criterio_quedas"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_quedas" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_criterio_maos"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/ranking_maos" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_criterio_pedidos"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_pedidos" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_criterio_duplas"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_duplas" />
-    </RadioGroup>
-    </HorizontalScrollView>
 
-    <!-- períodos do menor para o maior; rolam para o lado quando não cabem -->
-    <HorizontalScrollView
+        <com.google.android.material.chip.Chip
+            android:id="@+id/ranking_criterio_sequencias"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_sequencias" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <!-- períodos, do menor para o maior: chips quebram para a linha de baixo quando não cabem -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/ranking_periodo"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fillViewport="true"
-        android:scrollbars="none">
+        android:paddingHorizontal="12dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
-    <RadioGroup
-        android:id="@+id/ranking_periodo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:paddingHorizontal="8dp">
-
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_periodo_atual"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/ranking_partida_atual" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_periodo_mes"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_este_mes" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_periodo_ano"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_este_ano" />
 
-        <RadioButton
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_periodo_todas"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/ranking_todas" />
-    </RadioGroup>
-    </HorizontalScrollView>
+    </com.google.android.material.chip.ChipGroup>
 
     <!-- gráfico dos pedidos (só no critério Pedidos) -->
     <com.github.mikephil.charting.charts.BarChart

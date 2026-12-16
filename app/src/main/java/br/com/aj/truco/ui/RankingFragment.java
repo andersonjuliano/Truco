@@ -6,7 +6,6 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -15,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.mikephil.charting.charts.BarChart;
+import com.google.android.material.chip.ChipGroup;
 import com.github.mikephil.charting.charts.LineChart;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
@@ -29,6 +29,7 @@ import com.github.mikephil.charting.formatter.ValueFormatter;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -42,19 +43,22 @@ import br.com.aj.truco.adapter.RankingAdapter;
 import br.com.aj.truco.classe.DuplaResumo;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
+import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogador;
+import br.com.aj.truco.classe.QuedaFechada;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.RankingJogador;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.PeriodoUtil;
+import br.com.aj.truco.util.SequenciasUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 ///Ranking dos jogadores por quedas, mãos como pé ou pedidos de truco, com gráfico dos pedidos
 public class RankingFragment extends BaseFragment {
 
     private AppRoomDatabase dbs;
-    private RadioGroup radioCriterio, radioPeriodo;
+    private ChipGroup radioCriterio, radioPeriodo;
     //cor do card: time atual (partida atual) ou o time em que o jogador mais jogou (todas)
     private boolean usarTimeAtual = true;
     private RecyclerView recyclerView;
@@ -78,11 +82,11 @@ public class RankingFragment extends BaseFragment {
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
 
         restaurarEscolha();
-        radioCriterio.setOnCheckedChangeListener((group, checkedId) -> {
+        radioCriterio.setOnCheckedStateChangeListener((group, checkedIds) -> {
             salvarEscolha();
             carregar();
         });
-        radioPeriodo.setOnCheckedChangeListener((group, checkedId) -> {
+        radioPeriodo.setOnCheckedStateChangeListener((group, checkedIds) -> {
             salvarEscolha();
             carregar();
         });
@@ -93,8 +97,8 @@ public class RankingFragment extends BaseFragment {
     }
 
     //critérios e períodos gravados como texto (o id do botão pode mudar entre versões)
-    private static final String[] CRITERIOS = {"quedas", "maos", "pedidos", "duplas"};
-    private static final int[] CRITERIOS_ID = {R.id.ranking_criterio_quedas, R.id.ranking_criterio_maos, R.id.ranking_criterio_pedidos, R.id.ranking_criterio_duplas};
+    private static final String[] CRITERIOS = {"quedas", "maos", "pedidos", "duplas", "sequencias"};
+    private static final int[] CRITERIOS_ID = {R.id.ranking_criterio_quedas, R.id.ranking_criterio_maos, R.id.ranking_criterio_pedidos, R.id.ranking_criterio_duplas, R.id.ranking_criterio_sequencias};
     private static final String[] PERIODOS = {"atual", "mes", "ano", "todas"};
     private static final int[] PERIODOS_ID = {R.id.ranking_periodo_atual, R.id.ranking_periodo_mes, R.id.ranking_periodo_ano, R.id.ranking_periodo_todas};
 
@@ -105,7 +109,7 @@ public class RankingFragment extends BaseFragment {
         marcar(radioPeriodo, PERIODOS, PERIODOS_ID, prefs.getString(SharedPreferencesUtil.KEY_RANKING_PERIODO, null));
     }
 
-    private void marcar(RadioGroup grupo, String[] valores, int[] ids, String valor) {
+    private void marcar(ChipGroup grupo, String[] valores, int[] ids, String valor) {
         for (int i = 0; i < valores.length; i++) {
             if (valores[i].equals(valor))
                 grupo.check(ids[i]);
@@ -119,16 +123,16 @@ public class RankingFragment extends BaseFragment {
                 .apply();
     }
 
-    private String valorDe(RadioGroup grupo, String[] valores, int[] ids) {
+    private String valorDe(ChipGroup grupo, String[] valores, int[] ids) {
         for (int i = 0; i < ids.length; i++) {
-            if (ids[i] == grupo.getCheckedRadioButtonId())
+            if (ids[i] == grupo.getCheckedChipId())
                 return valores[i];
         }
         return null;
     }
 
     private void carregar() {
-        int periodo = radioPeriodo.getCheckedRadioButtonId();
+        int periodo = radioPeriodo.getCheckedChipId();
         boolean partidaAtual = periodo == R.id.ranking_periodo_atual;
         usarTimeAtual = partidaAtual;
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
@@ -139,7 +143,7 @@ public class RankingFragment extends BaseFragment {
 
         List<RankingJogador> ranking;
         List<PedidoTrucoResumo> pedidos = null;
-        int criterio = radioCriterio.getCheckedRadioButtonId();
+        int criterio = radioCriterio.getCheckedChipId();
 
         if (criterio == R.id.ranking_criterio_duplas) {
             ranking = rankingDuplas(partidaAtual
@@ -154,6 +158,8 @@ public class RankingFragment extends BaseFragment {
                     ? dbs.pedidoTrucoDAO().getResumoByPartidas(partidasPeriodo)
                     : dbs.pedidoTrucoDAO().getResumoTodos();
             ranking = rankingPedidos(pedidos);
+        } else if (criterio == R.id.ranking_criterio_sequencias) {
+            ranking = rankingSequencias(partidaAtual ? Collections.singletonList(partidaID) : partidasPeriodo);
         } else {
             List<PartidaJogador> estatisticas = partidaAtual
                     ? dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID)
@@ -258,6 +264,43 @@ public class RankingFragment extends BaseFragment {
 
     private String juntar(String parte1, String parte2) {
         return parte1 + getString(R.string.ranking_separador) + parte2;
+    }
+
+    /**
+     * Maior sequência de quedas ganhas seguidas (desempate: a atual).
+     *
+     * @param partidas partidas do período; null = todas
+     */
+    private List<RankingJogador> rankingSequencias(List<Long> partidas) {
+        Set<Long> filtro = partidas == null ? null : new HashSet<>(partidas);
+        List<QuedaFechada> quedas = new ArrayList<>();
+        for (QuedaFechada q : dbs.partidaJogadaDAO().getQuedasFechadas())
+            if (filtro == null || filtro.contains(q.PartidaID))
+                quedas.add(q);
+
+        //time de cada jogador por partida: o gravado na partida; nas antigas, o time com que foi pé
+        Map<Long, Map<Long, Long>> timesPorPartida = new HashMap<>();
+        for (PartidaJogada mao : dbs.partidaJogadaDAO().getAll())
+            if (mao.getTimeID() != null && mao.getTimeID() > 0)
+                timesPorPartida.computeIfAbsent(mao.getPartidaID(), k -> new HashMap<>())
+                        .put(mao.getJogadorID(), mao.getTimeID());
+        for (PartidaJogador p : dbs.partidaJogadorDAO().getAll())
+            if (p.getTimeJogadorID() > 0)
+                timesPorPartida.computeIfAbsent(p.getPartidaID(), k -> new HashMap<>())
+                        .put(p.getJogadorID(), p.getTimeJogadorID());
+
+        List<RankingJogador> ranking = new ArrayList<>();
+        for (Map.Entry<Long, SequenciasUtil.Sequencia> e : SequenciasUtil.porJogador(quedas, timesPorPartida).entrySet()) {
+            RankingJogador r = novoItem(e.getKey());
+            r.Valor = e.getValue().maior;
+            r.Desempate = e.getValue().atual;
+            r.Contagem = true;
+            r.Detalhe = getString(R.string.sequencia_detalhe,
+                    getResources().getQuantityString(R.plurals.qtde_seguidas, e.getValue().maior, e.getValue().maior),
+                    e.getValue().atual);
+            ranking.add(r);
+        }
+        return ranking;
     }
 
     private RankingJogador novoItem(long jogadorID) {

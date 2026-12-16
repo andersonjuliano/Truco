@@ -50,6 +50,7 @@ import br.com.aj.truco.util.Constantes;
 import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.LogUtil;
 import br.com.aj.truco.util.NarradorUtil;
+import br.com.aj.truco.util.SequenciasUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class JogoFragment extends BaseFragment {
@@ -924,8 +925,14 @@ public class JogoFragment extends BaseFragment {
 
         String nome = (vencedorTime1 ? textTime1Nome : textTime2Nome).getText().toString();
         int quedas1 = partida.getVitoriaTime1(), quedas2 = partida.getVitoriaTime2();
-        String texto = getString(quedas1 == quedas2 ? R.string.aviso_queda_empate : R.string.aviso_queda,
-                nome, quedas1, quedas2);
+        long timeID = vencedorTime1 ? partida.getTime1ID() : partida.getTime2ID();
+        int seguidas = SequenciasUtil.atualDoTime(
+                dbs.partidaJogadaDAO().getQuedasFechadasByPartida(partida.getPartidaID()), timeID);
+        String texto = quedas1 == quedas2
+                ? getString(R.string.aviso_queda_empate, nome, quedas1, quedas2)
+                : seguidas >= 2
+                ? getString(R.string.aviso_queda_seguida, nome, seguidas, quedas1, quedas2)
+                : getString(R.string.aviso_queda, nome, quedas1, quedas2);
         Snackbar.make(getView(), texto, Snackbar.LENGTH_LONG).show();
 
         if (SharedPreferencesUtil.getAppSharedPreferences(requireContext())

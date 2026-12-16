@@ -77,6 +77,7 @@
     <string name="marcar_pedidos">Marcar quem pediu truco</string>
     <string name="marcar_pedidos_resumo">Pergunta quem pediu truco, seis, nove ou doze</string>
     <string name="aviso_queda">🏆 %1$s fechou a queda! Quedas: %2$d x %3$d</string>
+    <string name="aviso_queda_seguida">🏆 %1$s fechou a queda! %2$dª seguida · Quedas: %3$d x %4$d</string>
     <string name="aviso_queda_empate">🏆 %1$s fechou a queda! Quedas empatadas: %2$d x %3$d</string>
     <string name="narrar_desligado">Desligado</string>
     <string name="narrar_quedas">Só quedas</string>
@@ -114,6 +115,12 @@
     <string name="ranking_maos">Mãos como pé</string>
     <string name="ranking_pedidos">Pedidos</string>
     <string name="ranking_duplas">Duplas</string>
+    <string name="ranking_sequencias">Sequências</string>
+    <string name="sequencia_detalhe">Maior: %1$s · Atual: %2$d</string>
+    <plurals name="qtde_seguidas">
+        <item quantity="one">%d seguida</item>
+        <item quantity="other">%d seguidas</item>
+    </plurals>
     <string name="ranking_este_mes">Este mês</string>
     <string name="ranking_este_ano">Este ano</string>
     <string name="grafico_evolucao">Saldo de quedas acumulado</string>

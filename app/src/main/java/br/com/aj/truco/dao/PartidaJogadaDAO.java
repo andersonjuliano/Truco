@@ -10,6 +10,7 @@ import java.util.List;
 
 import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaPontos;
+import br.com.aj.truco.classe.QuedaFechada;
 
 
 @Dao
@@ -73,6 +74,22 @@ public interface PartidaJogadaDAO {
 
     @Query("SELECT IFNULL(MAX(PartidaJogadaID), 0) FROM PartidaJogada")
     long getUltimoID();
+
+    //mãos que fecharam queda, em ordem: o time 1 venceu a mão quando o pé é do time 1 e ganhou,
+    //ou é do time 2 e perdeu; fecha a queda quando os pontos do vencedor antes da mão + o valor >= 12
+    String VENCEU_TIME1 = "((j.Vitoria = 1) = (j.TimeID = p.Time1ID))";
+    String SELECT_QUEDAS = "SELECT j.PartidaID, j.PartidaJogadaID, " +
+            " CASE WHEN " + VENCEU_TIME1 + " THEN p.Time1ID ELSE p.Time2ID END AS TimeVencedorID, " +
+            " CASE WHEN " + VENCEU_TIME1 + " THEN p.Time2ID ELSE p.Time1ID END AS TimePerdedorID " +
+            " FROM PartidaJogada j JOIN Partida p ON p.PartidaID = j.PartidaID " +
+            " WHERE j.TimeID > 0 " +
+            " AND (CASE WHEN " + VENCEU_TIME1 + " THEN j.PontosTime1 ELSE j.PontosTime2 END) + j.Pontos >= 12 ";
+
+    @Query(SELECT_QUEDAS + " ORDER BY j.PartidaJogadaID")
+    List<QuedaFechada> getQuedasFechadas();
+
+    @Query(SELECT_QUEDAS + " AND j.PartidaID = :partidaID ORDER BY j.PartidaJogadaID")
+    List<QuedaFechada> getQuedasFechadasByPartida(long partidaID);
 
     @Insert
     long insert(PartidaJogada partidajogada);

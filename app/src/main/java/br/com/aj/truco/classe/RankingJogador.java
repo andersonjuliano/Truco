@@ -11,5 +11,7 @@ public class RankingJogador {
     //critério de desempate (ex.: total de quedas ganhas, de mãos ou de pedidos)
     public int Desempate;
     public boolean Percentual;
+    //contagem (ex.: sequência): mostra o número sem sinal
+    public boolean Contagem;
     public String Detalhe;
 }

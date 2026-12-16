@@ -58,6 +58,9 @@ public class RankingAdapter extends GenericAdapter<RankingJogador, RankingAdapte
         if (item.Percentual) {
             holder.viewValor.setText(mContext.getString(R.string.ranking_percentual, item.Valor));
             holder.viewValor.setTextColor(item.Valor >= 50 ? textColorPositivo : textColorNegativo);
+        } else if (item.Contagem) {
+            holder.viewValor.setText(String.valueOf(item.Valor));
+            holder.viewValor.setTextColor(item.Valor > 0 ? textColorPositivo : textColor);
         } else {
             holder.viewValor.setText(item.Valor > 0 ? "+" + item.Valor : String.valueOf(item.Valor));
             holder.viewValor.setTextColor(item.Valor > 0 ? textColorPositivo : item.Valor < 0 ? textColorNegativo : textColor);
