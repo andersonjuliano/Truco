@@ -17,7 +17,6 @@
         android:id="@+id/ranking_criterio"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp">
@@ -49,19 +48,20 @@
     </RadioGroup>
     </HorizontalScrollView>
 
+    <!-- períodos do menor para o maior; rolam para o lado quando não cabem -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
     <RadioGroup
         android:id="@+id/ranking_periodo"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="horizontal"
         android:paddingHorizontal="8dp">
-
-        <RadioButton
-            android:id="@+id/ranking_periodo_todas"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/ranking_todas" />
 
         <RadioButton
             android:id="@+id/ranking_periodo_atual"
@@ -69,7 +69,26 @@
             android:layout_height="wrap_content"
             android:checked="true"
             android:text="@string/ranking_partida_atual" />
+
+        <RadioButton
+            android:id="@+id/ranking_periodo_mes"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_este_mes" />
+
+        <RadioButton
+            android:id="@+id/ranking_periodo_ano"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_este_ano" />
+
+        <RadioButton
+            android:id="@+id/ranking_periodo_todas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_todas" />
     </RadioGroup>
+    </HorizontalScrollView>
 
     <!-- gráfico dos pedidos (só no critério Pedidos) -->
     <com.github.mikephil.charting.charts.BarChart
@@ -77,6 +96,16 @@
         android:layout_width="match_parent"
         android:layout_height="240dp"
         android:layout_marginHorizontal="8dp"
+        android:visibility="gone"
+        tools:visibility="visible" />
+
+    <!-- evolução do saldo de quedas (critério Quedas, fora da partida atual) -->
+    <com.github.mikephil.charting.charts.LineChart
+        android:id="@+id/ranking_evolucao"
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginHorizontal="8dp"
+        android:contentDescription="@string/grafico_evolucao"
         android:visibility="gone"
         tools:visibility="visible" />
 

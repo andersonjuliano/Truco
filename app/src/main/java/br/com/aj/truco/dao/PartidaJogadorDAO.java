@@ -99,6 +99,22 @@ public interface PartidaJogadorDAO {
             " HAVING SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) + SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) > 0")
     List<DuplaResumo> getDuplasByPartida(long partidaID);
 
+    //saldo de cada jogador em cada partida, em ordem de partida (gráfico de evolução do Ranking)
+    @Query("SELECT * FROM PartidaJogador WHERE QuedasGanhas + QuedasPerdidas > 0 ORDER BY PartidaID")
+    List<PartidaJogador> getComQuedas();
+
+    //duplas de um conjunto de partidas (períodos do Ranking)
+    @Query("SELECT a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, 0 AS TimeID, " +
+            " COUNT(*) AS Partidas, " +
+            " SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) AS QuedasGanhas, " +
+            " SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) AS QuedasPerdidas " +
+            " FROM PartidaJogador a " +
+            " JOIN PartidaJogador b ON b.PartidaID = a.PartidaID AND b.TimeJogadorID = a.TimeJogadorID AND b.JogadorID > a.JogadorID " +
+            " WHERE a.TimeJogadorID > 0 AND a.PartidaID IN (:partidasID)" +
+            " GROUP BY a.JogadorID, b.JogadorID " +
+            " HAVING SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) + SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) > 0")
+    List<DuplaResumo> getDuplasByPartidas(List<Long> partidasID);
+
     //time em que o jogador mais jogou (empate: o da partida mais recente); 0 se não houver registro
     @Query("SELECT TimeJogadorID FROM PartidaJogador WHERE JogadorID = :jogadorID AND TimeJogadorID > 0 " +
             "GROUP BY TimeJogadorID ORDER BY COUNT(*) DESC, MAX(PartidaID) DESC LIMIT 1")

@@ -18,6 +18,10 @@ public interface PartidaDAO {
     @Query("SELECT * FROM Partida ORDER BY PartidaID DESC")
     List<Partida> getAll();
 
+    //partidas a partir de uma data (períodos do Ranking: este mês, este ano)
+    @Query("SELECT PartidaID FROM Partida WHERE DataPartida >= :inicio")
+    List<Long> getIDsDesde(long inicio);
+
     @Query("SELECT p.*, DataPartida as DataPartidaInicio, DataPartida as DataPartidaFim FROM Partida p ORDER BY PartidaID DESC")
     List<PartidaPesquisa> getAllP();
 

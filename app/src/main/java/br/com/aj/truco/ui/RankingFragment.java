@@ -15,6 +15,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.github.mikephil.charting.charts.BarChart;
+import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.data.Entry;
+import com.github.mikephil.charting.data.LineData;
+import com.github.mikephil.charting.data.LineDataSet;
+import com.github.mikephil.charting.interfaces.datasets.ILineDataSet;
 import com.github.mikephil.charting.components.XAxis;
 import com.github.mikephil.charting.data.BarData;
 import com.github.mikephil.charting.data.BarDataSet;
@@ -23,15 +28,20 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter;
 import com.github.mikephil.charting.formatter.ValueFormatter;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.adapter.RankingAdapter;
 import br.com.aj.truco.classe.DuplaResumo;
 import br.com.aj.truco.classe.Jogador;
+import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.RankingJogador;
@@ -48,6 +58,7 @@ public class RankingFragment extends BaseFragment {
     private boolean usarTimeAtual = true;
     private RecyclerView recyclerView;
     private BarChart grafico;
+    private LineChart evolucao;
     private TextView textVazio;
 
     @Override
@@ -60,6 +71,7 @@ public class RankingFragment extends BaseFragment {
         radioPeriodo = root.findViewById(R.id.ranking_periodo);
         recyclerView = root.findViewById(R.id.ranking_recycleview);
         grafico = root.findViewById(R.id.ranking_grafico);
+        evolucao = root.findViewById(R.id.ranking_evolucao);
         textVazio = root.findViewById(R.id.ranking_vazio);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
@@ -82,8 +94,21 @@ public class RankingFragment extends BaseFragment {
     //critérios e períodos gravados como texto (o id do botão pode mudar entre versões)
     private static final String[] CRITERIOS = {"quedas", "maos", "pedidos", "duplas"};
     private static final int[] CRITERIOS_ID = {R.id.ranking_criterio_quedas, R.id.ranking_criterio_maos, R.id.ranking_criterio_pedidos, R.id.ranking_criterio_duplas};
-    private static final String[] PERIODOS = {"atual", "todas"};
-    private static final int[] PERIODOS_ID = {R.id.ranking_periodo_atual, R.id.ranking_periodo_todas};
+    private static final String[] PERIODOS = {"atual", "mes", "ano", "todas"};
+    private static final int[] PERIODOS_ID = {R.id.ranking_periodo_atual, R.id.ranking_periodo_mes, R.id.ranking_periodo_ano, R.id.ranking_periodo_todas};
+
+    /** Início (0h) do mês corrente ou, com doAno, de 1º de janeiro do ano corrente. */
+    private static long inicioDoPeriodo(boolean doAno) {
+        Calendar c = Calendar.getInstance();
+        if (doAno)
+            c.set(Calendar.MONTH, Calendar.JANUARY);
+        c.set(Calendar.DAY_OF_MONTH, 1);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        return c.getTimeInMillis();
+    }
 
     /** Marca a última escolha salva; sem nada salvo, ficam os padrões do layout. */
     private void restaurarEscolha() {
@@ -115,9 +140,14 @@ public class RankingFragment extends BaseFragment {
     }
 
     private void carregar() {
-        boolean partidaAtual = radioPeriodo.getCheckedRadioButtonId() == R.id.ranking_periodo_atual;
+        int periodo = radioPeriodo.getCheckedRadioButtonId();
+        boolean partidaAtual = periodo == R.id.ranking_periodo_atual;
         usarTimeAtual = partidaAtual;
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        //este mês / este ano: lista das partidas do período; null = partida atual ou todas
+        List<Long> partidasPeriodo = (periodo == R.id.ranking_periodo_mes || periodo == R.id.ranking_periodo_ano)
+                ? dbs.partidaDAO().getIDsDesde(inicioDoPeriodo(periodo == R.id.ranking_periodo_ano))
+                : null;
 
         List<RankingJogador> ranking;
         List<PedidoTrucoResumo> pedidos = null;
@@ -126,15 +156,21 @@ public class RankingFragment extends BaseFragment {
         if (criterio == R.id.ranking_criterio_duplas) {
             ranking = rankingDuplas(partidaAtual
                     ? dbs.partidaJogadorDAO().getDuplasByPartida(partidaID)
+                    : partidasPeriodo != null
+                    ? dbs.partidaJogadorDAO().getDuplasByPartidas(partidasPeriodo)
                     : dbs.partidaJogadorDAO().getDuplas());
         } else if (criterio == R.id.ranking_criterio_pedidos) {
             pedidos = partidaAtual
                     ? dbs.pedidoTrucoDAO().getResumoByPartida(partidaID)
+                    : partidasPeriodo != null
+                    ? dbs.pedidoTrucoDAO().getResumoByPartidas(partidasPeriodo)
                     : dbs.pedidoTrucoDAO().getResumoTodos();
             ranking = rankingPedidos(pedidos);
         } else {
             List<PartidaJogador> estatisticas = partidaAtual
                     ? dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID)
+                    : partidasPeriodo != null
+                    ? dbs.partidaJogadorDAO().getByPartidas(partidasPeriodo)
                     : dbs.partidaJogadorDAO().getAllConsolidado();
             ranking = (criterio == R.id.ranking_criterio_maos) ? rankingMaos(estatisticas) : rankingQuedas(estatisticas);
         }
@@ -149,6 +185,12 @@ public class RankingFragment extends BaseFragment {
             montarGrafico(ranking, pedidos);
         else
             grafico.setVisibility(View.GONE);
+
+        boolean criterioQuedas = criterio == R.id.ranking_criterio_quedas;
+        if (criterioQuedas && !partidaAtual && !ranking.isEmpty())
+            montarEvolucao(ranking, partidasPeriodo);
+        else
+            evolucao.setVisibility(View.GONE);
     }
 
     private List<RankingJogador> rankingQuedas(List<PartidaJogador> estatisticas) {
@@ -247,6 +289,82 @@ public class RankingFragment extends BaseFragment {
     /**
      * Barras agrupadas por jogador (na ordem do ranking): total de pedidos x pedidos ganhos.
      */
+    /**
+     * Linha do saldo de quedas acumulado de cada jogador do ranking, partida a partida
+     * (só partidas com alguma queda). Cores pela paleta dos times, na ordem do ranking.
+     */
+    private void montarEvolucao(List<RankingJogador> ranking, List<Long> partidasPeriodo) {
+        Set<Long> filtro = partidasPeriodo == null ? null : new HashSet<>(partidasPeriodo);
+        //saldo de cada jogador em cada partida, mantendo a ordem das partidas
+        Map<Long, Map<Long, Integer>> porPartida = new LinkedHashMap<>();
+        for (PartidaJogador p : dbs.partidaJogadorDAO().getComQuedas()) {
+            if (filtro != null && !filtro.contains(p.getPartidaID()))
+                continue;
+            porPartida.computeIfAbsent(p.getPartidaID(), k -> new HashMap<>())
+                    .merge(p.getJogadorID(), p.SaldoQuedas(), Integer::sum);
+        }
+        //com uma partida só não há evolução para mostrar
+        if (porPartida.size() < 2) {
+            evolucao.setVisibility(View.GONE);
+            return;
+        }
+
+        List<String> datas = new ArrayList<>();
+        for (long partidaID : porPartida.keySet()) {
+            Partida partida = dbs.partidaDAO().getPartida(partidaID);
+            datas.add(partida != null ? partida.getDiaMes() : "");
+        }
+
+        int[] paleta = {R.color.time_cor_1, R.color.time_cor_2, R.color.time_cor_3, R.color.time_cor_4,
+                R.color.time_cor_5, R.color.time_cor_6, R.color.time_cor_7, R.color.time_cor_8};
+        List<ILineDataSet> linhas = new ArrayList<>();
+        for (int i = 0; i < ranking.size(); i++) {
+            RankingJogador r = ranking.get(i);
+            List<Entry> pontos = new ArrayList<>();
+            int acumulado = 0, x = 0;
+            for (Map<Long, Integer> saldos : porPartida.values()) {
+                acumulado += saldos.getOrDefault(r.JogadorID, 0);
+                pontos.add(new Entry(x++, acumulado));
+            }
+            LineDataSet linha = new LineDataSet(pontos, r.Nome);
+            int cor = ContextCompat.getColor(requireContext(), paleta[i % paleta.length]);
+            linha.setColor(cor);
+            linha.setCircleColor(cor);
+            linha.setLineWidth(2f);
+            linha.setCircleRadius(3f);
+            linha.setDrawCircleHole(false);
+            linha.setDrawValues(false);
+            linhas.add(linha);
+        }
+
+        TypedValue typedValue = new TypedValue();
+        requireContext().getTheme().resolveAttribute(R.attr.textColor, typedValue, true);
+        int textColor = ContextCompat.getColor(requireContext(), typedValue.resourceId);
+
+        evolucao.setData(new LineData(linhas));
+        XAxis xAxis = evolucao.getXAxis();
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(datas));
+        xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
+        xAxis.setGranularity(1f);
+        xAxis.setDrawGridLines(false);
+        xAxis.setTextColor(textColor);
+        evolucao.getAxisLeft().setGranularity(1f);
+        evolucao.getAxisLeft().setTextColor(textColor);
+        evolucao.getAxisLeft().setValueFormatter(new ValueFormatter() {
+            @Override
+            public String getFormattedValue(float value) {
+                return String.valueOf((int) value);
+            }
+        });
+        evolucao.getAxisRight().setEnabled(false);
+        evolucao.getLegend().setTextColor(textColor);
+        evolucao.getLegend().setWordWrapEnabled(true);
+        evolucao.getDescription().setEnabled(false);
+        evolucao.setScaleYEnabled(false);
+        evolucao.setVisibility(View.VISIBLE);
+        evolucao.invalidate();
+    }
+
     private void montarGrafico(List<RankingJogador> ranking, List<PedidoTrucoResumo> pedidos) {
         Map<Long, PedidoTrucoResumo> porJogador = new HashMap<>();
         for (PedidoTrucoResumo p : pedidos)

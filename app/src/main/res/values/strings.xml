@@ -109,9 +109,12 @@
     <string name="ranking_maos">Mãos como pé</string>
     <string name="ranking_pedidos">Pedidos</string>
     <string name="ranking_duplas">Duplas</string>
+    <string name="ranking_este_mes">Este mês</string>
+    <string name="ranking_este_ano">Este ano</string>
+    <string name="grafico_evolucao">Saldo de quedas acumulado</string>
     <string name="ranking_dupla_nome">%1$s + %2$s</string>
-    <string name="ranking_todas">Todas as partidas</string>
-    <string name="ranking_partida_atual">Partida atual</string>
+    <string name="ranking_todas">Todas</string>
+    <string name="ranking_partida_atual">Atual</string>
     <string name="ranking_posicao">%1$d.</string>
     <string name="ranking_percentual">%1$d%%</string>
     <string name="ranking_vazio">Sem dados para este ranking.</string>
