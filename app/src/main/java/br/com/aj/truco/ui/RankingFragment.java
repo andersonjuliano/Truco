@@ -108,7 +108,7 @@ public class RankingFragment extends BaseFragment {
             RankingJogador r = novoItem(p.getJogadorID());
             r.Valor = p.SaldoQuedas();
             r.Desempate = p.getQuedasGanhas();
-            r.Detalhe = getString(R.string.ranking_detalhe_quedas, p.getQuedasGanhas(), p.getQuedasPerdidas());
+            r.Detalhe = juntar(plural(R.plurals.qtde_ganhas, p.getQuedasGanhas()), plural(R.plurals.qtde_perdidas, p.getQuedasPerdidas()));
             ranking.add(r);
         }
         return ranking;
@@ -124,7 +124,7 @@ public class RankingFragment extends BaseFragment {
             r.Percentual = true;
             r.Valor = Math.round(p.getVitoria() * 100f / total);
             r.Desempate = total;
-            r.Detalhe = getString(R.string.ranking_detalhe_maos, p.getVitoria(), p.getDerrota());
+            r.Detalhe = juntar(plural(R.plurals.qtde_vitorias, p.getVitoria()), plural(R.plurals.qtde_derrotas, p.getDerrota()));
             ranking.add(r);
         }
         return ranking;
@@ -141,10 +141,19 @@ public class RankingFragment extends BaseFragment {
             r.Percentual = true;
             r.Valor = Math.round(ganhos * 100f / total);
             r.Desempate = total;
-            r.Detalhe = getString(R.string.ranking_detalhe_pedidos, ganhos, total);
+            r.Detalhe = plural(R.plurals.qtde_ganhos, ganhos) + " " + plural(R.plurals.qtde_pedidos, total);
             ranking.add(r);
         }
         return ranking;
+    }
+
+    ///Texto no singular ou plural conforme a quantidade (ex.: "1 vitória", "3 vitórias")
+    private String plural(int idPlural, int quantidade) {
+        return getResources().getQuantityString(idPlural, quantidade, quantidade);
+    }
+
+    private String juntar(String parte1, String parte2) {
+        return parte1 + getString(R.string.ranking_separador) + parte2;
     }
 
     private RankingJogador novoItem(long jogadorID) {

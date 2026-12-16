@@ -36,16 +36,15 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -62,11 +61,15 @@
                         tools:text="12" />
                 </LinearLayout>
 
+                <!-- espaço flexível: separa os blocos sem deixar um invadir o outro -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_centerHorizontal="true"
-                    android:layout_centerVertical="true"
                     android:layout_marginStart="10dp"
                     android:gravity="center"
                     android:orientation="horizontal">
@@ -86,18 +89,21 @@
                         tools:text="12" />
                 </LinearLayout>
 
+                <!-- espaço flexível: separa os blocos sem deixar um invadir o outro -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
                     android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="28dp"
-                        android:layout_marginEnd="10dp"
+                                                android:layout_marginEnd="10dp"
                         android:text="@string/saldo"
                         android:textSize="18sp" />
 
@@ -109,7 +115,7 @@
                         android:textSize="18sp"
                         tools:text="12" />
                 </LinearLayout>
-            </RelativeLayout>
+            </LinearLayout>
 
 
             <TextView
@@ -120,16 +126,15 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <RelativeLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_centerVertical="true">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -147,11 +152,15 @@
                         tools:text="12" />
                 </LinearLayout>
 
+                <!-- espaço flexível: separa os blocos sem deixar um invadir o outro -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_centerHorizontal="true"
-                    android:layout_centerVertical="true"
                     android:layout_marginStart="10dp"
                     android:gravity="center"
                     android:orientation="horizontal">
@@ -159,8 +168,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="28dp"
-                        android:layout_marginEnd="10dp"
+                                                android:layout_marginEnd="10dp"
                         android:text="@string/derrotas"
                         android:textSize="18sp" />
 
@@ -173,17 +181,20 @@
                         tools:text="12" />
                 </LinearLayout>
 
+                <!-- espaço flexível: separa os blocos sem deixar um invadir o outro -->
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_weight="1" />
+
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true">
+                    android:layout_height="wrap_content">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="28dp"
-                        android:layout_marginEnd="10dp"
+                                                android:layout_marginEnd="10dp"
                         android:text="@string/saldo"
                         android:textSize="18sp" />
 
@@ -195,7 +206,7 @@
                         android:textSize="18sp"
                         tools:text="12" />
                 </LinearLayout>
-            </RelativeLayout>
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/item_partida_quedas"
@@ -213,16 +224,15 @@
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
-                <RelativeLayout
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <LinearLayout
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true">
+                        android:layout_height="wrap_content">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -240,11 +250,15 @@
                             tools:text="3" />
                     </LinearLayout>
 
+                    <!-- espaço flexível: separa os blocos sem deixar um invadir o outro -->
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
                     <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_centerHorizontal="true"
-                        android:layout_centerVertical="true"
                         android:layout_marginStart="10dp"
                         android:gravity="center"
                         android:orientation="horizontal">
@@ -252,8 +266,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="28dp"
-                            android:layout_marginEnd="10dp"
+                                                        android:layout_marginEnd="10dp"
                             android:text="@string/derrotas"
                             android:textSize="18sp" />
 
@@ -266,17 +279,20 @@
                             tools:text="2" />
                     </LinearLayout>
 
+                    <!-- espaço flexível: separa os blocos sem deixar um invadir o outro -->
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
                     <LinearLayout
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_centerVertical="true">
+                        android:layout_height="wrap_content">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="28dp"
-                            android:layout_marginEnd="10dp"
+                                                        android:layout_marginEnd="10dp"
                             android:text="@string/saldo"
                             android:textSize="18sp" />
 
@@ -288,7 +304,7 @@
                             android:textSize="18sp"
                             tools:text="1" />
                     </LinearLayout>
-                </RelativeLayout>
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout

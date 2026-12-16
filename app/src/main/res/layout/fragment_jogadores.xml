@@ -117,6 +117,7 @@
 
             <ImageButton
                 android:id="@+id/button_reordenar_cancelar"
+                android:contentDescription="@string/cancelar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
@@ -132,6 +133,7 @@
 
             <ImageButton
                 android:id="@+id/button_reordenar_ok"
+                android:contentDescription="@string/confirmar_ordem"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
@@ -147,6 +149,7 @@
 
             <ImageButton
                 android:id="@+id/button_reordenar"
+                android:contentDescription="@string/reordenar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
@@ -159,6 +162,7 @@
 
             <ImageButton
                 android:id="@+id/button_novo"
+                android:contentDescription="@string/novo_jogador"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"

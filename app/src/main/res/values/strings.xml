@@ -67,6 +67,34 @@
     <string name="ranking_detalhe_maos">%1$d vitórias · %2$d derrotas</string>
     <string name="ranking_detalhe_pedidos">%1$d ganhos de %2$d pedidos</string>
     <string name="ranking_vazio">Sem dados para este ranking.</string>
+    <string name="ranking_separador">" · "</string>
+    <plurals name="qtde_ganhas">
+        <item quantity="one">%d ganha</item>
+        <item quantity="other">%d ganhas</item>
+    </plurals>
+    <plurals name="qtde_perdidas">
+        <item quantity="one">%d perdida</item>
+        <item quantity="other">%d perdidas</item>
+    </plurals>
+    <plurals name="qtde_vitorias">
+        <item quantity="one">%d vitória</item>
+        <item quantity="other">%d vitórias</item>
+    </plurals>
+    <plurals name="qtde_derrotas">
+        <item quantity="one">%d derrota</item>
+        <item quantity="other">%d derrotas</item>
+    </plurals>
+    <plurals name="qtde_ganhos">
+        <item quantity="one">%d ganho</item>
+        <item quantity="other">%d ganhos</item>
+    </plurals>
+    <plurals name="qtde_pedidos">
+        <item quantity="one">de %d pedido</item>
+        <item quantity="other">de %d pedidos</item>
+    </plurals>
+    <string name="confirmar_ordem">Confirmar ordem</string>
+    <string name="novo_jogador">Novo jogador</string>
+    <string name="novo_time">Novo time</string>
     <string name="grafico_pedidos">Pedidos</string>
     <string name="grafico_ganhos">Ganhos</string>
     <string name="menu_partidas">Partidas</string>
