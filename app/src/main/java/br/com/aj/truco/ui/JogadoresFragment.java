@@ -13,13 +13,13 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.adapter.JogadoresAdapter;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
-import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentJogadoresBinding;
@@ -40,6 +40,8 @@ public class JogadoresFragment extends Fragment {
     private boolean ordenarJogadores = false;
     private AppRoomDatabase dbs;
     private int Ordem;
+    //Montar mesa: jogadores tocados, na ordem; só vão para o banco no OK
+    private final List<Jogador> mesa = new ArrayList<>();
     private int Time;
     private long partidaID;
 
@@ -95,6 +97,15 @@ public class JogadoresFragment extends Fragment {
         else
             jogadores = dbs.jogadorDAO().getAllOrdem();
 
+        //no Montar mesa a lista mostra a mesa sendo montada, ainda não gravada
+        if (ordenarJogadores) {
+            for (Jogador jogador : jogadores) {
+                Jogador tocado = naMesa(jogador);
+                jogador.setOrdem(tocado == null ? 0 : tocado.getOrdem());
+                jogador.setTimeID(tocado == null ? 0 : tocado.getTimeID());
+            }
+        }
+
         adapter = new JogadoresAdapter(activity, jogadores, listClickListener, listLongClickListener);
         recyclerView.setAdapter(adapter);
         binding.jogadoresJogadores.setVisibility(View.VISIBLE);
@@ -113,6 +124,7 @@ public class JogadoresFragment extends Fragment {
         binding.jogadoresNovoJogador.setVisibility(View.GONE);
 
         ordenarJogadores = false;
+        mesa.clear();
         AtualizarInstrucaoMesa();
 
     }
@@ -167,14 +179,9 @@ public class JogadoresFragment extends Fragment {
             }
 
 
+            //a mesa só é gravada no OK; até lá muda apenas a lista da tela
             ordenarJogadores = true;
-
-            List<Jogador> TodosJogadores = dbs.jogadorDAO().getAll();
-            for (Jogador jogador : TodosJogadores) {
-                jogador.setOrdem(0);
-                jogador.setTimeID(0);
-                dbs.jogadorDAO().update(jogador);
-            }
+            mesa.clear();
 
             binding.buttonReordenar.setVisibility(View.GONE);
             binding.buttonNovo.setVisibility(View.GONE);
@@ -192,86 +199,61 @@ public class JogadoresFragment extends Fragment {
     private View.OnClickListener buttonReordenarOkClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+            List<Jogador> ordem = new ArrayList<>(mesa);
+            SairDoMontarMesa();
+            if (ordem.isEmpty())
+                return;   //ninguém foi tocado: a mesa anterior continua
 
-            binding.buttonReordenar.setVisibility(View.VISIBLE);
-            binding.buttonNovo.setVisibility(View.VISIBLE);
-            binding.buttonReordenarOk.setVisibility(View.GONE);
-            binding.buttonReordenarCancelar.setVisibility(View.GONE);
-//            binding.buttonReordenarRecarregar.setVisibility(View.GONE);
-
-            carregar();
-
+            //tem partida ativa e é para times diferentes: grava só se confirmar a nova partida
             Partida partidaAtiva = dbs.partidaDAO().getPartida(partidaID);
-
-
-            //tem partida ativa e é para times diferentes
-            if (partidaAtiva != null) {
-                if (partidaAtiva.getTime1ID() != times.get(0).getTimeID() || partidaAtiva.getTime2ID() != times.get(1).getTimeID()) {
-                    try {
-
-                        new android.app.AlertDialog.Builder(getActivity())
-                                .setMessage(getString(R.string.action_nova_partida_confirmar_times))
-                                .setCancelable(false)
-                                .setNegativeButton(R.string.cancelar, (dialogInterface, i) -> {
-                                    List<Jogador> TodosJogadores = dbs.jogadorDAO().getAll();
-                                    for (Jogador jogador : TodosJogadores) {
-                                        jogador.setOrdem(0);
-                                        jogador.setTimeID(0);
-                                        dbs.jogadorDAO().update(jogador);
-                                    }
-
-                                    carregar();
-
-                                })
-                                .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
-
-
-                                    long id = PartidaUtil.iniciarNovaPartida(requireActivity());
-                                    if (id > 0)
-                                        partidaID = id;   //a tela passa a usar a nova partida
-                                }).show();
-
-
-                    } catch (Exception e) {
-
-                        Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-
-
-                }
-            }
-
-
-            ordenarJogadores = false;
-            AtualizarInstrucaoMesa();
-
+            if (partidaAtiva != null && !PartidaUtil.partidaAtivaDosTimes(requireContext(), times.get(0), times.get(1))) {
+                new android.app.AlertDialog.Builder(getActivity())
+                        .setMessage(getString(R.string.action_nova_partida_confirmar_times))
+                        .setCancelable(false)
+                        .setNegativeButton(R.string.cancelar, null)
+                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> GravarMesa(ordem)).show();
+            } else
+                GravarMesa(ordem);
         }
     };
     private View.OnClickListener buttonReordenarCancelarClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
-
-            List<Jogador> TodosJogadores = dbs.jogadorDAO().getAll();
-            for (Jogador jogador : TodosJogadores) {
-                jogador.setOrdem(0);
-                jogador.setTimeID(0);
-                dbs.jogadorDAO().update(jogador);
-            }
-
-            binding.buttonReordenar.setVisibility(View.VISIBLE);
-            binding.buttonNovo.setVisibility(View.VISIBLE);
-            binding.buttonReordenarOk.setVisibility(View.GONE);
-            binding.buttonReordenarCancelar.setVisibility(View.GONE);
-//            binding.buttonReordenarRecarregar.setVisibility(View.GONE);
-
-            carregar();
-
-            ordenarJogadores = false;
-            AtualizarInstrucaoMesa();
-
-
+            //nada foi gravado: a mesa anterior volta como estava
+            SairDoMontarMesa();
         }
     };
+
+    /** Sai do modo Montar mesa, descartando os toques, e recarrega a lista do banco. */
+    private void SairDoMontarMesa() {
+        ordenarJogadores = false;
+        mesa.clear();
+        binding.buttonReordenar.setVisibility(View.VISIBLE);
+        binding.buttonNovo.setVisibility(View.VISIBLE);
+        binding.buttonReordenarOk.setVisibility(View.GONE);
+        binding.buttonReordenarCancelar.setVisibility(View.GONE);
+        carregar();
+        AtualizarInstrucaoMesa();
+    }
+
+    /** Grava a mesa (mesma regra do Sortear times); inicia nova partida se for de outros times. */
+    private void GravarMesa(List<Jogador> ordem) {
+        try {
+            long id = PartidaUtil.aplicarMesa(requireActivity(), times.get(0), times.get(1), ordem);
+            if (id > 0)
+                partidaID = id;   //a tela passa a usar a partida da mesa
+        } catch (Exception e) {
+            Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+        carregar();
+    }
+
+    private Jogador naMesa(Jogador jogador) {
+        for (Jogador tocado : mesa)
+            if (tocado.getJogadorID() == jogador.getJogadorID())
+                return tocado;
+        return null;
+    }
 
 
     private View.OnClickListener buttonNovoClick = new View.OnClickListener() {
@@ -371,22 +353,11 @@ public class JogadoresFragment extends Fragment {
 
             if (ordenarJogadores) {
 
+                if (naMesa(jogador) != null)
+                    return;   //já sentou
                 jogador.setOrdem(Ordem);
                 jogador.setTimeID(times.get(Time).getTimeID());
-                dbs.jogadorDAO().update(jogador);
-                if (partidaID > 0) {
-                    PartidaJogador partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(jogador.getJogadorID(), partidaID);
-                    if (partidaJogador != null) {
-                        partidaJogador.setTimeJogadorID(jogador.getTimeID());
-                        dbs.partidaJogadorDAO().update(partidaJogador);
-                    } else {
-                        partidaJogador = new PartidaJogador();
-                        partidaJogador.setJogadorID(jogador.getJogadorID());
-                        partidaJogador.setPartidaID(partidaID);
-                        partidaJogador.setTimeJogadorID(jogador.getTimeID());
-                        dbs.partidaJogadorDAO().insert(partidaJogador);
-                    }
-                }
+                mesa.add(jogador);
 
                 Ordem += 1;
                 if (Time == 0)

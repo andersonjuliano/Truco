@@ -7,6 +7,5 @@
         <attr format="color" name="fundoAlternativo"/>
         <attr format="color" name="fundoDestacado"/>
         <attr format="color" name="borderAtivo"/>
-        <attr format="color" name="borderInativo"/>
     </declare-styleable>
 </resources>

@@ -27,8 +27,6 @@
     <color name="principal_inicio">#4DB6AC</color>
 
 
-    <!-- usada só por drawable/cardview_border_inativo.xml (sem uso; sugerido apagar os dois juntos) -->
-    <color name="borderInativo">@color/cinza_20</color>
     <color name="borderAtivo">@color/purple_500</color>
 
     <!-- paleta das cores dos times (Time.Cor = 1..8) -->

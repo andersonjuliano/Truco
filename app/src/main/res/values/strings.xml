@@ -290,7 +290,6 @@
     <string name="vitorias">Vitórias:</string>
     <string name="derrotas">Derrotas:</string>
     <string name="saldo">Saldo:</string>
-    <string name="partidas">Partidas</string>
     <string name="quedas">Quedas</string>
     <string name="time">Time:</string>
     <string name="posicao">Posição:</string>
@@ -330,7 +329,6 @@
     <string name="sim">Sim</string>
     <string name="nao">Não</string>
     <string name="voltar">Voltar</string>
-    <string name="qtde">Qtde</string>
     <string name="sem_time">-</string>
     <string name="partida_titulo">Partida: %1$s</string>
     <string name="todas_as_partidas">Todas as partidas</string>

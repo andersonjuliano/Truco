@@ -88,13 +88,14 @@ public class PartidaUtil {
     }
 
     /**
-     * Grava a mesa como o Montar mesa: os dois times ativos (Time 1 e Time 2), cada jogador com
+     * Grava a mesa (Montar mesa e Sortear times): os dois times ativos (Time 1 e Time 2), cada jogador com
      * o time e a posição na ordem da lista, os demais fora da mesa. Se a partida ativa é desses
      * times, atualiza os jogadores dela; senão inicia uma nova partida.
      *
      * @param ordem jogadores na ordem em que estão sentados, cada um já com o time (setTimeID)
+     * @return ID da partida da mesa (a ativa ou a nova); 0 se não conseguiu iniciar a nova
      */
-    public static void aplicarMesa(Activity activity, Time time1, Time time2, List<Jogador> ordem) {
+    public static long aplicarMesa(Activity activity, Time time1, Time time2, List<Jogador> ordem) {
         AppRoomDatabase dbs = AppRoomDatabase.getDatabase(activity);
         boolean mesmaPartida = partidaAtivaDosTimes(activity, time1, time2);
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(activity).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
@@ -132,8 +133,7 @@ public class PartidaUtil {
             }
         });
 
-        if (!mesmaPartida)
-            iniciarNovaPartida(activity);
+        return mesmaPartida ? partidaID : iniciarNovaPartida(activity);
     }
 
     public static long iniciarNovaPartida(Activity activity) {
