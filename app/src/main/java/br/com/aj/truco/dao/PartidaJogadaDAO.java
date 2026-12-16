@@ -122,6 +122,12 @@ public interface PartidaJogadaDAO {
     @Query("DELETE FROM PartidaJogada")
     int deleteAll();
 
+    @Query("DELETE FROM PartidaJogada WHERE PartidaID = :partidaID")
+    int deleteByPartida(long partidaID);
+
+    @Query("SELECT COUNT(*) FROM PartidaJogada WHERE PartidaID = :partidaID")
+    int contarByPartida(long partidaID);
+
     @Query("DELETE FROM PartidaJogada WHERE JogadorID = :jogadorID")
     void deleteByJogador(long jogadorID);
 

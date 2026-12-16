@@ -153,9 +153,11 @@ public class MainActivity extends AppCompatActivity {
                         .setCancelable(false)
                         .setNegativeButton(R.string.cancelar, null)
                         .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
-
-
-                            PartidaUtil.iniciarNovaPartida(MainActivity.this);
+                            long id = PartidaUtil.iniciarNovaPartida(MainActivity.this);
+                            //abre o placar do zero com a partida nova (a tela aberta sem partida fica com os botões desligados)
+                            if (id > 0)
+                                Navigation.findNavController(this, R.id.nav_host_fragment_content_main).navigate(R.id.nav_jogar, null,
+                                        new NavOptions.Builder().setPopUpTo(R.id.nav_jogar, true).build());
                         }).show();
 
 

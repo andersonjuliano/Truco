@@ -101,6 +101,32 @@ public class PartidaUtilTest {
     }
 
     @Test
+    public void excluirPartida_apagaSoOQueEDela() {
+        long manter = PartidaUtil.criarPartida(dbs, timeA, timeB);
+        long maoManter = mao(manter, timeA, ana);
+        long excluir = PartidaUtil.criarPartida(dbs, timeA, timeB);
+        mao(excluir, timeA, ana);
+        mao(excluir, timeB, bia);
+        long vazia = PartidaUtil.criarPartida(dbs, timeA, timeB);
+
+        //sem mãos: só a vazia, e nunca a ativa
+        assertEquals(java.util.Collections.singletonList(vazia), dbs.partidaDAO().getSemMaos(manter));
+        assertTrue(dbs.partidaDAO().getSemMaos(vazia).isEmpty());
+
+        PartidaUtil.excluirNoBanco(dbs, excluir);
+
+        assertEquals(null, dbs.partidaDAO().getPartida(excluir));
+        assertEquals(0, dbs.partidaJogadaDAO().contarByPartida(excluir));
+        assertTrue(dbs.partidaJogadorDAO().getByPartida(excluir).isEmpty());
+        for (PartidaJogada m : dbs.partidaJogadaDAO().getAll())
+            assertTrue(dbs.pedidoTrucoDAO().getByPartidaJogada(m.getPartidaJogadaID()).size() == 1);
+        //a outra partida continua inteira
+        assertEquals(1, dbs.partidaJogadaDAO().contarByPartida(manter));
+        assertEquals(1, dbs.pedidoTrucoDAO().getByPartidaJogada(maoManter).size());
+        assertEquals(3, dbs.partidaJogadorDAO().getByPartida(manter).size());
+    }
+
+    @Test
     public void novaPartida_soJogadoresDaMesaComOTime() {
         long id = PartidaUtil.criarPartida(dbs, timeA, timeB);
 

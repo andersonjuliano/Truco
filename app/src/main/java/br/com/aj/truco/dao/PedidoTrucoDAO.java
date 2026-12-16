@@ -45,6 +45,9 @@ public interface PedidoTrucoDAO {
     @Insert
     long insert(PedidoTruco pedidoTruco);
 
+    @Query("DELETE FROM PedidoTruco WHERE PartidaID = :partidaID")
+    int deleteByPartida(long partidaID);
+
     @Query("DELETE FROM PedidoTruco WHERE PartidaJogadaID = :partidaJogadaID")
     void deleteByPartidaJogada(long partidaJogadaID);
 

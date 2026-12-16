@@ -136,6 +136,31 @@ public class PartidaUtil {
         return mesmaPartida ? partidaID : iniciarNovaPartida(activity);
     }
 
+    /**
+     * Exclui a partida e tudo o que é dela (mãos, pedidos e estatística dos jogadores) numa
+     * transação. A partida ativa não é excluída.
+     *
+     * @return false se for a partida ativa
+     */
+    public static boolean excluirPartida(Context context, long partidaID) {
+        long ativa = SharedPreferencesUtil.getAppSharedPreferences(context).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        if (partidaID == ativa)
+            return false;
+        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(context);
+        dbs.runInTransaction(() -> excluirNoBanco(dbs, partidaID));
+        return true;
+    }
+
+    /** Apaga a partida e o que é dela (sem transação nem regra da ativa: testável). */
+    static void excluirNoBanco(AppRoomDatabase dbs, long partidaID) {
+        dbs.pedidoTrucoDAO().deleteByPartida(partidaID);
+        dbs.partidaJogadaDAO().deleteByPartida(partidaID);
+        dbs.partidaJogadorDAO().deleteByPartida(partidaID);
+        Partida partida = dbs.partidaDAO().getPartida(partidaID);
+        if (partida != null)
+            dbs.partidaDAO().delete(partida);
+    }
+
     public static long iniciarNovaPartida(Activity activity) {
         AppRoomDatabase dbs = AppRoomDatabase.getDatabase(activity);
         List<Time> times = dbs.timeDAO().getAtivos();

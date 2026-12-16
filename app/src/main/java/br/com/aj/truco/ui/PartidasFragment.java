@@ -29,6 +29,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentPartidasBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
 import br.com.aj.truco.util.Constantes;
+import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 
@@ -70,6 +71,9 @@ public class PartidasFragment extends Fragment {
 
         adapter = new PartidasAdapter(activity, partidaList, listClickListener, listLongClickListener);
         recyclerView.setAdapter(adapter);
+
+        binding.partidasExcluirSemMaos.setOnClickListener(v -> ExcluirSemMaos());
+        AtualizarExcluirSemMaos();
 
 
         binding.partidasButtomTotal.setOnClickListener(new View.OnClickListener() {
@@ -184,19 +188,80 @@ public class PartidasFragment extends Fragment {
     private RecyclerViewListenerHack.OnLongClickListener listLongClickListener = new RecyclerViewListenerHack.OnLongClickListener() {
         @Override
         public void onLongPressClickListener(View view, int position, Object object) {
-
-            if (object instanceof Partida && ((Partida) object).getPartidaID() != 0) {
-
-
-                Intent intent = new Intent(getActivity(), PartidaPontosActivity.class);
-                intent.putExtra(Partida.EXTRA_KEY, ((Partida) object).getPartidaID());
-                startActivity(intent);
-
-
-            }
-
+            if (!(object instanceof Partida) || ((Partida) object).getPartidaID() == 0)
+                return;
+            Partida partida = (Partida) object;
+            new AlertDialog.Builder(getContext())
+                    .setTitle(partida.getTitulo())
+                    .setItems(new CharSequence[]{getString(R.string.partida_ver_maos), getString(R.string.partida_excluir)}, (d, opcao) -> {
+                        if (opcao == 0) {
+                            Intent intent = new Intent(getActivity(), PartidaPontosActivity.class);
+                            intent.putExtra(Partida.EXTRA_KEY, partida.getPartidaID());
+                            startActivity(intent);
+                        } else
+                            ExcluirPartida(partida);
+                    })
+                    .show();
         }
     };
 
+    private long PartidaAtiva() {
+        return SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+    }
 
+    /** Confirma e exclui uma partida; a ativa não pode ser excluída. */
+    private void ExcluirPartida(Partida partida) {
+        if (partida.getPartidaID() == PartidaAtiva()) {
+            new AlertDialog.Builder(getContext())
+                    .setMessage(R.string.partida_excluir_ativa)
+                    .setPositiveButton(R.string.ok, null)
+                    .show();
+            return;
+        }
+        int maos = dbs.partidaJogadaDAO().contarByPartida(partida.getPartidaID());
+        String placar = getString(R.string.placar_times, partida.getNomeTime1(), partida.getVitoriaTime1(),
+                partida.getVitoriaTime2(), partida.getNomeTime2());
+        new AlertDialog.Builder(getContext())
+                .setMessage(getString(R.string.partida_excluir_confirmar, partida.getTitulo(), placar,
+                        getResources().getQuantityString(R.plurals.qtde_maos, maos, maos)))
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.excluir, (d, w) -> {
+                    PartidaUtil.excluirPartida(requireContext(), partida.getPartidaID());
+                    Toast.makeText(getContext(), R.string.partida_excluida, Toast.LENGTH_LONG).show();
+                    Recarregar();
+                })
+                .show();
+    }
+
+    /** Confirma e exclui todas as partidas sem mãos marcadas (menos a ativa). */
+    private void ExcluirSemMaos() {
+        List<Long> ids = dbs.partidaDAO().getSemMaos(PartidaAtiva());
+        if (ids.isEmpty())
+            return;
+        new AlertDialog.Builder(getContext())
+                .setMessage(getResources().getQuantityString(R.plurals.partidas_sem_maos_confirmar, ids.size(), ids.size()))
+                .setNegativeButton(R.string.cancelar, null)
+                .setPositiveButton(R.string.excluir, (d, w) -> {
+                    for (long id : ids)
+                        PartidaUtil.excluirPartida(requireContext(), id);
+                    Toast.makeText(getContext(), getResources().getQuantityString(R.plurals.partidas_excluidas, ids.size(), ids.size()),
+                            Toast.LENGTH_LONG).show();
+                    Recarregar();
+                })
+                .show();
+    }
+
+    /** Botão "Excluir partidas sem mãos (N)": só aparece quando há alguma. */
+    private void AtualizarExcluirSemMaos() {
+        int qtde = dbs.partidaDAO().getSemMaos(PartidaAtiva()).size();
+        binding.partidasExcluirSemMaos.setVisibility(qtde > 0 ? View.VISIBLE : View.GONE);
+        binding.partidasExcluirSemMaos.setText(getString(R.string.partidas_excluir_sem_maos, qtde));
+    }
+
+    /** Recarrega a lista de todas as partidas depois de excluir. */
+    private void Recarregar() {
+        adapter = new PartidasAdapter(activity, dbs.partidaDAO().getAllP(), listClickListener, listLongClickListener);
+        recyclerView.setAdapter(adapter);
+        AtualizarExcluirSemMaos();
+    }
 }

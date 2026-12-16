@@ -166,6 +166,15 @@
     <string name="retro_viradas">🔄 Viradas dos times</string>
     <string name="retro_maior_virada">🔄 Maior virada</string>
 
+    <!-- Excluir partidas -->
+    <string name="partida_ver_maos">Ver mãos jogadas</string>
+    <string name="partida_excluir">Excluir partida</string>
+    <string name="partida_excluir_ativa">Esta é a partida ativa e não pode ser excluída. Inicie outra partida antes.</string>
+    <string name="partida_excluir_confirmar">Excluir a partida %1$s (%2$s)? Isso apaga %3$s e os pedidos dela, e não pode ser desfeito.</string>
+    <string name="partida_excluida">Partida excluída</string>
+    <string name="partidas_excluir_sem_maos">Excluir partidas sem mãos (%1$d)</string>
+    <string name="excluir">Excluir</string>
+
     <!-- Recordes -->
     <string name="menu_recordes">Recordes</string>
     <string name="recordes_titulo">🏅 Recordes de todos os tempos</string>
@@ -378,6 +387,14 @@
 
 
 
+    <plurals name="partidas_sem_maos_confirmar">
+        <item quantity="one">Excluir %d partida sem nenhuma mão marcada?</item>
+        <item quantity="other">Excluir %d partidas sem nenhuma mão marcada?</item>
+    </plurals>
+    <plurals name="partidas_excluidas">
+        <item quantity="one">%d partida excluída</item>
+        <item quantity="other">%d partidas excluídas</item>
+    </plurals>
     <plurals name="qtde_viradas">
         <item quantity="one">%d virada</item>
         <item quantity="other">%d viradas</item>

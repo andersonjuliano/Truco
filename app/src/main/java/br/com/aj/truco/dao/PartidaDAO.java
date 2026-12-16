@@ -91,6 +91,11 @@ public interface PartidaDAO {
     @Query("DELETE FROM Partida")
     int deleteAll();
 
+    //partidas sem nenhuma mão marcada, menos a ativa (para excluir)
+    @Query("SELECT PartidaID FROM Partida p WHERE PartidaID != :partidaAtivaID " +
+            " AND NOT EXISTS (SELECT 1 FROM PartidaJogada j WHERE j.PartidaID = p.PartidaID)")
+    List<Long> getSemMaos(long partidaAtivaID);
+
     @Query("DELETE FROM Partida WHERE (PontosTime1 + PontosTime2 + VitoriaTime1 + VitoriaTime2) = 0 AND PartidaID != :partidaID")
     int deleteNull(long partidaID);
 
