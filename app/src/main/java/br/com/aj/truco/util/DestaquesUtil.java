@@ -33,7 +33,8 @@ public class DestaquesUtil {
     public int pontosGanhos, pedidosGanhos, pedidosTotal;
     public PedidoTrucoResumo piorPedido;
     public int pontosPerdidos, pedidosPerdidos, pedidosTotalPior;
-    public long reiDo11JogadorID;
+    //empatados no Rei do 11 (mesmas quedas e mesmas mãos de 11 dando as cartas)
+    public final List<Long> reisDo11 = new ArrayList<>();
     public int reiDo11Quedas;
     //empatados no melhor saldo (mesmo saldo e mesmas quedas ganhas)
     public final List<PartidaJogador> melhoresSaldo = new ArrayList<>();
@@ -91,16 +92,26 @@ public class DestaquesUtil {
             }
         }
 
-        //Rei do 11: mais quedas fechadas dando as cartas com 11 na mesa (empate: menos mãos)
+        //Rei do 11: mais quedas fechadas dando as cartas com 11 na mesa
+        //(empate: menos mãos; persistindo, todos os empatados)
         if (maosDeOnze != null) {
             int menosMaos = 0;
-            for (Map.Entry<Long, MaoDeOnzeUtil.Placar> e : MaoDeOnzeUtil.reiDo11(maosDeOnze).entrySet()) {
+            List<Map.Entry<Long, MaoDeOnzeUtil.Placar>> placares = new ArrayList<>(MaoDeOnzeUtil.reiDo11(maosDeOnze).entrySet());
+            placares.sort(Map.Entry.comparingByKey());   //ordem estável dos nomes
+            for (Map.Entry<Long, MaoDeOnzeUtil.Placar> e : placares) {
                 MaoDeOnzeUtil.Placar p = e.getValue();
-                if (p.ganhas > 0 && (p.ganhas > d.reiDo11Quedas || (p.ganhas == d.reiDo11Quedas && p.total() < menosMaos))) {
-                    d.reiDo11JogadorID = e.getKey();
+                if (p.ganhas == 0)
+                    continue;
+                int comparacao = d.reisDo11.isEmpty() ? 1 : p.ganhas != d.reiDo11Quedas
+                        ? Integer.compare(p.ganhas, d.reiDo11Quedas)
+                        : Integer.compare(menosMaos, p.total());
+                if (comparacao > 0) {
+                    d.reisDo11.clear();
                     d.reiDo11Quedas = p.ganhas;
                     menosMaos = p.total();
                 }
+                if (comparacao >= 0)
+                    d.reisDo11.add(e.getKey());
             }
         }
 
@@ -155,21 +166,29 @@ public class DestaquesUtil {
         if (piorPedido != null)
             linhas.add(selo(comSelos, SELO_PIOR_PEDIDOS, context.getString(R.string.compartilhar_destaque_pior_pedidos,
                     nomeJogador(context, dbs, piorPedido.JogadorID), pontosPerdidos, pedidosPerdidos, pedidosTotalPior)));
-        if (reiDo11Quedas > 0)
+        if (!reisDo11.isEmpty())
             linhas.add(selo(comSelos, SELO_REI_DO_11, context.getString(R.string.compartilhar_destaque_rei_do_11,
-                    nomeJogador(context, dbs, reiDo11JogadorID),
+                    nomes(context, dbs, reisDo11),
                     context.getResources().getQuantityString(R.plurals.qtde_quedas, reiDo11Quedas, reiDo11Quedas))));
         if (!melhoresSaldo.isEmpty()) {
-            StringBuilder nomes = new StringBuilder();
-            for (int i = 0; i < melhoresSaldo.size(); i++) {
-                if (i > 0)
-                    nomes.append(context.getString(i == melhoresSaldo.size() - 1 ? R.string.retro_e : R.string.separador_nomes));
-                nomes.append(nomeJogador(context, dbs, melhoresSaldo.get(i).getJogadorID()));
-            }
+            List<Long> ids = new ArrayList<>();
+            for (PartidaJogador p : melhoresSaldo)
+                ids.add(p.getJogadorID());
             linhas.add(selo(comSelos, SELO_QUEDAS, context.getString(R.string.compartilhar_destaque_quedas,
-                    nomes.toString(), melhoresSaldo.get(0).SaldoQuedas())));
+                    nomes(context, dbs, ids), melhoresSaldo.get(0).SaldoQuedas())));
         }
         return linhas;
+    }
+
+    /** Nomes dos empatados: "Ana", "Ana e Bia", "Ana, Bia e Caio". */
+    private static String nomes(Context context, AppRoomDatabase dbs, List<Long> jogadores) {
+        StringBuilder nomes = new StringBuilder();
+        for (int i = 0; i < jogadores.size(); i++) {
+            if (i > 0)
+                nomes.append(context.getString(i == jogadores.size() - 1 ? R.string.retro_e : R.string.separador_nomes));
+            nomes.append(nomeJogador(context, dbs, jogadores.get(i)));
+        }
+        return nomes.toString();
     }
 
     private static String selo(boolean comSelos, String selo, String linha) {
@@ -187,7 +206,7 @@ public class DestaquesUtil {
             s.append(SELO_PEDIDOS).append(' ');
         if (piorPedido != null && piorPedido.JogadorID == jogadorID)
             s.append(SELO_PIOR_PEDIDOS).append(' ');
-        if (reiDo11Quedas > 0 && reiDo11JogadorID == jogadorID)
+        if (reisDo11.contains(jogadorID))
             s.append(SELO_REI_DO_11).append(' ');
         for (PartidaJogador p : melhoresSaldo)
             if (p.getJogadorID() == jogadorID)

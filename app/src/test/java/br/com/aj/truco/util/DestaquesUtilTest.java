@@ -91,9 +91,18 @@ public class DestaquesUtilTest {
     public void reiDo11_maisQuedasDandoAsCartas() {
         DestaquesUtil d = DestaquesUtil.calcular(Collections.emptyList(), null,
                 Arrays.asList(maoDeOnze(7, true), maoDeOnze(7, true), maoDeOnze(8, true), maoDeOnze(8, false)), false);
-        assertEquals(7, d.reiDo11JogadorID);
+        assertEquals(Collections.singletonList(7L), d.reisDo11);
         assertEquals(2, d.reiDo11Quedas);
         assertEquals(DestaquesUtil.SELO_REI_DO_11, d.selos(7));
+    }
+
+    @Test
+    public void reiDo11_desempatePorMenosMaosEDepoisTodosOsEmpatados() {
+        //7 e 8: 1 queda em 1 mão; 9: 1 queda em 2 mãos
+        DestaquesUtil d = DestaquesUtil.calcular(Collections.emptyList(), null,
+                Arrays.asList(maoDeOnze(9, true), maoDeOnze(9, false), maoDeOnze(8, true), maoDeOnze(7, true)), false);
+        assertEquals(Arrays.asList(7L, 8L), d.reisDo11);
+        assertEquals("", d.selos(9));
     }
 
     /** Mão com o time 1 em 11; ganhou = o time do pé (time 1) fechou a queda. */
