@@ -248,6 +248,7 @@ public class JogadoresFragment extends Fragment {
                                     partida.setNomeTime2(times.get(1).getNome());
 
                                     long id = dbs.partidaDAO().insert(partida);
+                                    partidaID = id;   //a tela passa a usar a nova partida
 
                                     SharedPreferences.Editor editor = SharedPreferencesUtil.getAppSharedPreferences(getContext()).edit();
                                     editor.putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, id);
@@ -261,7 +262,7 @@ public class JogadoresFragment extends Fragment {
                                         PartidaJogador partidaJogador = new PartidaJogador();
                                         //partidaJogador.setTimeJogadorID(jogador.getTimeID());
                                         partidaJogador.setJogadorID(jogador.getJogadorID());
-                                        partidaJogador.setPartidaID(partidaID);
+                                        partidaJogador.setPartidaID(id);
                                         dbs.partidaJogadorDAO().insert(partidaJogador);
 
 
