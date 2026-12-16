@@ -94,6 +94,11 @@
     <string name="posicao">Posição:</string>
     <string name="sem_posicao">-</string>
     <string name="cor">Cor:</string>
+    <string name="aviso_mesma_cor">Os dois times ativos estão com a mesma cor.</string>
+    <string name="maos">Mãos</string>
+    <string name="pedido_item">%1$s: %2$s</string>
+    <string name="pedido_separador">" · "</string>
+    <string name="jogador_excluido">Jogador excluído</string>
     <string name="nome">Nome:</string>
     <string name="salvar">Salvar</string>
     <string name="todas">Todas</string>

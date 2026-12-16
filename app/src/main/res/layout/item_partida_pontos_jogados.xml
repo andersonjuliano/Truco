@@ -134,6 +134,19 @@
 
     </LinearLayout>
 
+    <!-- quem pediu truco/seis/nove/doze na mão (oculto se não houve pedido) -->
+    <TextView
+        android:id="@+id/item_partida_pontos_pedidos"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:textSize="12sp"
+        android:textStyle="italic"
+        android:visibility="gone"
+        tools:text="Truco: Juliano · Seis: Zé"
+        tools:visibility="visible" />
+
     <View
         android:id="@+id/item_partida_pontos_linha"
         android:layout_width="match_parent"

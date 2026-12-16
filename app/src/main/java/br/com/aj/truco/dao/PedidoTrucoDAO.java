@@ -35,6 +35,9 @@ public interface PedidoTrucoDAO {
     @Query(SELECT_RESUMO + " WHERE PartidaID = :partidaID AND JogadorID = :jogadorID GROUP BY JogadorID")
     PedidoTrucoResumo getResumo(long partidaID, long jogadorID);
 
+    @Query("SELECT * FROM PedidoTruco WHERE PartidaJogadaID = :partidaJogadaID ORDER BY Pontos")
+    List<PedidoTruco> getByPartidaJogada(long partidaJogadaID);
+
     @Insert
     long insert(PedidoTruco pedidoTruco);
 

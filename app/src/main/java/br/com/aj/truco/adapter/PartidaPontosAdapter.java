@@ -9,10 +9,16 @@ import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import br.com.aj.truco.R;
+import br.com.aj.truco.classe.Jogador;
+import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaPontos;
+import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.generic.GenericAdapter;
 import br.com.aj.truco.generic.GenericViewHolder;
@@ -23,6 +29,8 @@ public class PartidaPontosAdapter extends GenericAdapter<PartidaPontos, PartidaP
     AppRoomDatabase dbs;
     Context mcontext;
     private long jogadorID;
+    //time 1 de cada partida (para a cor de fundo das linhas), carregado uma vez por partida
+    private final Map<Long, Long> time1PorPartida = new HashMap<>();
 
     public PartidaPontosAdapter(Context context, List<PartidaPontos> objects) {
         super(context, objects);
@@ -108,13 +116,21 @@ public class PartidaPontosAdapter extends GenericAdapter<PartidaPontos, PartidaP
         else
             holder.viewJogadorPartidas.setTextColor(textColor);
 
+        int fundo;
         if (partidaPontos.JogadorID == jogadorID) {
-            holder.viewItem.setBackgroundColor(fundoDestacado);
-        } else if (partidaPontos.TimeID == 1) {
-            holder.viewItem.setBackgroundColor(fundoAlternativo);
+            fundo = fundoDestacado;
+        } else if (partidaPontos.TimeID == getTime1ID(partidaPontos.PartidaID)) {
+            fundo = fundoAlternativo;
         } else {
-            holder.viewItem.setBackgroundColor(fundoPrincipal);
+            fundo = fundoPrincipal;
         }
+        holder.viewItem.setBackgroundColor(fundo);
+
+        //quem pediu truco/seis/nove/doze na mão, com o mesmo fundo da linha
+        String pedidos = getTextoPedidos(partidaPontos.PartidaJogadaID);
+        holder.viewPedidos.setText(pedidos);
+        holder.viewPedidos.setBackgroundColor(fundo);
+        holder.viewPedidos.setVisibility(pedidos.isEmpty() ? View.GONE : View.VISIBLE);
 
         if (partidaPontos.PontosTime1 >= 12 || partidaPontos.PontosTime2 >= 12) {
             holder.viewLinha.setVisibility(View.VISIBLE);
@@ -180,6 +196,40 @@ public class PartidaPontosAdapter extends GenericAdapter<PartidaPontos, PartidaP
         }
     }
 
+    private long getTime1ID(long partidaID) {
+        Long time1ID = time1PorPartida.get(partidaID);
+        if (time1ID == null) {
+            Partida partida = dbs.partidaDAO().getPartida(partidaID);
+            time1ID = (partida != null) ? partida.getTime1ID() : 0L;
+            time1PorPartida.put(partidaID, time1ID);
+        }
+        return time1ID;
+    }
+
+    /**
+     * Monta o texto dos pedidos da mão, ex.: "Truco: Juliano · Seis: Zé"; vazio se não houve pedido.
+     */
+    private String getTextoPedidos(long partidaJogadaID) {
+        List<String> itens = new ArrayList<>();
+        for (PedidoTruco pedido : dbs.pedidoTrucoDAO().getByPartidaJogada(partidaJogadaID)) {
+            Jogador jogador = dbs.jogadorDAO().getJogador(pedido.getJogadorID());
+            String nome = (jogador != null) ? jogador.getNome() : mcontext.getString(R.string.jogador_excluido);
+            itens.add(mcontext.getString(R.string.pedido_item, getNomePedido(pedido.getPontos()), nome));
+        }
+        return String.join(mcontext.getString(R.string.pedido_separador), itens);
+    }
+
+    private String getNomePedido(int pontos) {
+        if (pontos == PedidoTruco.TRUCO)
+            return mcontext.getString(R.string.truco);
+        else if (pontos == PedidoTruco.SEIS)
+            return mcontext.getString(R.string.seis);
+        else if (pontos == PedidoTruco.NOVE)
+            return mcontext.getString(R.string.nove);
+        else
+            return mcontext.getString(R.string.doze);
+    }
+
     @Override
     public int getItemCount() {
         return mList.size();
@@ -190,7 +240,7 @@ public class PartidaPontosAdapter extends GenericAdapter<PartidaPontos, PartidaP
         private TextView viewTime1Nome, viewTime1Pontos, viewTime1Partidas,
                 viewTime2Nome, viewTime2Pontos, viewTime2Partidas,
                 viewJogadorNome, viewJogadorPontos, viewJogadorPartidas,
-                viewID, viewPonto;
+                viewID, viewPonto, viewPedidos;
         private View viewLinha, viewItem;
 
 
@@ -215,6 +265,7 @@ public class PartidaPontosAdapter extends GenericAdapter<PartidaPontos, PartidaP
             viewLinha = itemView.findViewById(R.id.item_partida_pontos_linha);
             viewPonto = itemView.findViewById(R.id.item_partida_pontos_partida_ponto);
             viewItem = itemView.findViewById(R.id.item_partida_pontos);
+            viewPedidos = itemView.findViewById(R.id.item_partida_pontos_pedidos);
 
 
         }

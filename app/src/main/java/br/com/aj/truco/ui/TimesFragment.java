@@ -77,6 +77,19 @@ public class TimesFragment extends Fragment {
     }
 
     /**
+     * Avisa (sem bloquear) quando os dois times ativos ficam com a mesma cor.
+     */
+    private void avisarMesmaCor() {
+        List<Time> ativos = dbs.timeDAO().getAtivos();
+        if (ativos.size() < 2)
+            return;
+        int cor1 = CorTimeUtil.getCor(getContext(), ativos.get(0));
+        int cor2 = CorTimeUtil.getCor(getContext(), ativos.get(1));
+        if (cor1 != 0 && cor1 == cor2)
+            Toast.makeText(getContext(), R.string.aviso_mesma_cor, Toast.LENGTH_LONG).show();
+    }
+
+    /**
      * Monta os círculos da paleta; a cor selecionada mostra o ✓. Tocar na selecionada tira a seleção
      * (o time volta a usar a cor padrão pela ordem).
      */
@@ -147,6 +160,7 @@ public class TimesFragment extends Fragment {
 
                 dbs.timeDAO().update(time);
                 carregar();
+                avisarMesmaCor();
             }
 
         }
@@ -215,6 +229,7 @@ public class TimesFragment extends Fragment {
 
             carregar();
             binding.timesNovoTime.setVisibility(View.GONE);
+            avisarMesmaCor();
 
         }
     };
