@@ -402,8 +402,15 @@ public class JogoFragment extends BaseFragment {
 
             try {
 
+                //mostra exatamente o que será desfeito
+                PartidaJogada ultima = dbs.partidaJogadaDAO().getLast(partidaID);
+                if (ultima == null || ultima.getJogadorID() <= 0) {
+                    Toast.makeText(getContext(), R.string.desfazer_nada, Toast.LENGTH_LONG).show();
+                    return;
+                }
+
                 new android.app.AlertDialog.Builder(getActivity())
-                        .setMessage(getString(R.string.msg_dialog_desfazer))
+                        .setMessage(TextoDesfazer(ultima))
                         .setCancelable(false)
                         .setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
                             @Override
@@ -778,6 +785,28 @@ public class JogoFragment extends BaseFragment {
     /**
      * Retorna o time que ganhou a mão registrada na jogada.
      */
+    /**
+     * Mensagem do Desfazer: pontos, time que ganhou a mão, pé e se a mão fechou uma queda.
+     */
+    private String TextoDesfazer(PartidaJogada jogada) {
+        long timeVencedorID = getTimeVencedor(jogada);
+        String nomeTime = (timeVencedorID == partida.getTime1ID()) ? partida.getNomeTime1() : partida.getNomeTime2();
+        if (nomeTime == null || nomeTime.isEmpty()) {
+            Time time = dbs.timeDAO().getTime(timeVencedorID);
+            nomeTime = (time != null) ? time.getNome() : "";
+        }
+        Jogador pe = dbs.jogadorDAO().getJogador(jogada.getJogadorID());
+        String nomePe = (pe != null) ? pe.getNome() : getString(R.string.jogador_excluido);
+        String pontos = getResources().getQuantityString(R.plurals.qtde_pontos, jogada.getPontos(), jogada.getPontos());
+
+        String texto = getString(R.string.desfazer_detalhe, pontos, nomeTime, nomePe);
+        //mesma regra do desfazer: a mão fechou a queda se levou o vencedor a 12
+        int pontosAntes = (timeVencedorID == partida.getTime1ID()) ? jogada.getPontosTime1() : jogada.getPontosTime2();
+        if (pontosAntes + jogada.getPontos() >= 12)
+            texto += "\n\n" + getString(R.string.desfazer_queda);
+        return texto;
+    }
+
     private long getTimeVencedor(PartidaJogada partidaJogada) {
         long timeIDPe = (partidaJogada.getTimeID() == null) ? 0 : partidaJogada.getTimeID();
 
