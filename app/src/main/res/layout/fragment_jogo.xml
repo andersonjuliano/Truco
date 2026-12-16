@@ -143,19 +143,17 @@
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:text="@string/ponto_da_partida"
-                    android:textAlignment="textEnd" />
-
+                <!-- valor da mão em destaque: "Vale 3" -->
                 <TextView
                     android:id="@+id/text_pontosPartida"
-                    android:layout_width="24dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAlignment="textEnd"
-                    tools:text="12" />
+                    android:background="@drawable/textview_border"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="2dp"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    tools:text="Vale 3" />
             </LinearLayout>
 
 
@@ -191,10 +189,10 @@
                 <TextView
                     android:id="@+id/text_placar_2"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_margin="8dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="6dp"
                     android:background="@drawable/textview_border"
-                    android:textAlignment="center"
+                    android:gravity="center"
                     android:textSize="140sp"
                     tools:text="11" />
             </FrameLayout>

@@ -299,7 +299,7 @@ public class JogoFragment extends BaseFragment {
             buttonTrucar.setText(R.string.voltar);
 
 //            buttonDesfazer.setVisibility(View.VISIBLE);
-        textPontosPartida.setText(String.valueOf(PontoPartida));
+        textPontosPartida.setText(getString(R.string.vale_ponto, PontoPartida));
     }
 
     /**
@@ -679,7 +679,7 @@ public class JogoFragment extends BaseFragment {
                 textTimePe.setText(time.getNome());
             AplicarCorTimePe(time);
 
-            textPontosPartida.setText(String.valueOf(PontoPartida));
+            textPontosPartida.setText(getString(R.string.vale_ponto, PontoPartida));
 
             textPlacar1.setText(Objects.toString(partida.getPontosTime1(), null));
             textPartidas1.setText(Objects.toString(partida.getVitoriaTime1(), null));
@@ -688,23 +688,43 @@ public class JogoFragment extends BaseFragment {
             textPlacar1.setText(Objects.toString(partida.getPontosTime1(), null));
 
 
-            TypedValue typedValue = new TypedValue();
-            getContext().getTheme().resolveAttribute(R.attr.textColor, typedValue, true);
-            int color = ContextCompat.getColor(getContext(), typedValue.resourceId);
-
-            getContext().getTheme().resolveAttribute(R.attr.textColorNegativo, typedValue, true);
-            int textColorNegativo = ContextCompat.getColor(getContext(), typedValue.resourceId);
-
-
-            textPlacar1.setTextColor(color);
-            textPlacar2.setTextColor(color);
-
-
-            if (partida.getPontosTime1() == 11)
-                textPlacar1.setTextColor(textColorNegativo);
-            if (partida.getPontosTime2() == 11)
-                textPlacar2.setTextColor(textColorNegativo);
+            AtualizarQuadros();
         }
+    }
+
+    /**
+     * Pinta os quadros de pontos e partidas conforme o estilo escolhido nas Configurações
+     * (preenchido ou só a borda) e destaca o placar do time que está com 11 pontos.
+     */
+    private void AtualizarQuadros() {
+        if (partida == null || getContext() == null)
+            return;
+
+        boolean preenchido = !SharedPreferencesUtil.ESTILO_PLACAR_BORDA.equals(
+                SharedPreferencesUtil.getAppSharedPreferences(getContext())
+                        .getString(SharedPreferencesUtil.KEY_ESTILO_PLACAR, SharedPreferencesUtil.ESTILO_PLACAR_PREENCHIDO));
+
+        int cor1 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime1ID()));
+        int cor2 = CorTimeUtil.getCor(getContext(), dbs.timeDAO().getTime(partida.getTime2ID()));
+        AtualizarQuadrosTime(cor1, partida.getPontosTime1() == 11, preenchido, textPlacar1, textPartidas1);
+        AtualizarQuadrosTime(cor2, partida.getPontosTime2() == 11, preenchido, textPlacar2, textPartidas2);
+    }
+
+    private void AtualizarQuadrosTime(int cor, boolean maoDeOnze, boolean preenchido, TextView placar, TextView partidas) {
+        TypedValue typedValue = new TypedValue();
+        getContext().getTheme().resolveAttribute(R.attr.textColor, typedValue, true);
+        int corTexto = ContextCompat.getColor(getContext(), typedValue.resourceId);
+        getContext().getTheme().resolveAttribute(R.attr.textColorNegativo, typedValue, true);
+        int corNegativo = ContextCompat.getColor(getContext(), typedValue.resourceId);
+        int corBranco = ContextCompat.getColor(getContext(), R.color.white);
+
+        boolean preencher = preenchido && cor != 0;
+        //no 11 o placar fica só com a borda, para o número vermelho continuar legível
+        CorTimeUtil.aplicarQuadro(placar, cor, preencher && !maoDeOnze);
+        CorTimeUtil.aplicarQuadro(partidas, cor, preencher);
+
+        placar.setTextColor(maoDeOnze ? corNegativo : (preencher ? corBranco : corTexto));
+        partidas.setTextColor(preencher ? corBranco : corTexto);
     }
 
     /**
@@ -775,12 +795,20 @@ public class JogoFragment extends BaseFragment {
     /**
      * Nomes dos times (acima dos placares) e botões de vitória na cor de cada time.
      */
+    @Override
+    public void onResume() {
+        super.onResume();
+        //reaplica as cores e o estilo do placar (podem ter mudado nas Configurações)
+        AplicarCoresTimes();
+    }
+
     private void AplicarCoresTimes() {
         if (partida == null)
             return;
 
         AplicarCorTime(dbs.timeDAO().getTime(partida.getTime1ID()), textTime1Nome, buttonVitoriaTime1, corTextoPadraoTime1, corPadraoBotaoTime1);
         AplicarCorTime(dbs.timeDAO().getTime(partida.getTime2ID()), textTime2Nome, buttonVitoriaTime2, corTextoPadraoTime2, corPadraoBotaoTime2);
+        AtualizarQuadros();
     }
 
     private void AplicarCorTime(Time time, TextView textNome, ImageButton botaoVitoria, ColorStateList corTextoPadrao, ColorStateList corBotaoPadrao) {

@@ -42,6 +42,18 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/placar_header">
+
+        <ListPreference
+            app:defaultValue="preenchido"
+            app:entries="@array/estilo_placar_opcoes"
+            app:entryValues="@array/estilo_placar_valores"
+            app:key="KEY_ESTILO_PLACAR"
+            app:title="@string/estilo_placar"
+            app:useSimpleSummaryProvider="true" />
+
+    </PreferenceCategory>
+
     <PreferenceCategory app:title="@string/backup_header">
 
         <ListPreference

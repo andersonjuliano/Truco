@@ -10,6 +10,17 @@
         <item>reply_all</item>
     </string-array>
 
+    <!-- Estilo dos quadros do placar -->
+    <string-array name="estilo_placar_opcoes">
+        <item>@string/estilo_preenchido</item>
+        <item>@string/estilo_borda</item>
+    </string-array>
+
+    <string-array name="estilo_placar_valores">
+        <item>preenchido</item>
+        <item>borda</item>
+    </string-array>
+
     <!-- Lembrete de backup (dias; 0 = nunca) -->
     <string-array name="lembrete_backup_opcoes">
         <item>@string/dias_7</item>

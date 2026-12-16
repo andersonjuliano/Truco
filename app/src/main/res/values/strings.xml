@@ -32,6 +32,10 @@
     <string name="backup_arquivo_invalido">O arquivo escolhido não é um backup válido do Truco.</string>
     <string name="backup_versao_nova">Este backup é de uma versão mais nova do app. Atualize o app antes de importar.</string>
     <string name="backup_header">Backup</string>
+    <string name="placar_header">Placar</string>
+    <string name="estilo_placar">Estilo do placar</string>
+    <string name="estilo_preenchido">Preenchido</string>
+    <string name="estilo_borda">Só a borda</string>
     <string name="lembrete_backup">Lembrete de backup</string>
     <string name="backup_lembrete">Seu último backup foi há %1$d dias. Deseja exportar os dados agora?</string>
     <string name="backup_lembrete_nunca">Você ainda não fez backup dos dados. Deseja exportar agora?</string>
@@ -141,6 +145,7 @@
     <string name="partidas_">Partidas:</string>
     <string name="pontos_">Pontos:</string>
     <string name="ponto_da_partida">Ponto da Partida:</string>
+    <string name="vale_ponto">Vale %1$d</string>
     <string name="pe">Pé:</string>
     <string name="somente_jogadores_ativos">Somente Jogadores Ativos</string>
     <string name="deletar">Deletar</string>

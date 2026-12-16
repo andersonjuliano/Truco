@@ -2,6 +2,8 @@ package br.com.aj.truco.util;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.widget.TextView;
 
 import androidx.core.content.ContextCompat;
@@ -46,6 +48,25 @@ public final class CorTimeUtil {
         if (time.getOrdem() == 1 || time.getOrdem() == 2)
             return getCorPorIndice(context, time.getOrdem());
         return 0;
+    }
+
+    /**
+     * Aplica o fundo de um quadro do placar: borda de 3dp e cantos de 8dp na cor do time,
+     * preenchido ou só a borda; sem cor, volta à borda padrão (textview_border).
+     */
+    public static void aplicarQuadro(TextView textView, int cor, boolean preenchido) {
+        textView.setBackgroundTintList(null);
+        if (cor == 0) {
+            textView.setBackgroundResource(R.drawable.textview_border);
+            return;
+        }
+        float densidade = textView.getResources().getDisplayMetrics().density;
+        GradientDrawable fundo = new GradientDrawable();
+        fundo.setShape(GradientDrawable.RECTANGLE);
+        fundo.setCornerRadius(8 * densidade);
+        fundo.setStroke(Math.round(3 * densidade), cor);
+        fundo.setColor(preenchido ? cor : Color.TRANSPARENT);
+        textView.setBackground(fundo);
     }
 
     /**
