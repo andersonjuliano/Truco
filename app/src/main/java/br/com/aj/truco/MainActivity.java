@@ -1,7 +1,6 @@
 package br.com.aj.truco;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -13,7 +12,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.drawerlayout.widget.DrawerLayout;
-import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.NavOptions;
@@ -23,13 +21,11 @@ import androidx.navigation.ui.NavigationUI;
 import com.google.android.material.navigation.NavigationView;
 
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
 import br.com.aj.truco.classe.Jogador;
-import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
@@ -37,7 +33,7 @@ import br.com.aj.truco.databinding.ActivityMainBinding;
 import br.com.aj.truco.ui.SettingsActivity;
 import br.com.aj.truco.util.BackupUtil;
 import br.com.aj.truco.util.CompartilharUtil;
-import br.com.aj.truco.util.Constantes;
+import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class MainActivity extends AppCompatActivity {
@@ -158,44 +154,7 @@ public class MainActivity extends AppCompatActivity {
                         .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
 
 
-                            List<Time> times = dbs.timeDAO().getAtivos();
-
-                            if (times.size() < 2) {
-                                Toast.makeText(getBaseContext(), R.string.action_times_ativos, Toast.LENGTH_LONG).show();
-                                return;
-                            }
-
-                            //partida que será encerrada, para mostrar o resumo depois
-                            long partidaAnteriorID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext())
-                                    .getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
-
-                            Calendar c = Calendar.getInstance();
-
-                            Partida partida = new Partida();
-                            partida.setDataPartida(c.getTime().getTime());
-
-                            partida.setTime1ID(times.get(0).getTimeID());
-                            partida.setNomeTime1(times.get(0).getNome());
-
-                            partida.setTime2ID(times.get(1).getTimeID());
-                            partida.setNomeTime2(times.get(1).getNome());
-
-                            long id = dbs.partidaDAO().insert(partida);
-
-                            SharedPreferences.Editor editor = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).edit();
-                            editor.putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, id);
-                            editor.apply();
-                            editor.commit();
-
-                            carregarPartidaJogador(id);
-                            Toast.makeText(getBaseContext(), R.string.action_nova_partida_iniciada, Toast.LENGTH_LONG).show();
-
-                            Intent receiverIntent = new Intent(Constantes.ACTION_NOVA_PARTIDA);
-                            LocalBroadcastManager.getInstance(getApplicationContext()).sendBroadcast(receiverIntent);
-
-                            CompartilharUtil.mostrarPartidaEncerrada(MainActivity.this, partidaAnteriorID);
-
-
+                            PartidaUtil.iniciarNovaPartida(MainActivity.this);
                         }).show();
 
 
@@ -511,23 +470,6 @@ public class MainActivity extends AppCompatActivity {
             int atual = navController.getCurrentDestination().getId();
             //recria a tela atual sem empilhar outra cópia dela
             navController.navigate(atual, null, new NavOptions.Builder().setPopUpTo(atual, true).build());
-        }
-    }
-
-    private void carregarPartidaJogador(long partidaID) {
-
-        List<Jogador> jogadorList = dbs.jogadorDAO().getAll();
-
-
-        for (Jogador jogador : jogadorList) {
-
-            PartidaJogador partidaJogador = new PartidaJogador();
-            partidaJogador.setTimeJogadorID(jogador.getTimeID());
-            partidaJogador.setJogadorID(jogador.getJogadorID());
-            partidaJogador.setPartidaID(partidaID);
-            dbs.partidaJogadorDAO().insert(partidaJogador);
-
-
         }
     }
 

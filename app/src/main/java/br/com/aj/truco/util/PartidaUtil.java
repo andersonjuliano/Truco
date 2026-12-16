@@ -8,6 +8,7 @@ import android.widget.Toast;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import java.util.Calendar;
+import java.util.List;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
@@ -58,31 +59,59 @@ public class PartidaUtil {
         long[] novaID = new long[1];
         dbs.runInTransaction(() -> {
             trocarTimeAtivo(dbs, anterior, antigo, novo);
-
-            Partida partida = new Partida();
-            partida.setDataPartida(Calendar.getInstance().getTime().getTime());
             Time time1 = anterior.getTime1ID() == antigo.getTimeID() ? novo : dbs.timeDAO().getTime(anterior.getTime1ID());
             Time time2 = anterior.getTime2ID() == antigo.getTimeID() ? novo : dbs.timeDAO().getTime(anterior.getTime2ID());
-            partida.setTime1ID(time1.getTimeID());
-            partida.setNomeTime1(time1.getNome());
-            partida.setTime2ID(time2.getTimeID());
-            partida.setNomeTime2(time2.getNome());
-            novaID[0] = dbs.partidaDAO().insert(partida);
-
-            for (Jogador jogador : dbs.jogadorDAO().getJogadoresNaPartida()) {
-                PartidaJogador partidaJogador = new PartidaJogador();
-                partidaJogador.setJogadorID(jogador.getJogadorID());
-                partidaJogador.setPartidaID(novaID[0]);
-                partidaJogador.setTimeJogadorID(jogador.getTimeID());
-                dbs.partidaJogadorDAO().insert(partidaJogador);
-            }
+            novaID[0] = criarPartida(dbs, time1, time2);
         });
+        concluirNovaPartida(activity, novaID[0], anterior.getPartidaID());
+    }
 
+    /**
+     * Inicia uma nova partida com os 2 times ativos e os jogadores da mesa (menu "Nova Partida"
+     * e tela de Jogadores). Sem 2 times ativos, mostra um aviso e devolve 0; senão devolve o ID
+     * da nova partida.
+     */
+    public static long iniciarNovaPartida(Activity activity) {
+        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(activity);
+        List<Time> times = dbs.timeDAO().getAtivos();
+        if (times.size() < 2) {
+            Toast.makeText(activity, R.string.action_times_ativos, Toast.LENGTH_LONG).show();
+            return 0;
+        }
+        long anteriorID = SharedPreferencesUtil.getAppSharedPreferences(activity).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        long[] novaID = new long[1];
+        dbs.runInTransaction(() -> novaID[0] = criarPartida(dbs, times.get(0), times.get(1)));
+        concluirNovaPartida(activity, novaID[0], anteriorID);
+        return novaID[0];
+    }
+
+    /** Insere a partida e o registro de cada jogador da mesa, com o time dele. */
+    private static long criarPartida(AppRoomDatabase dbs, Time time1, Time time2) {
+        Partida partida = new Partida();
+        partida.setDataPartida(Calendar.getInstance().getTime().getTime());
+        partida.setTime1ID(time1.getTimeID());
+        partida.setNomeTime1(time1.getNome());
+        partida.setTime2ID(time2.getTimeID());
+        partida.setNomeTime2(time2.getNome());
+        long id = dbs.partidaDAO().insert(partida);
+
+        for (Jogador jogador : dbs.jogadorDAO().getJogadoresNaPartida()) {
+            PartidaJogador partidaJogador = new PartidaJogador();
+            partidaJogador.setJogadorID(jogador.getJogadorID());
+            partidaJogador.setPartidaID(id);
+            partidaJogador.setTimeJogadorID(jogador.getTimeID());
+            dbs.partidaJogadorDAO().insert(partidaJogador);
+        }
+        return id;
+    }
+
+    /** Torna a nova partida a ativa, avisa o usuário e o placar e mostra o resumo da anterior. */
+    private static void concluirNovaPartida(Activity activity, long novaID, long anteriorID) {
         SharedPreferencesUtil.getAppSharedPreferences(activity).edit()
-                .putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, novaID[0]).apply();
+                .putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, novaID).apply();
         Toast.makeText(activity, R.string.action_nova_partida_iniciada, Toast.LENGTH_LONG).show();
         avisarPlacar(activity);
-        CompartilharUtil.mostrarPartidaEncerrada(activity, anterior.getPartidaID());
+        CompartilharUtil.mostrarPartidaEncerrada(activity, anteriorID);
     }
 
     /**
