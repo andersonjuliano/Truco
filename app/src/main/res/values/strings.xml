@@ -17,6 +17,8 @@
     <string name="compartilhar_sem_partida">Nenhuma partida ativa para compartilhar.</string>
     <string name="partida_encerrada">Partida encerrada</string>
     <string name="vencedor">🏆 Vencedor</string>
+    <string name="compartilhar_imagem">Compartilhar como imagem</string>
+    <string name="erro_compartilhar_imagem">Não foi possível gerar a imagem.</string>
     <string name="empate">Empate</string>
     <string name="destaques_bloco">Destaques\n%1$s</string>
     <string name="nome_com_selos">%1$s %2$s</string>

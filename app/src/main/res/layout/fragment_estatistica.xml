@@ -11,19 +11,42 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- conteúdo capturado ao compartilhar como imagem -->
         <LinearLayout
+            android:id="@+id/estatistica_conteudo"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/estatistica_partida_text"
+            <!-- título (toque abre o filtro) com o botão de compartilhar; o Space mantém o título centralizado -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:textSize="24sp"
-                android:textStyle="bold"
-                tools:text="Partida:" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <Space
+                    android:layout_width="48dp"
+                    android:layout_height="48dp" />
+
+                <TextView
+                    android:id="@+id/estatistica_partida_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    tools:text="Partida:" />
+
+                <ImageButton
+                    android:id="@+id/estatistica_compartilhar"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/compartilhar_imagem"
+                    android:src="@drawable/baseline_share_24" />
+            </LinearLayout>
 
             <androidx.cardview.widget.CardView
                 android:id="@+id/estatistica_resumo_partida"

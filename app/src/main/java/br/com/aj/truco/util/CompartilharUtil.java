@@ -3,8 +3,18 @@ package br.com.aj.truco.util;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.net.Uri;
+import android.util.TypedValue;
+import android.view.View;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.util.List;
 
 import br.com.aj.truco.R;
@@ -32,6 +42,39 @@ public final class CompartilharUtil {
         intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_TEXT, texto);
         activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.compartilhar_escolher)));
+    }
+
+    /**
+     * Gera uma imagem com todo o conteúdo da view (inclusive a parte fora da tela), no fundo do
+     * tema atual, e abre o compartilhar. A imagem fica em cache/imagens e é sobrescrita a cada vez.
+     */
+    public static void compartilharImagem(Activity activity, View conteudo) {
+        try {
+            Bitmap bitmap = Bitmap.createBitmap(conteudo.getWidth(), conteudo.getHeight(), Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            TypedValue fundo = new TypedValue();
+            activity.getTheme().resolveAttribute(android.R.attr.colorBackground, fundo, true);
+            canvas.drawColor(fundo.data);
+            conteudo.draw(canvas);
+
+            File pasta = new File(activity.getCacheDir(), "imagens");
+            if (!pasta.exists() && !pasta.mkdirs())
+                throw new IOException(pasta.getPath());
+            File arquivo = new File(pasta, "estatistica.png");
+            try (FileOutputStream saida = new FileOutputStream(arquivo)) {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, saida);
+            }
+            bitmap.recycle();
+
+            Uri uri = FileProvider.getUriForFile(activity, activity.getPackageName() + ".arquivos", arquivo);
+            Intent intent = new Intent(Intent.ACTION_SEND);
+            intent.setType("image/png");
+            intent.putExtra(Intent.EXTRA_STREAM, uri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            activity.startActivity(Intent.createChooser(intent, activity.getString(R.string.compartilhar_imagem)));
+        } catch (Exception e) {
+            Toast.makeText(activity, R.string.erro_compartilhar_imagem, Toast.LENGTH_LONG).show();
+        }
     }
 
     /**

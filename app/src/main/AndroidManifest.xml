@@ -48,6 +48,16 @@
             android:screenOrientation="portrait"
             android:exported="false"
             android:label="Estatisticas" />
+        <!-- compartilha a imagem da Estatística (só a pasta cache/imagens) -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.arquivos"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/caminhos_compartilhados" />
+        </provider>
     </application>
 
 </manifest>

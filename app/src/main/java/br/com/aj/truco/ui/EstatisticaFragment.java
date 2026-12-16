@@ -34,6 +34,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.R;
 import br.com.aj.truco.databinding.FragmentEstatisticaBinding;
 import br.com.aj.truco.generic.RecyclerViewListenerHack;
+import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.DestaquesUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
@@ -87,6 +88,13 @@ public class EstatisticaFragment extends Fragment {
         adapter.setDestaques(destaques);
         MostrarDestaques(partida != null ? destaques : null);
         recyclerView.setAdapter(adapter);
+
+        //imagem de toda a tela (sem o próprio botão) para mandar no WhatsApp etc.
+        binding.estatisticaCompartilhar.setOnClickListener(v -> {
+            binding.estatisticaCompartilhar.setVisibility(View.INVISIBLE);
+            CompartilharUtil.compartilharImagem(requireActivity(), binding.estatisticaConteudo);
+            binding.estatisticaCompartilhar.setVisibility(View.VISIBLE);
+        });
 
         binding.estatisticaPartidaText.setOnClickListener(new View.OnClickListener() {
             @Override

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pastas que o FileProvider pode compartilhar -->
+<paths>
+    <cache-path
+        name="imagens"
+        path="imagens/" />
+</paths>
