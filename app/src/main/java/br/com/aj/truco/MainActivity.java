@@ -472,9 +472,12 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         dbs.runInTransaction(() -> {
-            for (String nome : getResources().getStringArray(R.array.exemplo_times)) {
+            String[] nomes = getResources().getStringArray(R.array.exemplo_times);
+            int[] cores = getResources().getIntArray(R.array.exemplo_times_cores);
+            for (int i = 0; i < nomes.length; i++) {
                 Time time = new Time();
-                time.setNome(nome);
+                time.setNome(nomes[i]);
+                time.setCor(cores[i]);   //índice da paleta (CorTimeUtil.CORES)
                 dbs.timeDAO().insert(time);
             }
             for (String nome : getResources().getStringArray(R.array.exemplo_jogadores)) {

@@ -103,6 +103,7 @@ public class TimesFragment extends Fragment {
     /** Abre ou fecha o formulário do time; com ele aberto, os botões flutuantes somem. */
     private void MostrarFormulario(boolean aberto) {
         binding.timesNovoTime.setVisibility(aberto ? View.VISIBLE : View.GONE);
+        binding.timesDica.setVisibility(aberto ? View.GONE : View.VISIBLE);
         int normal = !aberto && !escolhendo ? View.VISIBLE : View.GONE;
         int escolha = !aberto && escolhendo ? View.VISIBLE : View.GONE;
         binding.buttonNovo.setVisibility(normal);
@@ -244,6 +245,8 @@ public class TimesFragment extends Fragment {
             MostrarFormulario(true);
             binding.timesNome.setText(timeNovo.getNome());
             corSelecionada = timeNovo.getCor();
+            //o "+ Novo time" esconde o Excluir; editando um time existente, ele volta
+            binding.timesDeletar.setVisibility(View.VISIBLE);
             montarCores();
         }
     };

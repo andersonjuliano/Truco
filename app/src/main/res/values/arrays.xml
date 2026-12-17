@@ -67,4 +67,9 @@
         <item>10</item>
         <item>11</item>
     </string-array>
+    <!-- cor (índice da paleta, 1 a 8) de cada time do exemplo, na ordem de exemplo_times -->
+    <integer-array name="exemplo_times_cores">
+        <item>1</item> <!-- Patos: verde -->
+        <item>5</item> <!-- Marrecos: marrom -->
+    </integer-array>
 </resources>
