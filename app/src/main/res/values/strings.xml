@@ -14,6 +14,8 @@
     <string name="escolher_times">Escolher times</string>
     <string name="confirmar_times">Confirmar times</string>
     <string name="escolher_times_instrucao">Toque em dois times: o primeiro será o Time 1 e o segundo, o Time 2.</string>
+    <string name="times_minimo_nenhum">Cadastre pelo menos 2 times para começar o jogo.</string>
+    <string name="times_minimo_falta_um">Cadastre mais 1 time para começar o jogo.</string>
     <string name="dica_escolher_times">Para trocar os times, toque em Escolher times.</string>
     <string name="action_compartilhar">Compartilhar placar</string>
     <string name="compartilhar_titulo">🃏 Truco – Partida %1$s</string>

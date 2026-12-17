@@ -2,6 +2,7 @@ package br.com.aj.truco.ui;
 
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,6 +16,8 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.color.MaterialColors;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +44,9 @@ public class TimesFragment extends Fragment {
     private boolean escolhendo = false;
     private final List<Long> escolhidos = new ArrayList<>();
     private List<Time> times = new ArrayList<>();
+    //tocou em Escolher times sem 2 times: ao salvar o que faltava, entra na escolha
+    private boolean escolherDepois = false;
+    private ColorStateList corDicaPadrao;
     private RecyclerView recyclerView;
     private TimesAdapter adapter;
     private AppRoomDatabase dbs;
@@ -72,7 +78,8 @@ public class TimesFragment extends Fragment {
         binding.timesGravar.setOnClickListener(timesGravarClick);
         binding.timesDeletar.setOnClickListener(timesDeletarClick);
         binding.timesCancelar.setOnClickListener(timessCancelarClick);
-        binding.buttonEscolher.setOnClickListener(v -> EntrarEscolha());
+        binding.buttonEscolher.setOnClickListener(v -> EscolherOuCadastrar());
+        corDicaPadrao = binding.timesDica.getTextColors();
         binding.buttonConfirmarTimes.setOnClickListener(v -> ConfirmarTimes());
         binding.buttonCancelarTimes.setOnClickListener(v -> SairEscolha());
 
@@ -81,10 +88,7 @@ public class TimesFragment extends Fragment {
         //vindo do placar sem partida (uma vez só): escolhe os times ou, com menos de 2, cadastra
         if (getArguments() != null && getArguments().getBoolean(ARG_ESCOLHER)) {
             getArguments().remove(ARG_ESCOLHER);
-            if (times.size() >= 2)
-                EntrarEscolha();
-            else
-                novoClick.onClick(binding.buttonNovo);
+            EscolherOuCadastrar();
         }
 
         return binding.getRoot();
@@ -98,12 +102,41 @@ public class TimesFragment extends Fragment {
             MarcarEscolhidos();
         adapter = new TimesAdapter(getActivity(), times, listClickListener, listLongClickListener);
         recyclerView.setAdapter(adapter);
+        AtualizarDica();
+    }
+
+    /** Com 2 times ou mais, entra na escolha; senão abre o cadastro (e escolhe depois). */
+    private void EscolherOuCadastrar() {
+        if (times.size() >= 2) {
+            EntrarEscolha();
+        } else {
+            escolherDepois = true;
+            novoClick.onClick(binding.buttonNovo);
+        }
+    }
+
+    /**
+     * Com menos de 2 times, a dica vira um aviso em destaque (visível também no cadastro);
+     * senão mostra a dica da tela ou a instrução da escolha.
+     */
+    private void AtualizarDica() {
+        int faltam = 2 - times.size();
+        if (faltam > 0) {
+            binding.timesDica.setText(faltam == 2 ? R.string.times_minimo_nenhum : R.string.times_minimo_falta_um);
+            binding.timesDica.setTextColor(MaterialColors.getColor(binding.timesDica, androidx.appcompat.R.attr.colorPrimary));
+            binding.timesDica.setTypeface(null, Typeface.BOLD);
+        } else {
+            binding.timesDica.setText(escolhendo ? R.string.escolher_times_instrucao : R.string.dica_times);
+            binding.timesDica.setTextColor(corDicaPadrao);
+            binding.timesDica.setTypeface(null, Typeface.NORMAL);
+        }
     }
 
     /** Abre ou fecha o formulário do time; com ele aberto, os botões flutuantes somem. */
     private void MostrarFormulario(boolean aberto) {
         binding.timesNovoTime.setVisibility(aberto ? View.VISIBLE : View.GONE);
-        binding.timesDica.setVisibility(aberto ? View.GONE : View.VISIBLE);
+        //o aviso de "pelo menos 2 times" fica visível também no cadastro
+        binding.timesDica.setVisibility(!aberto || times.size() < 2 ? View.VISIBLE : View.GONE);
         int normal = !aberto && !escolhendo ? View.VISIBLE : View.GONE;
         int escolha = !aberto && escolhendo ? View.VISIBLE : View.GONE;
         binding.buttonNovo.setVisibility(normal);
@@ -120,7 +153,6 @@ public class TimesFragment extends Fragment {
         binding.buttonEscolher.setVisibility(View.GONE);
         binding.buttonConfirmarTimes.setVisibility(View.VISIBLE);
         binding.buttonCancelarTimes.setVisibility(View.VISIBLE);
-        binding.timesDica.setText(R.string.escolher_times_instrucao);
         carregar();
         AtualizarConfirmar();
     }
@@ -133,7 +165,6 @@ public class TimesFragment extends Fragment {
         binding.buttonEscolher.setVisibility(View.VISIBLE);
         binding.buttonConfirmarTimes.setVisibility(View.GONE);
         binding.buttonCancelarTimes.setVisibility(View.GONE);
-        binding.timesDica.setText(R.string.dica_times);
         carregar();
     }
 
@@ -313,6 +344,11 @@ public class TimesFragment extends Fragment {
             carregar();
             MostrarFormulario(false);
             avisarMesmaCor();
+            //veio do Escolher times e agora há 2 times: segue para a escolha
+            if (escolherDepois && times.size() >= 2) {
+                escolherDepois = false;
+                EntrarEscolha();
+            }
 
         }
     };
@@ -347,6 +383,7 @@ public class TimesFragment extends Fragment {
     private View.OnClickListener timessCancelarClick = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+            escolherDepois = false;
             carregar();
             MostrarFormulario(false);
         }
