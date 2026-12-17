@@ -44,7 +44,7 @@ public class CaraACaraFragment extends BaseFragment {
             adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
             spinner.setAdapter(adapter);
         }
-        //padrão: os dois primeiros da mesa (posições 1 e 2, adversários)
+        //padrão: os dois primeiros da mesa (posições 1 e 2,  adversários)
         if (jogadores.size() > 1)
             binding.caraJogadorB.setSelection(1);
 
