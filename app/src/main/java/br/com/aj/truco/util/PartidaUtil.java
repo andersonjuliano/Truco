@@ -7,6 +7,7 @@ import android.widget.Toast;
 
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
@@ -58,20 +59,86 @@ public class PartidaUtil {
     }
 
     /**
-     * Troca o time ativo e inicia uma nova partida com os mesmos times da atual (o novo no
-     * lugar do antigo) e os jogadores da mesa; a partida anterior fica como estava e o resumo
-     * dela é mostrado.
+     * Encerra a partida ativa: o app fica sem partida em andamento (ela continua no histórico e
+     * pode ser reaberta pela lista de partidas). Avisa o placar e mostra o resumo dela.
      */
-    public static void trocarTimeENovaPartida(Activity activity, Partida anterior, Time antigo, Time novo) {
-        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(activity);
-        long[] novaID = new long[1];
-        dbs.runInTransaction(() -> {
-            trocarTimeAtivo(dbs, anterior, antigo, novo);
-            Time time1 = anterior.getTime1ID() == antigo.getTimeID() ? novo : dbs.timeDAO().getTime(anterior.getTime1ID());
-            Time time2 = anterior.getTime2ID() == antigo.getTimeID() ? novo : dbs.timeDAO().getTime(anterior.getTime2ID());
-            novaID[0] = criarPartida(dbs, time1, time2);
-        });
-        concluirNovaPartida(activity, novaID[0], anterior.getPartidaID());
+    public static void encerrarPartida(Activity activity) {
+        long anteriorID = SharedPreferencesUtil.getAppSharedPreferences(activity).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        SharedPreferencesUtil.getAppSharedPreferences(activity).edit()
+                .putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0).apply();
+        Toast.makeText(activity, R.string.partida_encerrada_aviso, Toast.LENGTH_LONG).show();
+        avisarPlacar(activity);
+        CompartilharUtil.mostrarPartidaEncerrada(activity, anteriorID);
+    }
+
+    /** Há partida ativa (em andamento)? */
+    public static boolean temPartidaEmAndamento(Context context) {
+        long partidaID = SharedPreferencesUtil.getAppSharedPreferences(context).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        return partidaID > 0 && AppRoomDatabase.getDatabase(context).partidaDAO().getPartida(partidaID) != null;
+    }
+
+    /**
+     * Times escolhidos na tela de Times (o primeiro será o Time 1). Com partida em andamento, o
+     * time que saiu é substituído na partida pelo novo, com os jogadores; sem partida, os dois
+     * ficam ativos e todos os jogadores saem da mesa (para montar a mesa em seguida).
+     *
+     * @return true se havia partida em andamento
+     */
+    public static boolean escolherTimes(Context context, Time primeiro, Time segundo) {
+        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(context);
+        Partida partida = dbs.partidaDAO().getPartida(SharedPreferencesUtil.getAppSharedPreferences(context)
+                .getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0));
+        if (partida == null) {
+            dbs.runInTransaction(() -> {
+                ativarTimes(dbs, primeiro.getTimeID(), segundo.getTimeID());
+                for (Jogador jogador : dbs.jogadorDAO().getAll()) {
+                    jogador.setOrdem(0);
+                    jogador.setTimeID(0);
+                    dbs.jogadorDAO().update(jogador);
+                }
+            });
+            return false;
+        }
+        long antes1 = partida.getTime1ID(), antes2 = partida.getTime2ID();
+        trocarTimesNoBanco(dbs, partida, primeiro, segundo);
+        if (partida.getTime1ID() != antes1 || partida.getTime2ID() != antes2)
+            avisarTrocaFeita(context);
+        return true;
+    }
+
+    /**
+     * Coloca os dois times escolhidos na partida: o time que já está nela fica na mesma posição
+     * (1 ou 2); o que saiu é trocado pelo novo na partida, nas mãos, nos pedidos e nos jogadores.
+     */
+    static void trocarTimesNoBanco(AppRoomDatabase dbs, Partida partida, Time primeiro, Time segundo) {
+        long[] posicoes = {partida.getTime1ID(), partida.getTime2ID()};
+        List<Time> entrando = new ArrayList<>();
+        for (Time t : new Time[]{primeiro, segundo})
+            if (t.getTimeID() != posicoes[0] && t.getTimeID() != posicoes[1])
+                entrando.add(t);
+        int proximo = 0;
+        for (long atual : posicoes) {
+            if (atual == primeiro.getTimeID() || atual == segundo.getTimeID())
+                continue;
+            Time antigo = dbs.timeDAO().getTime(atual);
+            if (antigo == null) {   //time excluído: só o ID importa para a troca
+                antigo = new Time();
+                antigo.setTimeID(atual);
+            }
+            trocarTimeNoBanco(dbs, partida, antigo, entrando.get(proximo++));
+        }
+        ativarTimes(dbs, partida.getTime1ID(), partida.getTime2ID());
+    }
+
+    /** Só os dois times ficam ativos, como Time 1 e Time 2. */
+    private static void ativarTimes(AppRoomDatabase dbs, long time1ID, long time2ID) {
+        for (Time time : dbs.timeDAO().getAll()) {
+            boolean primeiro = time.getTimeID() == time1ID;
+            boolean segundo = time.getTimeID() == time2ID;
+            time.setAtivo(primeiro || segundo);
+            time.setOrdem(primeiro ? 1 : segundo ? 2 : 0);
+            dbs.timeDAO().update(time);
+        }
     }
 
     /**

@@ -12,6 +12,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -32,7 +33,14 @@ import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class TimesFragment extends Fragment {
 
+    /** Argumento: abre a tela já no modo Escolher times. */
+    public static final String ARG_ESCOLHER = "escolher_times";
+
     private FragmentTimesBinding binding;
+    //modo Escolher times: os escolhidos (o primeiro será o Time 1) só vão para o banco no Confirmar
+    private boolean escolhendo = false;
+    private final List<Long> escolhidos = new ArrayList<>();
+    private List<Time> times = new ArrayList<>();
     private RecyclerView recyclerView;
     private TimesAdapter adapter;
     private AppRoomDatabase dbs;
@@ -64,8 +72,20 @@ public class TimesFragment extends Fragment {
         binding.timesGravar.setOnClickListener(timesGravarClick);
         binding.timesDeletar.setOnClickListener(timesDeletarClick);
         binding.timesCancelar.setOnClickListener(timessCancelarClick);
+        binding.buttonEscolher.setOnClickListener(v -> EntrarEscolha());
+        binding.buttonConfirmarTimes.setOnClickListener(v -> ConfirmarTimes());
+        binding.buttonCancelarTimes.setOnClickListener(v -> SairEscolha());
 
         carregar();
+
+        //vindo do placar sem partida (uma vez só): escolhe os times ou, com menos de 2, cadastra
+        if (getArguments() != null && getArguments().getBoolean(ARG_ESCOLHER)) {
+            getArguments().remove(ARG_ESCOLHER);
+            if (times.size() >= 2)
+                EntrarEscolha();
+            else
+                novoClick.onClick(binding.buttonNovo);
+        }
 
         return binding.getRoot();
 
@@ -73,9 +93,79 @@ public class TimesFragment extends Fragment {
 
 
     private void carregar() {
-        List<Time> objTimes = dbs.timeDAO().getAll();
-        adapter = new TimesAdapter(getActivity(), objTimes, listClickListener, listLongClickListener);
+        times = dbs.timeDAO().getAll();
+        if (escolhendo)
+            MarcarEscolhidos();
+        adapter = new TimesAdapter(getActivity(), times, listClickListener, listLongClickListener);
         recyclerView.setAdapter(adapter);
+    }
+
+    /** Abre ou fecha o formulário do time; com ele aberto, os botões flutuantes somem. */
+    private void MostrarFormulario(boolean aberto) {
+        binding.timesNovoTime.setVisibility(aberto ? View.VISIBLE : View.GONE);
+        int normal = !aberto && !escolhendo ? View.VISIBLE : View.GONE;
+        int escolha = !aberto && escolhendo ? View.VISIBLE : View.GONE;
+        binding.buttonNovo.setVisibility(normal);
+        binding.buttonEscolher.setVisibility(normal);
+        binding.buttonConfirmarTimes.setVisibility(escolha);
+        binding.buttonCancelarTimes.setVisibility(escolha);
+    }
+
+    /** Modo Escolher times: desmarca os ativos (só na tela) e espera dois toques. */
+    private void EntrarEscolha() {
+        escolhendo = true;
+        escolhidos.clear();
+        binding.buttonNovo.setVisibility(View.GONE);
+        binding.buttonEscolher.setVisibility(View.GONE);
+        binding.buttonConfirmarTimes.setVisibility(View.VISIBLE);
+        binding.buttonCancelarTimes.setVisibility(View.VISIBLE);
+        binding.timesDica.setText(R.string.escolher_times_instrucao);
+        carregar();
+        AtualizarConfirmar();
+    }
+
+    /** Sai do modo de escolha sem gravar: a tela volta a mostrar os ativos do banco. */
+    private void SairEscolha() {
+        escolhendo = false;
+        escolhidos.clear();
+        binding.buttonNovo.setVisibility(View.VISIBLE);
+        binding.buttonEscolher.setVisibility(View.VISIBLE);
+        binding.buttonConfirmarTimes.setVisibility(View.GONE);
+        binding.buttonCancelarTimes.setVisibility(View.GONE);
+        binding.timesDica.setText(R.string.dica_times);
+        carregar();
+    }
+
+    /** Mostra os escolhidos como ativos (1 e 2), sem gravar. */
+    private void MarcarEscolhidos() {
+        for (Time time : times) {
+            int posicao = escolhidos.indexOf(time.getTimeID());
+            time.setAtivo(posicao >= 0);
+            time.setOrdem(posicao + 1);
+        }
+    }
+
+    private void AtualizarConfirmar() {
+        binding.buttonConfirmarTimes.setEnabled(escolhidos.size() == 2);
+    }
+
+    /**
+     * Grava os dois times. Sem partida em andamento, abre Jogadores já no Montar mesa; com
+     * partida, o time que saiu é trocado na partida e os jogadores continuam.
+     */
+    private void ConfirmarTimes() {
+        Time primeiro = dbs.timeDAO().getTime(escolhidos.get(0));
+        Time segundo = dbs.timeDAO().getTime(escolhidos.get(1));
+        if (primeiro == null || segundo == null)
+            return;
+        boolean emAndamento = PartidaUtil.escolherTimes(requireContext(), primeiro, segundo);
+        SairEscolha();
+        avisarMesmaCor();
+        if (!emAndamento) {
+            Bundle argumentos = new Bundle();
+            argumentos.putBoolean(JogadoresFragment.ARG_MONTAR_MESA, true);
+            Navigation.findNavController(requireView()).navigate(R.id.nav_jogadores, argumentos);
+        }
     }
 
     /**
@@ -130,107 +220,28 @@ public class TimesFragment extends Fragment {
     private RecyclerViewListenerHack.OnClickListener listClickListener = new RecyclerViewListenerHack.OnClickListener<Time>() {
         @Override
         public void onClickListener(View view, int position, Time time) {
-
-            //time que está na partida ativa: não desativa, oferece a troca por outro time
-            Partida partida = getPartidaAtiva();
-            if (partida != null && (partida.getTime1ID() == time.getTimeID() || partida.getTime2ID() == time.getTimeID())) {
-                escolherTimeSubstituto(partida, time);
+            //fora do modo de escolha, tocar não muda nada (segurar edita)
+            if (!escolhendo) {
+                Toast.makeText(getContext(), R.string.dica_escolher_times, Toast.LENGTH_SHORT).show();
                 return;
             }
-
-            int count = dbs.timeDAO().CountAtivos(time.getTimeID());
-            //se já tiver +2 times ativos, deverá desativar um time antes de iniciar
-            //não é para acontecer isso, porém já deixei tratado caso ocorra
-            if (count >= 2 && !time.isAtivo()) {
-                new android.app.AlertDialog.Builder(getContext())
-                        .setMessage(getString(R.string.msg_dialog_times_ativos))
-                        .setCancelable(false)
-                        .setPositiveButton(R.string.ok, null).show();
-
-            } else {
-
-
-                time.setAtivo(!time.isAtivo());
-
-                if (time.isAtivo()) {
-                    if (count == 0)
-                        time.setOrdem(1);
-                    else {
-                        int ordem = 1;
-
-                        if (dbs.timeDAO().getAtivos().get(0).getOrdem() == 1)
-                            ordem = 2;
-
-                        time.setOrdem(ordem);
-                    }
-                } else
-                    time.setOrdem(0);
-
-
-                dbs.timeDAO().update(time);
-                carregar();
-                avisarMesmaCor();
-            }
-
+            if (escolhidos.contains(time.getTimeID()))
+                escolhidos.remove(time.getTimeID());
+            else if (escolhidos.size() < 2)
+                escolhidos.add(time.getTimeID());
+            else
+                return;
+            MarcarEscolhidos();
+            adapter.notifyItemRangeChanged(0, times.size());
+            AtualizarConfirmar();
         }
     };
-    private Partida getPartidaAtiva() {
-        long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
-        return partidaID > 0 ? dbs.partidaDAO().getPartida(partidaID) : null;
-    }
-
-    /**
-     * Lista os times fora da partida para substituir o time tocado; se a partida já tem mãos,
-     * pergunta se corrige a partida atual ou inicia uma nova.
-     */
-    private void escolherTimeSubstituto(Partida partida, Time antigo) {
-        List<Time> opcoes = new ArrayList<>();
-        for (Time t : dbs.timeDAO().getAll()) {
-            if (t.getTimeID() != partida.getTime1ID() && t.getTimeID() != partida.getTime2ID())
-                opcoes.add(t);
-        }
-        if (opcoes.isEmpty()) {
-            Toast.makeText(getContext(), R.string.trocar_time_sem_opcao, Toast.LENGTH_LONG).show();
-            return;
-        }
-        String[] nomes = new String[opcoes.size()];
-        for (int i = 0; i < opcoes.size(); i++)
-            nomes[i] = opcoes.get(i).getNome();
-
-        new android.app.AlertDialog.Builder(getContext())
-                .setTitle(getString(R.string.trocar_time_titulo, antigo.getNome()))
-                .setItems(nomes, (dialog, which) -> {
-                    Time novo = opcoes.get(which);
-                    if (dbs.partidaJogadaDAO().getLast(partida.getPartidaID()) == null) {
-                        //partida sem mãos: não há histórico a proteger
-                        PartidaUtil.trocarTimeNaPartida(getContext(), partida, antigo, novo);
-                        carregar();
-                        avisarMesmaCor();
-                        return;
-                    }
-                    new android.app.AlertDialog.Builder(getContext())
-                            .setMessage(R.string.trocar_time_como)
-                            .setNeutralButton(R.string.cancelar, null)
-                            .setNegativeButton(R.string.trocar_nova_partida, (d, w) -> {
-                                PartidaUtil.trocarTimeENovaPartida(requireActivity(), partida, antigo, novo);
-                                carregar();
-                                avisarMesmaCor();
-                            })
-                            .setPositiveButton(R.string.trocar_corrigir, (d, w) -> {
-                                PartidaUtil.trocarTimeNaPartida(getContext(), partida, antigo, novo);
-                                carregar();
-                                avisarMesmaCor();
-                            }).show();
-                })
-                .setNegativeButton(R.string.cancelar, null)
-                .show();
-    }
 
     private RecyclerViewListenerHack.OnLongClickListener listLongClickListener = new RecyclerViewListenerHack.OnLongClickListener<Time>() {
         @Override
         public void onLongPressClickListener(View view, int position, Time time) {
             timeNovo = time;
-            binding.timesNovoTime.setVisibility(View.VISIBLE);
+            MostrarFormulario(true);
             binding.timesNome.setText(timeNovo.getNome());
             corSelecionada = timeNovo.getCor();
             montarCores();
@@ -242,7 +253,7 @@ public class TimesFragment extends Fragment {
         public void onClick(View v) {
             timeNovo = new Time();
             binding.timesNome.setText("");
-            binding.timesNovoTime.setVisibility(View.VISIBLE);
+            MostrarFormulario(true);
             corSelecionada = 0;
             montarCores();
             binding.timesDeletar.setVisibility(View.GONE);
@@ -297,7 +308,7 @@ public class TimesFragment extends Fragment {
             }
 
             carregar();
-            binding.timesNovoTime.setVisibility(View.GONE);
+            MostrarFormulario(false);
             avisarMesmaCor();
 
         }
@@ -320,7 +331,7 @@ public class TimesFragment extends Fragment {
                                 dbs.timeDAO().delete(timeNovo);
 
                                 carregar();
-                                binding.timesNovoTime.setVisibility(View.GONE);
+                                MostrarFormulario(false);
                             }
                         }).show();
 
@@ -334,7 +345,7 @@ public class TimesFragment extends Fragment {
         @Override
         public void onClick(View v) {
             carregar();
-            binding.timesNovoTime.setVisibility(View.GONE);
+            MostrarFormulario(false);
         }
     };
 }

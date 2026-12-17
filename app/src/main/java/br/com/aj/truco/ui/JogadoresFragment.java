@@ -10,6 +10,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.NavOptions;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -37,7 +39,11 @@ public class JogadoresFragment extends Fragment {
     private RecyclerView recyclerView;
     private Activity activity;
     private JogadoresAdapter adapter;
+    /** Argumento: abre a tela já no modo Montar mesa e volta ao placar ao confirmar. */
+    public static final String ARG_MONTAR_MESA = "montar_mesa";
+
     private boolean ordenarJogadores = false;
+    private boolean voltarAoPlacar = false;
     private AppRoomDatabase dbs;
     private int Ordem;
     //Montar mesa: jogadores tocados, na ordem; só vão para o banco no OK
@@ -77,6 +83,12 @@ public class JogadoresFragment extends Fragment {
 
         partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
 
+        //vindo da escolha dos times ou do placar: já entra no Montar mesa (uma vez só)
+        if (getArguments() != null && getArguments().getBoolean(ARG_MONTAR_MESA)) {
+            getArguments().remove(ARG_MONTAR_MESA);
+            voltarAoPlacar = true;
+            binding.buttonReordenar.performClick();
+        }
 
         return root;
     }
@@ -238,6 +250,7 @@ public class JogadoresFragment extends Fragment {
 
     /** Grava a mesa (mesma regra do Sortear times); inicia nova partida se for de outros times. */
     private void GravarMesa(List<Jogador> ordem) {
+        long anterior = partidaID;
         try {
             long id = PartidaUtil.aplicarMesa(requireActivity(), times.get(0), times.get(1), ordem);
             if (id > 0)
@@ -246,6 +259,12 @@ public class JogadoresFragment extends Fragment {
             Toast.makeText(getContext(), e.getMessage(), Toast.LENGTH_LONG).show();
         }
         carregar();
+        //partida nova (ou vindo do placar): vai direto marcar os pontos
+        if (partidaID > 0 && (partidaID != anterior || voltarAoPlacar)) {
+            voltarAoPlacar = false;
+            Navigation.findNavController(requireView()).navigate(R.id.nav_jogar, null,
+                    new NavOptions.Builder().setPopUpTo(R.id.nav_jogar, true).build());
+        }
     }
 
     private Jogador naMesa(Jogador jogador) {

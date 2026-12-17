@@ -323,4 +323,38 @@
                 android:src="@drawable/baseline_add_24" />
         </LinearLayout>
     </RelativeLayout>
+
+    <!-- sem partida em andamento (ou sem mesa): cobre o placar com o atalho para começar -->
+    <LinearLayout
+        android:id="@+id/jogo_sem_partida"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="?android:attr/colorBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/jogo_sem_partida_texto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textSize="18sp"
+            tools:text="@string/sem_partida_em_andamento" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/jogo_sem_partida_botao"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cornerRadius="24dp"
+            tools:text="@string/escolher_times" />
+    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

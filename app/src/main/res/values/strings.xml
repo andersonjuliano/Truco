@@ -5,6 +5,16 @@
     <string name="nav_header_desc">Navigation header</string>
 
     <string name="action_nova_partida">Nova Partida</string>
+    <string name="action_encerrar_partida">Encerrar Partida</string>
+    <string name="encerrar_partida_confirmar">Encerra a partida atual? Ela continua no histórico, e você poderá escolher os times e montar a mesa da próxima.</string>
+    <string name="partida_encerrada_aviso">Partida encerrada.</string>
+    <string name="nao_ha_partida_em_andamento">Não há partida em andamento.</string>
+    <string name="sem_partida_em_andamento">Nenhuma partida em andamento.\nEscolha os times e monte a mesa para começar.</string>
+    <string name="sem_mesa">A mesa ainda não foi montada.\nMonte a mesa para começar.</string>
+    <string name="escolher_times">Escolher times</string>
+    <string name="confirmar_times">Confirmar times</string>
+    <string name="escolher_times_instrucao">Toque em dois times: o primeiro será o Time 1 e o segundo, o Time 2.</string>
+    <string name="dica_escolher_times">Para trocar os times, toque em Escolher times.</string>
     <string name="action_compartilhar">Compartilhar placar</string>
     <string name="compartilhar_titulo">🃏 Truco – Partida %1$s</string>
     <string name="compartilhar_quedas">%1$s %2$d × %3$d %4$s</string>
@@ -22,26 +32,31 @@
     <string name="partida_encerrada">Partida encerrada</string>
     <string name="vencedor">🏆 Vencedor</string>
     <string name="action_cadastrar_exemplo">Cadastrar exemplo</string>
-    <string name="exemplo_confirmar">Cadastrar 2 times e 6 jogadores de exemplo? Depois você pode renomear ou apagar.</string>
-    <string name="exemplo_cadastrado">Exemplo cadastrado. Ative 2 times e use Montar mesa na tela de Jogadores.</string>
+    <string name="exemplo_confirmar">Cadastrar os times Patos e Marrecos e 6 jogadores de exemplo? Depois você pode renomear ou apagar.</string>
+    <string name="exemplo_cadastrado">Exemplo cadastrado. Escolha os dois times e depois monte a mesa.</string>
     <string name="exemplo_ja_existe">O exemplo só pode ser cadastrado quando não há times nem jogadores.</string>
     <string name="exemplo_convite">Nenhum time ou jogador cadastrado. Deseja cadastrar um exemplo?</string>
-    <string name="exemplo_time">Time %1$d</string>
-    <string name="exemplo_jogador">Jogador %1$d</string>
+    <string-array name="exemplo_times">
+        <item>Patos</item>
+        <item>Marrecos</item>
+    </string-array>
+    <string-array name="exemplo_jogadores">
+        <item>Pato</item>
+        <item>Marreco</item>
+        <item>Patinho</item>
+        <item>Marrequinho</item>
+        <item>Pato véio</item>
+        <item>Marreco véio</item>
+    </string-array>
     <string name="compartilhar_imagem">Compartilhar como imagem</string>
     <string name="erro_compartilhar_imagem">Não foi possível gerar a imagem.</string>
     <string name="empate">Empate</string>
     <string name="destaques_bloco">Destaques\n%1$s</string>
     <string name="nome_com_selos">%1$s %2$s</string>
-    <string name="trocar_time_titulo">Trocar %1$s por:</string>
-    <string name="trocar_time_sem_opcao">Cadastre outro time para poder trocar.</string>
-    <string name="trocar_time_como">A partida atual já tem mãos marcadas. Como aplicar a troca?</string>
-    <string name="trocar_corrigir">Corrigir esta partida</string>
-    <string name="trocar_nova_partida">Nova partida</string>
     <string name="time_trocado">Time trocado na partida atual.</string>
     <string name="aviso_times_partida">Os times ativos não são os da partida atual. Confira na tela de Times.</string>
     <string name="abrir_times">Abrir Times</string>
-    <string name="dica_times">Toque em um time para ativar ou desativar (a partida usa 2 times ativos). Nos times da partida, o toque oferece a troca. Toque e segure para editar.</string>
+    <string name="dica_times">Toque em Escolher times para definir os dois times da partida. Toque e segure um time para editar.</string>
     <string name="montar_mesa">Montar mesa</string>
     <string name="montar_mesa_instrucao">Toque nos jogadores na ordem em que vão dar as cartas.\nPróximo: %1$dº – %2$s</string>
     <string name="compartilhar">Compartilhar</string>
@@ -292,7 +307,6 @@
     <string name="desfazer_queda">Esta mão fechou uma queda, que também será desfeita.</string>
     <string name="desfazer_nada">Não há jogada para desfazer.</string>
 
-    <string name="msg_dialog_times_ativos">Já tem 2 times ativos. Inative um antes de continuar</string>
     <string name="msg_dialog_exclusao_jogador_registro">Este jogador já tem registros de jogadas. Confirma a exclusão?</string>
     <string name="msg_dialog_exclusao_jogador">Confirma a exclusão?</string>
     <string name="msg_dialog_exclusao_time_registro">Este time já tem registros de jogadas. Confirma a exclusão?</string>

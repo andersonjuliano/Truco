@@ -101,6 +101,40 @@ public class PartidaUtilTest {
     }
 
     @Test
+    public void escolherTimes_comPartida_trocaSoOTimeQueSaiu() {
+        long id = PartidaUtil.criarPartida(dbs, timeA, timeB);
+        long maoA = mao(id, timeA, ana);
+        Partida partida = dbs.partidaDAO().getPartida(id);
+
+        //escolhe Reservas e Velhos: Velhos continua como Time 2, Reservas entra no lugar de Novos
+        PartidaUtil.trocarTimesNoBanco(dbs, partida, timeC, timeB);
+
+        Partida depois = dbs.partidaDAO().getPartida(id);
+        assertEquals((long) timeC.getTimeID(), depois.getTime1ID());
+        assertEquals((long) timeB.getTimeID(), depois.getTime2ID());
+        assertEquals((long) timeC.getTimeID(), timeDaMao(maoA));
+        assertEquals((Object) timeC.getTimeID(), timesDosJogadores(id).get(ana));
+        assertEquals(1, dbs.timeDAO().getTime(timeC.getTimeID()).getOrdem());
+        assertEquals(2, dbs.timeDAO().getTime(timeB.getTimeID()).getOrdem());
+        assertFalse(dbs.timeDAO().getTime(timeA.getTimeID()).isAtivo());
+    }
+
+    @Test
+    public void escolherTimes_mesmosTimes_naoMudaNada() {
+        long id = PartidaUtil.criarPartida(dbs, timeA, timeB);
+        Partida partida = dbs.partidaDAO().getPartida(id);
+
+        //mesmos times em outra ordem: cada um fica na posição em que já estava
+        PartidaUtil.trocarTimesNoBanco(dbs, partida, timeB, timeA);
+
+        Partida depois = dbs.partidaDAO().getPartida(id);
+        assertEquals((long) timeA.getTimeID(), depois.getTime1ID());
+        assertEquals((long) timeB.getTimeID(), depois.getTime2ID());
+        assertEquals(1, dbs.timeDAO().getTime(timeA.getTimeID()).getOrdem());
+        assertEquals((Object) timeA.getTimeID(), timesDosJogadores(id).get(ana));
+    }
+
+    @Test
     public void excluirPartida_apagaSoOQueEDela() {
         long manter = PartidaUtil.criarPartida(dbs, timeA, timeB);
         long maoManter = mao(manter, timeA, ana);

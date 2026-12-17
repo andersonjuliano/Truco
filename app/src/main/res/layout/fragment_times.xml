@@ -98,7 +98,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- dica de uso: tocar ativa/desativa, segurar edita -->
+    <!-- dica de uso (no modo Escolher times, a instrução da escolha) -->
     <TextView
         android:id="@+id/times_dica"
         android:layout_width="match_parent"
@@ -118,8 +118,50 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="90dp"
+            android:paddingBottom="150dp"
             tools:listitem="@layout/item_times" />
+
+        <!-- modo Escolher times: cancelar e confirmar (liberado com dois escolhidos) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_cancelar_times"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/cancelar"
+            android:visibility="gone"
+            app:cornerRadius="24dp"
+            app:icon="@drawable/baseline_close_24"
+            app:layout_constraintBottom_toTopOf="@+id/button_confirmar_times"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_confirmar_times"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/confirmar_times"
+            android:visibility="gone"
+            app:cornerRadius="24dp"
+            app:icon="@drawable/baseline_check_24"
+            app:layout_constraintBottom_toTopOf="@+id/button_escolher"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:visibility="visible" />
+
+        <!-- escolhe os dois times da partida -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_escolher"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="8dp"
+            android:text="@string/escolher_times"
+            app:cornerRadius="24dp"
+            app:icon="@drawable/baseline_compare_arrows_24"
+            app:layout_constraintBottom_toTopOf="@+id/button_novo"
+            app:layout_constraintEnd_toEndOf="parent" />
 
 
 

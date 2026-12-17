@@ -31,6 +31,8 @@ import androidx.core.content.ContextCompat;
 import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import androidx.navigation.Navigation;
 
+import com.google.android.material.button.MaterialButton;
+
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -161,7 +163,7 @@ public class JogoFragment extends BaseFragment {
 
         if (jogadorPe == null || QtdeJogadores == 0 || partida == null) {
 
-            Toast.makeText(getActivity(), "Não há lista jogadores definida", Toast.LENGTH_LONG).show();
+            MostrarSemPartida(root);
 
             buttonVitoriaTime1.setOnClickListener(null);
             buttonVitoriaTime2.setOnClickListener(null);
@@ -1013,6 +1015,30 @@ public class JogoFragment extends BaseFragment {
                         Navigation.findNavController(requireView()).navigate(R.id.nav_times))
                 .setOnDismissListener(dialog -> avisoTimesAberto = false)
                 .show();
+    }
+
+    /**
+     * Sem partida em andamento: aviso no lugar do placar com o atalho para escolher os times.
+     * Com partida mas sem mesa: atalho para montar a mesa.
+     */
+    private void MostrarSemPartida(View root) {
+        root.findViewById(R.id.jogo_sem_partida).setVisibility(View.VISIBLE);
+        TextView texto = root.findViewById(R.id.jogo_sem_partida_texto);
+        MaterialButton botao = root.findViewById(R.id.jogo_sem_partida_botao);
+        Bundle argumentos = new Bundle();
+        if (partida == null) {
+            texto.setText(R.string.sem_partida_em_andamento);
+            botao.setText(R.string.escolher_times);
+            botao.setIconResource(R.drawable.baseline_compare_arrows_24);
+            argumentos.putBoolean(TimesFragment.ARG_ESCOLHER, true);
+            botao.setOnClickListener(v -> Navigation.findNavController(root).navigate(R.id.nav_times, argumentos));
+        } else {
+            texto.setText(R.string.sem_mesa);
+            botao.setText(R.string.montar_mesa);
+            botao.setIconResource(R.drawable.baseline_groups_24);
+            argumentos.putBoolean(JogadoresFragment.ARG_MONTAR_MESA, true);
+            botao.setOnClickListener(v -> Navigation.findNavController(root).navigate(R.id.nav_jogadores, argumentos));
+        }
     }
 
     private void AplicarCoresTimes() {

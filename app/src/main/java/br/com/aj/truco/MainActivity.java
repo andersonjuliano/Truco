@@ -31,6 +31,7 @@ import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.ActivityMainBinding;
 import br.com.aj.truco.ui.SettingsActivity;
+import br.com.aj.truco.ui.TimesFragment;
 import br.com.aj.truco.util.BackupUtil;
 import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.PartidaUtil;
@@ -313,6 +314,24 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
+        MenuItem mEncerrarPartida = menu.findItem(R.id.action_encerrar_partida);
+        mEncerrarPartida.setOnMenuItemClickListener(item -> {
+            if (!PartidaUtil.temPartidaEmAndamento(this)) {
+                Toast.makeText(this, R.string.nao_ha_partida_em_andamento, Toast.LENGTH_LONG).show();
+                return true;
+            }
+            new android.app.AlertDialog.Builder(MainActivity.this)
+                    .setMessage(R.string.encerrar_partida_confirmar)
+                    .setNegativeButton(R.string.cancelar, null)
+                    .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
+                        PartidaUtil.encerrarPartida(MainActivity.this);
+                        //o placar mostra "Nenhuma partida em andamento" com o atalho para escolher os times
+                        Navigation.findNavController(this, R.id.nav_host_fragment_content_main).navigate(R.id.nav_jogar, null,
+                                new NavOptions.Builder().setPopUpTo(R.id.nav_jogar, true).build());
+                    }).show();
+            return true;
+        });
+
         MenuItem mCompartilhar = menu.findItem(R.id.action_compartilhar);
         mCompartilhar.setOnMenuItemClickListener(item -> {
             long partidaID = SharedPreferencesUtil.getAppSharedPreferences(this).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
@@ -453,27 +472,25 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         dbs.runInTransaction(() -> {
-            for (int i = 1; i <= 2; i++) {
+            for (String nome : getResources().getStringArray(R.array.exemplo_times)) {
                 Time time = new Time();
-                time.setNome(getString(R.string.exemplo_time, i));
+                time.setNome(nome);
                 dbs.timeDAO().insert(time);
             }
-            for (int i = 1; i <= 6; i++) {
+            for (String nome : getResources().getStringArray(R.array.exemplo_jogadores)) {
                 Jogador jogador = new Jogador();
-                jogador.setNome(getString(R.string.exemplo_jogador, i));
+                jogador.setNome(nome);
                 jogador.setAtivo(true);
                 dbs.jogadorDAO().insert(jogador);
             }
         });
         Toast.makeText(getBaseContext(), R.string.exemplo_cadastrado, Toast.LENGTH_LONG).show();
 
-        //atualiza a tela aberta (Times/Jogadores) com os novos cadastros
-        NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
-        if (navController.getCurrentDestination() != null) {
-            int atual = navController.getCurrentDestination().getId();
-            //recria a tela atual sem empilhar outra cópia dela
-            navController.navigate(atual, null, new NavOptions.Builder().setPopUpTo(atual, true).build());
-        }
+        //próximo passo: escolher os dois times (e depois montar a mesa)
+        Bundle argumentos = new Bundle();
+        argumentos.putBoolean(TimesFragment.ARG_ESCOLHER, true);
+        Navigation.findNavController(this, R.id.nav_host_fragment_content_main).navigate(R.id.nav_times, argumentos,
+                new NavOptions.Builder().setPopUpTo(R.id.nav_jogar, false).build());
     }
 
     @Override

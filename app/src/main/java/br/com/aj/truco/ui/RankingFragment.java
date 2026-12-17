@@ -135,6 +135,11 @@ public class RankingFragment extends BaseFragment {
                 ? dbs.partidaDAO().getIDsDesde(PeriodoUtil.inicio(Calendar.getInstance(), periodo == R.id.ranking_periodo_ano))
                 : null;
 
+        //"Atual" sem partida em andamento: nada a mostrar (e não todas as partidas)
+        if (partidaAtual && dbs.partidaDAO().getPartida(partidaID) == null) {
+            partidaID = 0;
+            partidasPeriodo = new ArrayList<>();
+        }
         RankingUtil calculo = new RankingUtil(requireContext(), dbs, partidaAtual ? partidaID : 0, partidasPeriodo);
         List<PedidoTrucoResumo> pedidos = null;
         int criterio = radioCriterio.getCheckedChipId();
