@@ -73,7 +73,7 @@ public class JogadoresFragment extends Fragment {
         binding.jogadoresGravar.setOnClickListener(jogadoresGravarClick);
         binding.jogadoresDeletar.setOnClickListener(jogadoresDeletarClick);
         binding.jogadoresCancelar.setOnClickListener(jogadoresCancelarClick);
-        binding.jogadoresAtivoFiltro.setOnClickListener(jogadoresAtivoFiltroClick);
+        binding.jogadoresFiltro.setOnCheckedStateChangeListener((group, ids) -> carregar());
 
         partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
 
@@ -92,7 +92,7 @@ public class JogadoresFragment extends Fragment {
 
     public void carregar() {
 
-        if (binding.jogadoresAtivoFiltro.isChecked())
+        if (binding.jogadoresFiltroAtivos.isChecked())
             jogadores = dbs.jogadorDAO().getAllAtivosOrdem();
         else
             jogadores = dbs.jogadorDAO().getAllOrdem();
@@ -327,9 +327,6 @@ public class JogadoresFragment extends Fragment {
             ordenarJogadores = false;
             AtualizarInstrucaoMesa();
         }
-    };
-    private View.OnClickListener jogadoresAtivoFiltroClick = v -> {
-        carregar();
     };
 
 

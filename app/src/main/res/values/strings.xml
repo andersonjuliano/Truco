@@ -278,7 +278,9 @@
         <item quantity="one">de %d pedido</item>
         <item quantity="other">de %d pedidos</item>
     </plurals>
-    <string name="confirmar_ordem">Confirmar ordem</string>
+    <string name="confirmar_mesa">Confirmar mesa</string>
+    <string name="jogadores_ativos">Ativos</string>
+    <string name="jogadores_todos">Todos</string>
     <string name="novo_jogador">Novo jogador</string>
     <string name="novo_time">Novo time</string>
     <string name="grafico_pedidos">Pedidos</string>
@@ -356,7 +358,6 @@
     <string name="pontos_">Pontos:</string>
     <string name="vale_ponto">Vale %1$d</string>
     <string name="pe">Pé:</string>
-    <string name="somente_jogadores_ativos">Somente Jogadores Ativos</string>
     <string name="deletar">Deletar</string>
     <string name="cancelar">Cancelar</string>
     <string name="ativo">Ativo</string>
