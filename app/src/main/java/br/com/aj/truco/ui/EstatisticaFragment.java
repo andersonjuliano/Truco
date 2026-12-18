@@ -18,7 +18,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.OneShotPreDrawListener;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -101,11 +103,9 @@ public class EstatisticaFragment extends Fragment {
         recyclerView.setAdapter(adapter);
 
         //imagem de toda a tela (sem o próprio botão) para mandar no WhatsApp etc.
-        binding.estatisticaCompartilhar.setOnClickListener(v -> {
-            binding.estatisticaCompartilhar.setVisibility(View.INVISIBLE);
-            CompartilharUtil.compartilharImagem(requireActivity(), binding.estatisticaConteudo);
-            binding.estatisticaCompartilhar.setVisibility(View.VISIBLE);
-        });
+        binding.estatisticaCompartilhar.setOnClickListener(v -> CompartilharImagem());
+        binding.estatisticaVerDestaques.setOnClickListener(v ->
+                Navigation.findNavController(v).navigate(R.id.nav_destaques));
 
         binding.estatisticaPartidaText.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -371,8 +371,33 @@ public class EstatisticaFragment extends Fragment {
      * Bloco "Destaques" no card da partida, com o valor de cada linha colorido ("+N" azul,
      * "-N" vermelho); null ou sem destaques esconde o bloco.
      */
+    /**
+     * Imagem da tela: o botão de compartilhar e o "Ver todos" ficam de fora; a legenda só entra
+     * se estiver ligada nas Configurações. Captura depois que a tela se ajusta sem eles.
+     */
+    private void CompartilharImagem() {
+        int legenda = binding.estatisticaLegenda.getVisibility();
+        int verTodos = binding.estatisticaVerDestaques.getVisibility();
+        binding.estatisticaCompartilhar.setVisibility(View.INVISIBLE);
+        binding.estatisticaVerDestaques.setVisibility(View.GONE);
+        if (!SharedPreferencesUtil.incluirLegendaAoCompartilhar(requireContext()))
+            binding.estatisticaLegenda.setVisibility(View.GONE);
+        OneShotPreDrawListener.add(binding.estatisticaConteudo, () -> {
+            CompartilharUtil.compartilharImagem(requireActivity(), binding.estatisticaConteudo);
+            binding.estatisticaCompartilhar.setVisibility(View.VISIBLE);
+            binding.estatisticaLegenda.setVisibility(legenda);
+            binding.estatisticaVerDestaques.setVisibility(verTodos);
+        });
+        binding.estatisticaConteudo.invalidate();
+    }
+
     private void MostrarDestaques(DestaquesUtil destaques) {
         List<String> linhas = destaques == null ? new ArrayList<>() : destaques.linhas(getContext(), true);
+        //legenda só dos destaques mostrados
+        List<String> legenda = destaques == null ? new ArrayList<>() : destaques.legenda(requireContext());
+        binding.estatisticaLegenda.setText(getString(R.string.destaques_bloco_legenda, String.join("\n", legenda)));
+        binding.estatisticaLegenda.setVisibility(legenda.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.estatisticaVerDestaques.setVisibility(legenda.isEmpty() ? View.GONE : View.VISIBLE);
         if (linhas.isEmpty()) {
             binding.estatisticaDestaques.setVisibility(View.GONE);
             return;

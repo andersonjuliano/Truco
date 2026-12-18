@@ -41,6 +41,11 @@ public final class CompartilharUtil {
             Toast.makeText(activity, R.string.compartilhar_sem_partida, Toast.LENGTH_LONG).show();
             return;
         }
+        compartilharTexto(activity, texto);
+    }
+
+    /** Abre o compartilhar com um texto pronto. */
+    public static void compartilharTexto(Activity activity, String texto) {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_TEXT, texto);
@@ -126,12 +131,17 @@ public final class CompartilharUtil {
         for (Mao m : dbs.partidaJogadaDAO().getMaos())
             if (m.PartidaID == partidaID)
                 maos.add(m);
-        List<String> destaques = DestaquesUtil.calcular(estatisticas, dbs.pedidoTrucoDAO().getResumoByPartida(partidaID),
+        DestaquesUtil calculo = DestaquesUtil.calcular(estatisticas, dbs.pedidoTrucoDAO().getResumoByPartida(partidaID),
                 maosDeOnze, maos, SharedPreferencesUtil.getDesvantagemVirada(context),
-                PartidaJogador.houveTrocaDeIntegrantes(estatisticas)).linhas(context);
+                PartidaJogador.houveTrocaDeIntegrantes(estatisticas));
+        List<String> destaques = calculo.linhas(context);
         if (!destaques.isEmpty())
             texto.append("\n\n").append(context.getString(R.string.compartilhar_destaques))
                     .append("\n").append(String.join("\n", destaques));
+        //explicação só dos destaques da partida, se ligada nas Configurações
+        if (!destaques.isEmpty() && SharedPreferencesUtil.incluirLegendaAoCompartilhar(context))
+            texto.append("\n\n").append(context.getString(R.string.destaques_legenda_titulo))
+                    .append("\n").append(String.join("\n", calculo.legenda(context)));
 
         return texto.toString();
     }

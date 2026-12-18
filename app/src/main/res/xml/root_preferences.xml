@@ -83,6 +83,12 @@
             app:title="@string/virada_desvantagem"
             app:useSimpleSummaryProvider="true" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:key="KEY_LEGENDA_COMPARTILHAR"
+            app:summary="@string/legenda_compartilhar_resumo"
+            app:title="@string/legenda_compartilhar" />
+
     </PreferenceCategory>
 
     <PreferenceCategory app:title="@string/backup_header">

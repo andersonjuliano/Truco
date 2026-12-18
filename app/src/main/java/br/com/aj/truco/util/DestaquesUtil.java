@@ -3,6 +3,8 @@ package br.com.aj.truco.util;
 import android.content.Context;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -19,18 +21,59 @@ import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 
 /**
- * Destaques dos jogadores (melhor e pior pé, melhor e pior truqueiro, Rei do 11, viradas, melhor
- * saldo de quedas), usados no Compartilhar placar e na tela de Estatística.
+ * Destaques dos jogadores e dos times (Pé de Ouro, Pé Frio, Garganta de Ouro, Só no Grito, Mão de
+ * Vaca, Coração de Leão, Rei do 11, Carrasco, Dono da Mesa, Coração Valente, Mão de Sabão, Rei do
+ * Marreco e O Freguês), usados no Compartilhar placar, na tela de Estatística e na tela Destaques.
  */
 public class DestaquesUtil {
 
     public static final String SELO_PE = "👑";
     public static final String SELO_PIOR_PE = "🥶";
-    public static final String SELO_PEDIDOS = "🎯";
+    public static final String SELO_PEDIDOS = "🗣️";
     public static final String SELO_PIOR_PEDIDOS = "🐔";
+    public static final String SELO_MAO_DE_VACA = "🐄";
+    public static final String SELO_CORACAO_DE_LEAO = "🦁";
     public static final String SELO_REI_DO_11 = "🤴";
-    public static final String SELO_QUEDAS = "⬆";
-    public static final String SELO_VIRADA = "🔄";
+    public static final String SELO_CARRASCO = "🪓";
+    public static final String SELO_QUEDAS = "🪑";
+    public static final String SELO_VIRADA = "⚔️";
+    public static final String SELO_VIRADAS = "🔄";
+    public static final String SELO_MAO_DE_SABAO = "🫠";
+    public static final String SELO_REI_DO_MARRECO = "🦆";
+    public static final String SELO_FREGUES = "🛒";
+
+    /** Um destaque: selo, nome e explicação (legenda da Estatística e tela Destaques). */
+    public static class Tipo {
+        public final String selo;
+        public final int nome, explicacao;
+        public final boolean deTime;
+
+        Tipo(String selo, int nome, int explicacao, boolean deTime) {
+            this.selo = selo;
+            this.nome = nome;
+            this.explicacao = explicacao;
+            this.deTime = deTime;
+        }
+    }
+
+    public static final Tipo PE_DE_OURO = new Tipo(SELO_PE, R.string.destaque_pe_de_ouro, R.string.destaque_pe_de_ouro_exp, false);
+    public static final Tipo PE_FRIO = new Tipo(SELO_PIOR_PE, R.string.destaque_pe_frio, R.string.destaque_pe_frio_exp, false);
+    public static final Tipo GARGANTA_DE_OURO = new Tipo(SELO_PEDIDOS, R.string.destaque_garganta_de_ouro, R.string.destaque_garganta_de_ouro_exp, false);
+    public static final Tipo SO_NO_GRITO = new Tipo(SELO_PIOR_PEDIDOS, R.string.destaque_so_no_grito, R.string.destaque_so_no_grito_exp, false);
+    public static final Tipo MAO_DE_VACA = new Tipo(SELO_MAO_DE_VACA, R.string.destaque_mao_de_vaca, R.string.destaque_mao_de_vaca_exp, false);
+    public static final Tipo CORACAO_DE_LEAO = new Tipo(SELO_CORACAO_DE_LEAO, R.string.destaque_coracao_de_leao, R.string.destaque_coracao_de_leao_exp, false);
+    public static final Tipo REI_DO_11 = new Tipo(SELO_REI_DO_11, R.string.destaque_rei_do_11, R.string.destaque_rei_do_11_exp, false);
+    public static final Tipo CARRASCO = new Tipo(SELO_CARRASCO, R.string.destaque_carrasco, R.string.destaque_carrasco_exp, false);
+    public static final Tipo DONO_DA_MESA = new Tipo(SELO_QUEDAS, R.string.destaque_dono_da_mesa, R.string.destaque_dono_da_mesa_exp, false);
+    public static final Tipo CORACAO_VALENTE = new Tipo(SELO_VIRADA, R.string.destaque_coracao_valente, R.string.destaque_coracao_valente_exp, true);
+    public static final Tipo MAO_DE_SABAO = new Tipo(SELO_MAO_DE_SABAO, R.string.destaque_mao_de_sabao, R.string.destaque_mao_de_sabao_exp, true);
+    public static final Tipo REI_DO_MARRECO = new Tipo(SELO_REI_DO_MARRECO, R.string.destaque_rei_do_marreco, R.string.destaque_rei_do_marreco_exp, true);
+    public static final Tipo FREGUES = new Tipo(SELO_FREGUES, R.string.destaque_fregues, R.string.destaque_fregues_exp, true);
+
+    /** Todos os destaques, na ordem em que aparecem. */
+    public static final List<Tipo> TIPOS = Arrays.asList(PE_DE_OURO, PE_FRIO, GARGANTA_DE_OURO, SO_NO_GRITO,
+            MAO_DE_VACA, CORACAO_DE_LEAO, REI_DO_11, CARRASCO, DONO_DA_MESA,
+            CORACAO_VALENTE, MAO_DE_SABAO, REI_DO_MARRECO, FREGUES);
 
     public PartidaJogador melhorPe;
     public PartidaJogador piorPe;
@@ -48,6 +91,22 @@ public class DestaquesUtil {
     public ViradasUtil.Queda maiorVirada;
     //empatados no melhor saldo (mesmo saldo e mesmas quedas ganhas)
     public final List<PartidaJogador> melhoresSaldo = new ArrayList<>();
+    //Mão de Vaca: saldo positivo como pé pedindo menos truco que a média
+    public PartidaJogador maoDeVaca;
+    public int maoDeVacaPedidos;
+    //Coração de Leão: mais pedidos de 9 ou 12
+    public PedidoTrucoResumo coracaoDeLeao;
+    public int coracaoDeLeaoPedidos, coracaoDeLeaoGanhos;
+    //Carrasco: pés que mais fecharam quedas para o próprio time (empatados)
+    public List<Long> carrascos = new ArrayList<>();
+    public int carrascoQuedas;
+    //times: mais viradas sofridas, mais quedas de 12 a 0 e mais quedas perdidas seguidas (empatados)
+    public List<Long> maosDeSabao = new ArrayList<>();
+    public int maoDeSabaoViradas;
+    public List<Long> reisDoMarreco = new ArrayList<>();
+    public int reiDoMarrecoQuedas;
+    public List<Long> fregueses = new ArrayList<>();
+    public int freguesSeguidas;
 
     public static DestaquesUtil calcular(List<PartidaJogador> estatisticas, List<PedidoTrucoResumo> pedidos, boolean considerarQuedas) {
         return calcular(estatisticas, pedidos, null, considerarQuedas);
@@ -89,6 +148,7 @@ public class DestaquesUtil {
 
         //melhor truqueiro: mais pontos ganhos (empate: menos pontos pedidos)
         //pior truqueiro: mais pontos perdidos (empate: menos pontos ganhos)
+        //Coração de Leão: mais pedidos de 9 ou 12 (empate: mais desses ganhos)
         if (pedidos != null) {
             int pedidosMelhor = 0, ganhosPior = 0;
             for (PedidoTrucoResumo p : pedidos) {
@@ -108,6 +168,34 @@ public class DestaquesUtil {
                     ganhosPior = ganhos;
                     d.pedidosTotalPior = p.Truco + p.Seis + p.Nove + p.Doze;
                     d.pedidosPerdidos = d.pedidosTotalPior - (p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos);
+                }
+                int altos = p.Nove + p.Doze, altosGanhos = p.NoveGanhos + p.DozeGanhos;
+                if (altos > 0 && (d.coracaoDeLeao == null || altos > d.coracaoDeLeaoPedidos
+                        || (altos == d.coracaoDeLeaoPedidos && altosGanhos > d.coracaoDeLeaoGanhos))) {
+                    d.coracaoDeLeao = p;
+                    d.coracaoDeLeaoPedidos = altos;
+                    d.coracaoDeLeaoGanhos = altosGanhos;
+                }
+            }
+
+            //Mão de Vaca: saldo positivo como pé e menos pedidos que a média (empate: maior saldo)
+            Map<Long, Integer> feitosPorJogador = new HashMap<>();
+            int totalPedidos = 0;
+            for (PedidoTrucoResumo p : pedidos) {
+                int feitos = p.Truco + p.Seis + p.Nove + p.Doze;
+                feitosPorJogador.merge(p.JogadorID, feitos, Integer::sum);
+                totalPedidos += feitos;
+            }
+            double media = estatisticas.isEmpty() ? 0 : (double) totalPedidos / estatisticas.size();
+            for (PartidaJogador p : estatisticas) {
+                Integer qtde = feitosPorJogador.get(p.getJogadorID());
+                int feitos = qtde == null ? 0 : qtde;
+                if (p.SaldoPontos() <= 0 || feitos >= media)
+                    continue;
+                if (d.maoDeVaca == null || feitos < d.maoDeVacaPedidos
+                        || (feitos == d.maoDeVacaPedidos && p.SaldoPontos() > d.maoDeVaca.SaldoPontos())) {
+                    d.maoDeVaca = p;
+                    d.maoDeVacaPedidos = feitos;
                 }
             }
         }
@@ -138,14 +226,41 @@ public class DestaquesUtil {
         //viradas: quantas cada time fez e a maior (empate: a primeira)
         if (maos != null) {
             List<ViradasUtil.Queda> quedas = ViradasUtil.quedas(maos);
+            Map<Long, Integer> viradasSofridas = new HashMap<>(), fechadas = new HashMap<>(),
+                    dozeAZero = new HashMap<>(), maioresSeguidas = new HashMap<>(), seguidas = new HashMap<>();
+            long partida = -1;
             for (ViradasUtil.Queda q : quedas) {
+                //Carrasco: o pé fechou a queda para o próprio time
+                if (q.peVenceu)
+                    fechadas.merge(q.PeID, 1, Integer::sum);
+                //Rei do Marreco: perdeu de 12 a 0
+                if (q.perdedorFinal == 0)
+                    dozeAZero.merge(q.TimePerdedorID, 1, Integer::sum);
+                //O Freguês: quedas perdidas seguidas, dentro da mesma partida
+                if (q.PartidaID != partida) {
+                    partida = q.PartidaID;
+                    seguidas.clear();
+                }
+                seguidas.put(q.TimeVencedorID, 0);
+                int perdidas = seguidas.merge(q.TimePerdedorID, 1, Integer::sum);
+                maioresSeguidas.merge(q.TimePerdedorID, perdidas, Math::max);
+
                 if (!q.virada(desvantagemMinima))
                     continue;
                 d.viradasPorTime.merge(q.TimeVencedorID, 1, Integer::sum);
+                viradasSofridas.merge(q.TimePerdedorID, 1, Integer::sum);
                 d.timesNasViradas.add(q.TimeVencedorID);
                 d.timesNasViradas.add(q.TimePerdedorID);
             }
             d.maiorVirada = RecordesUtil.maiorVirada(quedas, desvantagemMinima);
+            d.carrascos = maiores(fechadas, 2);
+            d.carrascoQuedas = valor(fechadas, d.carrascos);
+            d.maosDeSabao = maiores(viradasSofridas, 1);
+            d.maoDeSabaoViradas = valor(viradasSofridas, d.maosDeSabao);
+            d.reisDoMarreco = maiores(dozeAZero, 1);
+            d.reiDoMarrecoQuedas = valor(dozeAZero, d.reisDoMarreco);
+            d.fregueses = maiores(maioresSeguidas, 2);
+            d.freguesSeguidas = valor(maioresSeguidas, d.fregueses);
         }
 
         //melhor saldo de quedas (empate: mais quedas ganhas; persistindo, todos os empatados)
@@ -164,6 +279,58 @@ public class DestaquesUtil {
             }
         }
         return d;
+    }
+
+    /** IDs com o maior valor (todos os empatados, em ordem de ID); vazio se o maior não chega ao mínimo. */
+    static List<Long> maiores(Map<Long, Integer> valores, int minimo) {
+        int maior = 0;
+        for (int v : valores.values())
+            maior = Math.max(maior, v);
+        List<Long> ids = new ArrayList<>();
+        if (maior < minimo)
+            return ids;
+        for (Map.Entry<Long, Integer> e : valores.entrySet())
+            if (e.getValue() == maior)
+                ids.add(e.getKey());
+        Collections.sort(ids);
+        return ids;
+    }
+
+    private static int valor(Map<Long, Integer> valores, List<Long> ids) {
+        return ids.isEmpty() ? 0 : valores.get(ids.get(0));
+    }
+
+    /** Destaques que apareceram neste cálculo, na ordem de TIPOS. */
+    public List<Tipo> presentes() {
+        List<Tipo> tipos = new ArrayList<>();
+        if (melhorPe != null) tipos.add(PE_DE_OURO);
+        if (piorPe != null) tipos.add(PE_FRIO);
+        if (melhorPedido != null) tipos.add(GARGANTA_DE_OURO);
+        if (piorPedido != null) tipos.add(SO_NO_GRITO);
+        if (maoDeVaca != null) tipos.add(MAO_DE_VACA);
+        if (coracaoDeLeao != null) tipos.add(CORACAO_DE_LEAO);
+        if (!reisDo11.isEmpty()) tipos.add(REI_DO_11);
+        if (!carrascos.isEmpty()) tipos.add(CARRASCO);
+        if (!melhoresSaldo.isEmpty()) tipos.add(DONO_DA_MESA);
+        if (maiorVirada != null) tipos.add(CORACAO_VALENTE);
+        if (!maosDeSabao.isEmpty()) tipos.add(MAO_DE_SABAO);
+        if (!reisDoMarreco.isEmpty()) tipos.add(REI_DO_MARRECO);
+        if (!fregueses.isEmpty()) tipos.add(FREGUES);
+        return tipos;
+    }
+
+    /** "🥶 Pé Frio: quem mais perdeu pontos dando as cartas." */
+    public static String explicacao(Context context, Tipo tipo) {
+        return context.getString(R.string.destaque_legenda_linha, tipo.selo, context.getString(tipo.nome),
+                context.getString(tipo.explicacao));
+    }
+
+    /** Explicação só dos destaques que apareceram; vazia se não houver. */
+    public List<String> legenda(Context context) {
+        List<String> linhas = new ArrayList<>();
+        for (Tipo tipo : presentes())
+            linhas.add(explicacao(context, tipo));
+        return linhas;
     }
 
     /** Pontos dos pedidos ganhos, com peso: truco 1, seis 2, nove 3, doze 4. */
@@ -199,10 +366,21 @@ public class DestaquesUtil {
         if (piorPedido != null)
             linhas.add(selo(comSelos, SELO_PIOR_PEDIDOS, context.getString(R.string.compartilhar_destaque_pior_pedidos,
                     nomeJogador(context, dbs, piorPedido.JogadorID), pontosPerdidos, pedidosPerdidos, pedidosTotalPior)));
+        if (maoDeVaca != null)
+            linhas.add(selo(comSelos, SELO_MAO_DE_VACA, context.getString(R.string.compartilhar_destaque_mao_de_vaca,
+                    nomeJogador(context, dbs, maoDeVaca.getJogadorID()), maoDeVaca.SaldoPontos(),
+                    plural(context, R.plurals.qtde_pedidos_feitos, maoDeVacaPedidos))));
+        if (coracaoDeLeao != null)
+            linhas.add(selo(comSelos, SELO_CORACAO_DE_LEAO, context.getString(R.string.compartilhar_destaque_coracao_de_leao,
+                    nomeJogador(context, dbs, coracaoDeLeao.JogadorID),
+                    plural(context, R.plurals.qtde_pedidos_feitos, coracaoDeLeaoPedidos))));
         if (!reisDo11.isEmpty())
             linhas.add(selo(comSelos, SELO_REI_DO_11, context.getString(R.string.compartilhar_destaque_rei_do_11,
                     nomes(context, dbs, reisDo11),
                     context.getResources().getQuantityString(R.plurals.qtde_quedas, reiDo11Quedas, reiDo11Quedas))));
+        if (!carrascos.isEmpty())
+            linhas.add(selo(comSelos, SELO_CARRASCO, context.getString(R.string.compartilhar_destaque_carrasco,
+                    nomes(context, dbs, carrascos), plural(context, R.plurals.qtde_quedas, carrascoQuedas))));
         if (maiorVirada != null) {
             //times com mais viradas primeiro; dois times: "Novos 2 x 1 Velhos"
             List<Long> times = new ArrayList<>(timesNasViradas);
@@ -217,7 +395,7 @@ public class DestaquesUtil {
                     partes.add(context.getString(R.string.viradas_time, nomeTime(context, dbs, time), viradas(time)));
                 placar = String.join(context.getString(R.string.separador_ponto), partes);
             }
-            linhas.add(selo(comSelos, SELO_VIRADA, context.getString(R.string.compartilhar_destaque_viradas, placar)));
+            linhas.add(selo(comSelos, SELO_VIRADAS, context.getString(R.string.compartilhar_destaque_viradas, placar)));
             linhas.add(selo(comSelos, SELO_VIRADA, context.getString(R.string.compartilhar_destaque_maior_virada,
                     nomeTime(context, dbs, maiorVirada.TimeVencedorID), maiorVirada.vencedorNaDesvantagem,
                     maiorVirada.perdedorNaDesvantagem, maiorVirada.perdedorFinal, nomeJogador(context, dbs, maiorVirada.PeID))));
@@ -229,18 +407,46 @@ public class DestaquesUtil {
             linhas.add(selo(comSelos, SELO_QUEDAS, context.getString(R.string.compartilhar_destaque_quedas,
                     nomes(context, dbs, ids), melhoresSaldo.get(0).SaldoQuedas())));
         }
+        if (!maosDeSabao.isEmpty())
+            linhas.add(selo(comSelos, SELO_MAO_DE_SABAO, context.getString(R.string.compartilhar_destaque_mao_de_sabao,
+                    nomesTimes(context, dbs, maosDeSabao), plural(context, R.plurals.qtde_viradas_sofridas, maoDeSabaoViradas))));
+        if (!reisDoMarreco.isEmpty())
+            linhas.add(selo(comSelos, SELO_REI_DO_MARRECO, context.getString(R.string.compartilhar_destaque_rei_do_marreco,
+                    nomesTimes(context, dbs, reisDoMarreco), plural(context, R.plurals.qtde_quedas, reiDoMarrecoQuedas))));
+        if (!fregueses.isEmpty())
+            linhas.add(selo(comSelos, SELO_FREGUES, context.getString(R.string.compartilhar_destaque_fregues,
+                    nomesTimes(context, dbs, fregueses), plural(context, R.plurals.qtde_quedas_perdidas_seguidas, freguesSeguidas))));
         return linhas;
+    }
+
+    private static String plural(Context context, int plural, int qtde) {
+        return context.getResources().getQuantityString(plural, qtde, qtde);
+    }
+
+    /** Nomes dos times empatados: "Patos" ou "Patos e Marrecos". */
+    private static String nomesTimes(Context context, AppRoomDatabase dbs, List<Long> times) {
+        List<String> nomes = new ArrayList<>();
+        for (long time : times)
+            nomes.add(nomeTime(context, dbs, time));
+        return juntar(context, nomes);
     }
 
     /** Nomes dos empatados: "Ana", "Ana e Bia", "Ana, Bia e Caio". */
     private static String nomes(Context context, AppRoomDatabase dbs, List<Long> jogadores) {
-        StringBuilder nomes = new StringBuilder();
-        for (int i = 0; i < jogadores.size(); i++) {
+        List<String> nomes = new ArrayList<>();
+        for (long jogador : jogadores)
+            nomes.add(nomeJogador(context, dbs, jogador));
+        return juntar(context, nomes);
+    }
+
+    private static String juntar(Context context, List<String> nomes) {
+        StringBuilder texto = new StringBuilder();
+        for (int i = 0; i < nomes.size(); i++) {
             if (i > 0)
-                nomes.append(context.getString(i == jogadores.size() - 1 ? R.string.retro_e : R.string.separador_nomes));
-            nomes.append(nomeJogador(context, dbs, jogadores.get(i)));
+                texto.append(context.getString(i == nomes.size() - 1 ? R.string.retro_e : R.string.separador_nomes));
+            texto.append(nomes.get(i));
         }
-        return nomes.toString();
+        return texto.toString();
     }
 
     private int viradas(long timeID) {
@@ -268,8 +474,14 @@ public class DestaquesUtil {
             s.append(SELO_PEDIDOS).append(' ');
         if (piorPedido != null && piorPedido.JogadorID == jogadorID)
             s.append(SELO_PIOR_PEDIDOS).append(' ');
+        if (maoDeVaca != null && maoDeVaca.getJogadorID() == jogadorID)
+            s.append(SELO_MAO_DE_VACA).append(' ');
+        if (coracaoDeLeao != null && coracaoDeLeao.JogadorID == jogadorID)
+            s.append(SELO_CORACAO_DE_LEAO).append(' ');
         if (reisDo11.contains(jogadorID))
             s.append(SELO_REI_DO_11).append(' ');
+        if (carrascos.contains(jogadorID))
+            s.append(SELO_CARRASCO).append(' ');
         for (PartidaJogador p : melhoresSaldo)
             if (p.getJogadorID() == jogadorID)
                 s.append(SELO_QUEDAS).append(' ');

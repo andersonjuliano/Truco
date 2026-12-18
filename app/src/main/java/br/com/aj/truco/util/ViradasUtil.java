@@ -20,8 +20,9 @@ public class ViradasUtil {
         public int vencedorNaDesvantagem, perdedorNaDesvantagem;
         //pontos do perdedor quando a queda fechou
         public int perdedorFinal;
-        //pé da mão que fechou a queda
+        //pé da mão que fechou a queda e se foi o time dele que ganhou
         public long PeID;
+        public boolean peVenceu;
 
         /** @param desvantagemMinima pontos atrás que o vencedor precisa ter superado */
         public boolean virada(int desvantagemMinima) {
@@ -73,6 +74,7 @@ public class ViradasUtil {
             q.TimePerdedorID = m.TimePerdedorID;
             q.maos = qtde;
             q.PeID = m.JogadorID;
+            q.peVenceu = m.TimePeID == m.TimeVencedorID;
             if (venceuTime1) {
                 q.maiorDesvantagem = desv1;
                 q.vencedorNaDesvantagem = desv1Time1;

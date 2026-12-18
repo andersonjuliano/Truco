@@ -62,6 +62,7 @@ public class ViradasUtilTest {
         assertEquals(9, virada.perdedorNaDesvantagem);
         assertEquals(11, virada.perdedorFinal);
         assertEquals(7, virada.PeID);
+        assertTrue(virada.peVenceu);
         assertTrue(virada.virada(6));
         assertTrue(virada.virada(9));
         assertFalse(virada.virada(10));
@@ -71,6 +72,13 @@ public class ViradasUtilTest {
         assertEquals(1, rapida.maos);
         assertEquals(0, rapida.maiorDesvantagem);
         assertFalse(rapida.virada(6));
+    }
+
+    @Test
+    public void peVenceu_soQuandoOTimeDoPeFechaAQueda() {
+        List<Mao> maos = new ArrayList<>();
+        maos.add(mao(1, 0, 0, 12, 1, T2));    //pé do time 1, quem fechou foi o time 2
+        assertFalse(ViradasUtil.quedas(maos).get(0).peVenceu);
     }
 
     @Test

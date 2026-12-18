@@ -65,6 +65,11 @@
         android:label="@string/menu_recordes"
         tools:layout="@layout/fragment_recordes" />
     <fragment
+        android:id="@+id/nav_destaques"
+        android:name="br.com.aj.truco.ui.DestaquesFragment"
+        android:label="@string/menu_destaques"
+        tools:layout="@layout/fragment_destaques" />
+    <fragment
         android:id="@+id/nav_sorteio"
         android:name="br.com.aj.truco.ui.SorteioFragment"
         android:label="@string/menu_sorteio"

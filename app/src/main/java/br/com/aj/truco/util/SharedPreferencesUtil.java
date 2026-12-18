@@ -35,6 +35,7 @@ public class SharedPreferencesUtil {
     public static final String KEY_MARCAR_PEDIDOS = "KEY_MARCAR_PEDIDOS";
     //pontos atrás (6 a 11) que o vencedor precisa ter superado para a queda ser uma virada
     public static final String KEY_VIRADA_DESVANTAGEM = "KEY_VIRADA_DESVANTAGEM";
+    public static final String KEY_LEGENDA_COMPARTILHAR = "KEY_LEGENDA_COMPARTILHAR";
     public static final String NARRAR_DESLIGADO = "desligado";
     public static final String NARRAR_QUEDAS = "quedas";
     public static final String NARRAR_MAO_DE_ONZE = "mao_de_onze";
@@ -84,5 +85,10 @@ public class SharedPreferencesUtil {
         } catch (NumberFormatException e) {
             return ViradasUtil.DESVANTAGEM_PADRAO;
         }
+    }
+
+    /** Incluir a explicação dos destaques no texto e na imagem compartilhados. */
+    public static boolean incluirLegendaAoCompartilhar(Context context) {
+        return getAppSharedPreferences(context).getBoolean(KEY_LEGENDA_COMPARTILHAR, false);
     }
 }

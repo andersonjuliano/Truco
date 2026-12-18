@@ -22,12 +22,12 @@
     <string name="compartilhar_quedas">%1$s %2$d × %3$d %4$s</string>
     <string name="compartilhar_queda_atual">Queda atual: %1$d × %2$d</string>
     <string name="compartilhar_destaques">Destaques</string>
-    <string name="compartilhar_destaque_maos">• Melhor pé: %1$s +%2$d</string>
-    <string name="compartilhar_destaque_pior_pe">• Pior pé: %1$s -%2$d</string>
-    <string name="compartilhar_destaque_pedidos">• Melhor truqueiro: %1$s +%2$d (ganhou %3$d de %4$d)</string>
-    <string name="compartilhar_destaque_pior_pedidos">• Pior truqueiro: %1$s -%2$d (perdeu %3$d de %4$d)</string>
+    <string name="compartilhar_destaque_maos">• Pé de Ouro: %1$s +%2$d</string>
+    <string name="compartilhar_destaque_pior_pe">• Pé Frio: %1$s -%2$d</string>
+    <string name="compartilhar_destaque_pedidos">• Garganta de Ouro: %1$s +%2$d (ganhou %3$d de %4$d)</string>
+    <string name="compartilhar_destaque_pior_pedidos">• Só no Grito: %1$s -%2$d (perdeu %3$d de %4$d)</string>
     <string name="compartilhar_destaque_rei_do_11">• Rei do 11: %1$s (%2$s)</string>
-    <string name="compartilhar_destaque_quedas">• Melhor saldo de quedas: %1$s +%2$d</string>
+    <string name="compartilhar_destaque_quedas">• Dono da Mesa: %1$s +%2$d</string>
     <string name="separador_nomes">", "</string>
     <string name="compartilhar_escolher">Compartilhar placar</string>
     <string name="compartilhar_sem_partida">Nenhuma partida ativa para compartilhar.</string>
@@ -176,7 +176,7 @@
     <string name="retro_maior_vencedor">🏆 Maior vencedor (saldo de quedas)</string>
     <string name="retro_melhor_dupla">🤝 Melhor dupla</string>
     <string name="retro_maior_sequencia">🔥 Maior sequência</string>
-    <string name="retro_melhor_pe">👑 Melhor pé</string>
+    <string name="retro_melhor_pe">👑 Pé de Ouro</string>
     <string name="retro_mais_pediu">🎯 Quem mais pediu truco</string>
     <string name="retro_mao_de_onze">⏱️ Melhor na mão de onze</string>
     <string name="retro_rei_do_11">🤴 Rei do 11</string>
@@ -184,7 +184,7 @@
     <string name="retro_pe_quente">🍀 Pé quente no 11 a 11</string>
     <string name="retro_pe_frio">🥶 Pé frio no 11 a 11</string>
     <string name="retro_viradas">🔄 Viradas dos times</string>
-    <string name="retro_maior_virada">🔄 Maior virada</string>
+    <string name="retro_maior_virada">⚔️ Coração Valente (maior virada)</string>
 
     <!-- Excluir partidas -->
     <string name="partida_ver_maos">Ver mãos jogadas</string>
@@ -214,7 +214,50 @@
 
     <!-- Viradas -->
     <string name="compartilhar_destaque_viradas">• Viradas: %1$s</string>
-    <string name="compartilhar_destaque_maior_virada">• Maior virada: %1$s, de %2$d x %3$d para 12 x %4$d (pé: %5$s)</string>
+    <string name="compartilhar_destaque_mao_de_vaca">• Mão de Vaca: %1$s +%2$d (%3$s)</string>
+    <string name="compartilhar_destaque_coracao_de_leao">• Coração de Leão: %1$s (%2$s de 9 ou 12)</string>
+    <string name="compartilhar_destaque_carrasco">• Carrasco: %1$s (%2$s)</string>
+    <string name="compartilhar_destaque_mao_de_sabao">• Mão de Sabão: %1$s (%2$s)</string>
+    <string name="compartilhar_destaque_rei_do_marreco">• Rei do Marreco: %1$s (%2$s de 12 a 0)</string>
+    <string name="compartilhar_destaque_fregues">• O Freguês: %1$s (%2$s)</string>
+
+    <!-- Explicação dos destaques (legenda da Estatística e tela Destaques) -->
+    <string name="destaque_legenda_linha">%1$s %2$s: %3$s</string>
+    <string name="destaques_legenda_titulo">O que é cada destaque</string>
+    <string name="destaques_bloco_legenda">O que é cada destaque\n%1$s</string>
+    <string name="destaques_ver_todos">Ver todos os destaques</string>
+    <string name="destaques_jogadores">Destaques dos jogadores</string>
+    <string name="destaques_times">Destaques dos times</string>
+    <string name="destaque_pe_de_ouro">Pé de Ouro</string>
+    <string name="destaque_pe_de_ouro_exp">quem mais ganhou pontos dando as cartas.</string>
+    <string name="destaque_pe_frio">Pé Frio</string>
+    <string name="destaque_pe_frio_exp">quem mais perdeu pontos dando as cartas.</string>
+    <string name="destaque_garganta_de_ouro">Garganta de Ouro</string>
+    <string name="destaque_garganta_de_ouro_exp">quem mais ganhou pedindo truco (seis vale 2, nove vale 3 e doze vale 4).</string>
+    <string name="destaque_so_no_grito">Só no Grito</string>
+    <string name="destaque_so_no_grito_exp">quem mais perdeu pedindo truco (com o mesmo peso).</string>
+    <string name="destaque_mao_de_vaca">Mão de Vaca</string>
+    <string name="destaque_mao_de_vaca_exp">ganhou dando as cartas pedindo menos truco que a média: vence na quietude, de ponto em ponto.</string>
+    <string name="destaque_coracao_de_leao">Coração de Leão</string>
+    <string name="destaque_coracao_de_leao_exp">quem mais pediu 9 ou 12.</string>
+    <string name="destaque_rei_do_11">Rei do 11</string>
+    <string name="destaque_rei_do_11_exp">quem mais fechou quedas dando as cartas com 11 na mesa.</string>
+    <string name="destaque_carrasco">Carrasco</string>
+    <string name="destaque_carrasco_exp">quem, dando as cartas, mais fechou quedas para o próprio time.</string>
+    <string name="destaque_dono_da_mesa">Dono da Mesa</string>
+    <string name="destaque_dono_da_mesa_exp">melhor saldo de quedas (aparece quando houve troca de jogadores ou com várias partidas).</string>
+    <string name="destaque_coracao_valente">Coração Valente</string>
+    <string name="destaque_coracao_valente_exp">o time que fez a maior virada: ganhou a queda depois de estar bem atrás no placar.</string>
+    <string name="destaque_mao_de_sabao">Mão de Sabão</string>
+    <string name="destaque_mao_de_sabao_exp">o time que mais deixou o adversário virar.</string>
+    <string name="destaque_rei_do_marreco">Rei do Marreco</string>
+    <string name="destaque_rei_do_marreco_exp">o time que mais perdeu queda de 12 a 0.</string>
+    <string name="destaque_fregues">O Freguês</string>
+    <string name="destaque_fregues_exp">o time que mais perdeu quedas seguidas.</string>
+    <string name="menu_destaques">Destaques</string>
+    <string name="legenda_compartilhar">Explicação dos destaques ao compartilhar</string>
+    <string name="legenda_compartilhar_resumo">Inclui no fim do texto e da imagem o que significa cada destaque da partida.</string>
+    <string name="compartilhar_destaque_maior_virada">• Coração Valente: %1$s, de %2$d x %3$d para 12 x %4$d (pé: %5$s)</string>
     <string name="viradas_time">%1$s %2$d</string>
     <string name="separador_ponto">" · "</string>
     <string name="virada_desvantagem">Virada: mínimo de pontos atrás</string>
@@ -418,6 +461,14 @@
     <plurals name="qtde_viradas">
         <item quantity="one">%d virada</item>
         <item quantity="other">%d viradas</item>
+    </plurals>
+    <plurals name="qtde_viradas_sofridas">
+        <item quantity="one">%d virada sofrida</item>
+        <item quantity="other">%d viradas sofridas</item>
+    </plurals>
+    <plurals name="qtde_quedas_perdidas_seguidas">
+        <item quantity="one">%d queda perdida</item>
+        <item quantity="other">%d quedas perdidas seguidas</item>
     </plurals>
     <plurals name="qtde_pedidos_feitos">
         <item quantity="one">%d pedido</item>

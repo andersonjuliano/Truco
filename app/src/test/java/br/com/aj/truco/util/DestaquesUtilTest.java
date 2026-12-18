@@ -169,4 +169,81 @@ public class DestaquesUtilTest {
         assertEquals(DestaquesUtil.SELO_PE + " " + DestaquesUtil.SELO_PEDIDOS + " " + DestaquesUtil.SELO_QUEDAS, d.selos(1));
         assertEquals(DestaquesUtil.SELO_PIOR_PE, d.selos(2));
     }
+
+    @Test
+    public void maoDeVaca_saldoPositivoPedindoMenosQueAMedia() {
+        PartidaJogador quieto = pe(1, 10, 2);     //+8, nenhum pedido
+        PartidaJogador gritao = pe(2, 6, 1);      //+5, 4 pedidos
+        PartidaJogador frio = pe(3, 1, 6);        //-5, 2 pedidos
+        List<PartidaJogador> lista = Arrays.asList(quieto, gritao, frio);
+        DestaquesUtil d = DestaquesUtil.calcular(lista, Arrays.asList(pedidos(2, 4, 2), pedidos(3, 2, 0)), false);
+        assertSame(quieto, d.maoDeVaca);
+        assertEquals(0, d.maoDeVacaPedidos);
+        assertTrue(d.selos(1).contains(DestaquesUtil.SELO_MAO_DE_VACA));
+
+        //sem pedidos marcados não há como saber quem pede menos
+        assertNull(DestaquesUtil.calcular(lista, Collections.emptyList(), false).maoDeVaca);
+    }
+
+    @Test
+    public void coracaoDeLeao_maisPedidosDe9Ou12EDesempatePorGanhos() {
+        PedidoTrucoResumo a = pedidos(1, 5, 5);
+        a.Nove = 2;
+        PedidoTrucoResumo b = pedidos(2, 0, 0);
+        b.Nove = 1;
+        b.Doze = 1;
+        b.DozeGanhos = 1;
+        DestaquesUtil d = DestaquesUtil.calcular(null, Arrays.asList(a, b), false);
+        assertSame(b, d.coracaoDeLeao);
+        assertEquals(2, d.coracaoDeLeaoPedidos);
+
+        //só truco não dá Coração de Leão
+        assertNull(DestaquesUtil.calcular(null, Collections.singletonList(pedidos(1, 9, 9)), false).coracaoDeLeao);
+    }
+
+    /** Partida com virada do time 1, duas quedas de 12 a 0 do time 2 e o pé 7 fechando 2 quedas para o próprio time. */
+    private static DestaquesUtil quedasDosTimes() {
+        long t1 = ViradasUtilTest.T1, t2 = ViradasUtilTest.T2;
+        List<br.com.aj.truco.classe.Mao> maos = new java.util.ArrayList<>(ViradasUtilTest.viradaDe0x9(1)); //T1 vira, pé 7
+        maos.add(ViradasUtilTest.mao(1, 0, 0, 12, 8, t2));   //T1 perde de 12 a 0
+        maos.add(ViradasUtilTest.mao(1, 0, 0, 12, 7, t2));   //T1 perde de 12 a 0 de novo (pé 7 do time 1)
+        maos.add(ViradasUtilTest.mao(1, 0, 0, 12, 7, t1));   //pé 7 fecha para o time 1; T2 perde de 12 a 0
+        return DestaquesUtil.calcular(null, null, null, maos, 6, false);
+    }
+
+    @Test
+    public void carrasco_peQueMaisFechouQuedasParaOProprioTime() {
+        DestaquesUtil d = quedasDosTimes();
+        assertEquals(Collections.singletonList(7L), d.carrascos);
+        assertEquals(2, d.carrascoQuedas);
+        assertEquals(DestaquesUtil.SELO_CARRASCO + " " + DestaquesUtil.SELO_VIRADA, d.selos(7));
+    }
+
+    @Test
+    public void destaquesDosTimes_marrecoFreguesEMaoDeSabao() {
+        DestaquesUtil d = quedasDosTimes();
+        assertEquals(Collections.singletonList(ViradasUtilTest.T1), d.reisDoMarreco);
+        assertEquals(2, d.reiDoMarrecoQuedas);
+        assertEquals(Collections.singletonList(ViradasUtilTest.T1), d.fregueses);
+        assertEquals(2, d.freguesSeguidas);
+        assertEquals(Collections.singletonList(ViradasUtilTest.T2), d.maosDeSabao);
+        assertEquals(1, d.maoDeSabaoViradas);
+    }
+
+    @Test
+    public void presentes_soOsDestaquesQueApareceram() {
+        assertEquals(Arrays.asList(DestaquesUtil.CARRASCO, DestaquesUtil.CORACAO_VALENTE, DestaquesUtil.MAO_DE_SABAO,
+                DestaquesUtil.REI_DO_MARRECO, DestaquesUtil.FREGUES), quedasDosTimes().presentes());
+        assertTrue(DestaquesUtil.calcular(null, null, false).presentes().isEmpty());
+    }
+
+    @Test
+    public void maiores_todosOsEmpatadosEmOrdemEComMinimo() {
+        java.util.Map<Long, Integer> valores = new java.util.HashMap<>();
+        valores.put(3L, 2);
+        valores.put(1L, 2);
+        valores.put(2L, 1);
+        assertEquals(Arrays.asList(1L, 3L), DestaquesUtil.maiores(valores, 2));
+        assertTrue(DestaquesUtil.maiores(valores, 3).isEmpty());
+    }
 }
