@@ -252,6 +252,8 @@
     <string name="compartilhar_destaque_morreu_na_praia">• Morreu na Praia: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_rei_do_marreco">• Rei do Marreco: %1$s (%2$s de 12 a 0)</string>
     <string name="compartilhar_destaque_fregues">• O Freguês: %1$s (%2$s)</string>
+    <string name="compartilhar_texto">Texto</string>
+    <string name="compartilhar_imagem_botao">Imagem</string>
     <string name="compartilhar_destaque_sangue_frio">• Sangue Frio: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_arregao">• Arregão: %1$s (%2$s)</string>
 

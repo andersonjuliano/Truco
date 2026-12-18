@@ -54,6 +54,10 @@ import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class EstatisticaFragment extends Fragment {
 
+    //resumo da partida encerrada: mostrar esta partida e já abrir o compartilhar da imagem
+    public static final String ARG_PARTIDA_ID = "partidaID";
+    public static final String ARG_COMPARTILHAR = "compartilhar";
+
     //private EstatisticaViewModel estatisticaViewModel;
     private FragmentEstatisticaBinding binding;
 
@@ -260,6 +264,13 @@ public class EstatisticaFragment extends Fragment {
 //
 //            }
 //        });
+
+        //veio do resumo da partida encerrada: compartilha a imagem uma vez só (não ao girar a tela)
+        Bundle args = getArguments();
+        if (args != null && args.getBoolean(ARG_COMPARTILHAR, false)) {
+            args.putBoolean(ARG_COMPARTILHAR, false);
+            CompartilharImagem();
+        }
         return root;
     }
 
@@ -268,6 +279,10 @@ public class EstatisticaFragment extends Fragment {
      * acabou de encerrar), a última. 0 se não houver partidas.
      */
     private long PartidaMostrada(AppRoomDatabase dbs) {
+        //partida pedida pelo resumo da partida encerrada (na "Nova partida" a ativa já é a nova)
+        long pedida = getArguments() == null ? 0 : getArguments().getLong(ARG_PARTIDA_ID, 0);
+        if (pedida > 0 && dbs.partidaDAO().getPartida(pedida) != null)
+            return pedida;
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
         if (dbs.partidaDAO().getPartida(partidaID) != null)
             return partidaID;

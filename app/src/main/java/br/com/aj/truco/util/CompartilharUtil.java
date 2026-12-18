@@ -6,11 +6,13 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.net.Uri;
+import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+import androidx.navigation.Navigation;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -26,6 +28,7 @@ import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
+import br.com.aj.truco.ui.EstatisticaFragment;
 
 ///Monta o texto do placar da partida e abre o compartilhar do Android (WhatsApp, Telegram...)
 public final class CompartilharUtil {
@@ -100,8 +103,24 @@ public final class CompartilharUtil {
                 .setTitle(R.string.partida_encerrada)
                 .setMessage(texto)
                 .setNegativeButton(R.string.fechar, null)
-                .setPositiveButton(R.string.compartilhar, (dialog, which) -> compartilhar(activity, partidaID))
+                .setNeutralButton(R.string.compartilhar_texto, (dialog, which) -> compartilhar(activity, partidaID))
+                .setPositiveButton(R.string.compartilhar_imagem_botao, (dialog, which) -> abrirImagem(activity, partidaID))
                 .show();
+    }
+
+    /**
+     * Abre a Estatística da partida encerrada já compartilhando a imagem; se não der para
+     * navegar (fora da tela principal), compartilha o texto.
+     */
+    private static void abrirImagem(Activity activity, long partidaID) {
+        Bundle args = new Bundle();
+        args.putLong(EstatisticaFragment.ARG_PARTIDA_ID, partidaID);
+        args.putBoolean(EstatisticaFragment.ARG_COMPARTILHAR, true);
+        try {
+            Navigation.findNavController(activity, R.id.nav_host_fragment_content_main).navigate(R.id.nav_estatistica, args);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            compartilhar(activity, partidaID);
+        }
     }
 
     /**
