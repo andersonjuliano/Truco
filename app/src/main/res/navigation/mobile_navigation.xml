@@ -70,6 +70,11 @@
         android:label="@string/menu_destaques"
         tools:layout="@layout/fragment_destaques" />
     <fragment
+        android:id="@+id/nav_conquistas"
+        android:name="br.com.aj.truco.ui.ConquistasFragment"
+        android:label="@string/menu_conquistas"
+        tools:layout="@layout/fragment_conquistas" />
+    <fragment
         android:id="@+id/nav_sorteio"
         android:name="br.com.aj.truco.ui.SorteioFragment"
         android:label="@string/menu_sorteio"

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.ConquistasFragment">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="88dp">
+
+            <!-- quais jogadores mostrar: só os ativos ou todos -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/conquistas_filtro"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="12dp"
+                app:checkedChip="@id/conquistas_filtro_ativos"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/conquistas_filtro_ativos"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/jogadores_ativos" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/conquistas_filtro_todos"
+                    style="@style/Widget.MaterialComponents.Chip.Choice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/jogadores_todos" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <TextView
+                android:id="@+id/conquistas_dica"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:text="@string/conquistas_dica" />
+
+            <TextView
+                android:id="@+id/conquistas_aviso"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:padding="24dp"
+                android:text="@string/conquistas_sem_dados"
+                android:textSize="18sp"
+                android:visibility="gone" />
+
+            <!-- conteúdo capturado ao compartilhar como imagem -->
+            <LinearLayout
+                android:id="@+id/conquistas_conteudo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/colorBackground"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:padding="8dp"
+                    android:text="@string/conquistas_titulo"
+                    android:textSize="24sp"
+                    android:textStyle="bold" />
+
+                <!-- um card por jogador (criados no código) -->
+                <LinearLayout
+                    android:id="@+id/conquistas_lista"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <ImageButton
+        android:id="@+id/conquistas_compartilhar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="32dp"
+        android:background="@drawable/round_button"
+        android:contentDescription="@string/compartilhar_imagem"
+        android:padding="10dp"
+        android:src="@drawable/baseline_share_24" />
+</FrameLayout>

@@ -63,6 +63,10 @@
                     android:icon="@drawable/baseline_emoji_events_24"
                     android:title="@string/menu_destaques" />
                 <item
+                    android:id="@+id/nav_conquistas"
+                    android:icon="@drawable/baseline_military_tech_24"
+                    android:title="@string/menu_conquistas" />
+                <item
                     android:id="@+id/nav_historico_partida"
                     android:icon="@drawable/baseline_list_alt_24"
                     android:title="@string/menu_historico_partida" />
