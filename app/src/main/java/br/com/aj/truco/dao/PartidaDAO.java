@@ -96,7 +96,5 @@ public interface PartidaDAO {
             " AND NOT EXISTS (SELECT 1 FROM PartidaJogada j WHERE j.PartidaID = p.PartidaID)")
     List<Long> getSemMaos(long partidaAtivaID);
 
-    @Query("DELETE FROM Partida WHERE (PontosTime1 + PontosTime2 + VitoriaTime1 + VitoriaTime2) = 0 AND PartidaID != :partidaID")
-    int deleteNull(long partidaID);
 
 }

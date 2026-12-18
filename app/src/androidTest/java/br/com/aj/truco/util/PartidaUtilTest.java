@@ -135,6 +135,41 @@ public class PartidaUtilTest {
     }
 
     @Test
+    public void recalcularPe_refazPelasMaosEMantemQuedas() {
+        long id = PartidaUtil.criarPartida(dbs, timeA, timeB);
+        mao(id, timeA, ana);   //mão perdida de 3 pontos com a Ana no pé
+
+        //estatística fora de sincronia (como ficava após um Desfazer com erro)
+        PartidaJogador errado = dbs.partidaJogadorDAO().getByJogadorPartida(ana, id);
+        if (errado == null) {
+            errado = new PartidaJogador();
+            errado.setJogadorID(ana);
+            errado.setPartidaID(id);
+            errado.setPartidaJogadorID(dbs.partidaJogadorDAO().insert(errado));
+        }
+        errado.setVitoria(-2);
+        errado.setDerrota(5);
+        errado.setPontosGanhos(-6);
+        errado.setPontosPerdidos(1);
+        errado.somarQuedasGanhas();
+        dbs.partidaJogadorDAO().update(errado);
+
+        PartidaUtil.recalcularPe(dbs, id, ana);
+
+        PartidaJogador certo = dbs.partidaJogadorDAO().getByJogadorPartida(ana, id);
+        assertEquals(0, certo.getVitoria());
+        assertEquals(1, certo.getDerrota());
+        assertEquals(0, certo.getPontosGanhos());
+        assertEquals(3, certo.getPontosPerdidos());
+        assertEquals(1, certo.getQuedasGanhas());   //quedas não são recalculadas
+
+        //sem mãos do jogador: tudo zerado
+        PartidaUtil.recalcularPe(dbs, id, bia);
+        PartidaJogador semMaos = dbs.partidaJogadorDAO().getByJogadorPartida(bia, id);
+        assertEquals(0, semMaos.getVitoria() + semMaos.getDerrota() + semMaos.getPontosGanhos() + semMaos.getPontosPerdidos());
+    }
+
+    @Test
     public void excluirPartida_apagaSoOQueEDela() {
         long manter = PartidaUtil.criarPartida(dbs, timeA, timeB);
         long maoManter = mao(manter, timeA, ana);

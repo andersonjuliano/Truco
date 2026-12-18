@@ -20,13 +20,7 @@ import androidx.navigation.ui.NavigationUI;
 
 import com.google.android.material.navigation.NavigationView;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-
 import br.com.aj.truco.classe.Jogador;
-import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.ActivityMainBinding;
@@ -47,28 +41,9 @@ public class MainActivity extends AppCompatActivity {
             new ActivityResultContracts.StartActivityForResult(), resultado -> {
                 if (resultado.getResultCode() != RESULT_OK || resultado.getData() == null || resultado.getData().getData() == null)
                     return;
-                try {
-                    BackupUtil.exportar(this, resultado.getData().getData());
-                    Toast.makeText(this, R.string.backup_exportado, Toast.LENGTH_LONG).show();
-                } catch (Exception e) {
-                    Log.e(TAG, "Erro ao exportar backup", e);
-                    Toast.makeText(this, R.string.backup_erro_exportar, Toast.LENGTH_LONG).show();
-                }
+                BackupUtil.concluirExportacao(this, resultado.getData().getData());
             });
 
-    //importar: o usuário escolhe o arquivo de backup e confirma a substituição dos dados
-    private final ActivityResultLauncher<Intent> importarLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(), resultado -> {
-                if (resultado.getResultCode() != RESULT_OK || resultado.getData() == null || resultado.getData().getData() == null)
-                    return;
-                final android.net.Uri origem = resultado.getData().getData();
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setMessage(R.string.backup_importar_confirmar)
-                        .setCancelable(false)
-                        .setNegativeButton(R.string.cancelar, null)
-                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> importarBackup(origem))
-                        .show();
-            });
 
 
     private AppRoomDatabase dbs;
@@ -116,12 +91,7 @@ public class MainActivity extends AppCompatActivity {
 
     ///Abre o seletor de arquivos para salvar o backup do banco
     private void exportarBackup() {
-        String data = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/octet-stream");
-        intent.putExtra(Intent.EXTRA_TITLE, getString(R.string.backup_nome_arquivo, data));
-        exportarLauncher.launch(intent);
+        exportarLauncher.launch(BackupUtil.intentExportar(this));
     }
 
     ///Sugere exportar o backup quando passou do intervalo configurado e houve jogo desde o último
@@ -137,6 +107,15 @@ public class MainActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.backup_depois, null)
                 .setPositiveButton(R.string.backup_exportar_agora, (dialog, which) -> exportarBackup())
                 .show();
+    }
+
+    @Override
+    public boolean onPrepareOptionsMenu(Menu menu) {
+        //o exemplo só pode ser cadastrado com o banco vazio
+        MenuItem exemplo = menu.findItem(R.id.action_cadastrar_exemplo);
+        if (exemplo != null)
+            exemplo.setVisible(bancoVazio());
+        return super.onPrepareOptionsMenu(menu);
     }
 
     @Override
@@ -225,95 +204,6 @@ public class MainActivity extends AppCompatActivity {
 //        });
 
 
-        MenuItem mLimparEstatistica = menu.findItem(R.id.action_limpar_estatistica);
-        mLimparEstatistica.setOnMenuItemClickListener(item -> {
-
-            try {
-
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setMessage(getString(R.string.action_limpar_estatisticas_confirmar))
-                        .setCancelable(false)
-                        .setNegativeButton(R.string.cancelar, null)
-                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
-
-                            long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
-                            int qtde = dbs.partidaJogadorDAO().deleteJogadorExcluido();
-                            qtde += dbs.partidaJogadorDAO().deleteNull(partidaID);
-                            qtde += dbs.partidaJogadorDAO().deleteZero();
-                            qtde += dbs.partidaDAO().deleteNull(partidaID);
-                            Toast.makeText(getBaseContext(), qtde + " estatísticas excluídas", Toast.LENGTH_LONG).show();
-
-                        }).show();
-
-            } catch (Exception e) {
-                Log.e(TAG, "Erro ao executar a ação do menu", e);
-            }
-
-            return false;
-        });
-
-        MenuItem mCorrigirEstatistica = menu.findItem(R.id.action_corrigir_estatistica);
-        mCorrigirEstatistica.setOnMenuItemClickListener(item -> {
-
-            try {
-
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setMessage(getString(R.string.action_corrigir_estatisticas_confirmar))
-                        .setCancelable(false)
-                        .setNegativeButton(R.string.cancelar, null)
-                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
-
-                            //partida atual selecionada
-                            long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getBaseContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
-
-                            //List<PartidaJogador> partidaJogadorList = dbs.partidaJogadorDAO().getByPartida(partidaID);
-                            //todos os jogadores
-                            List<Jogador> jogadorList = dbs.jogadorDAO().getAll();
-
-                            int qtde = 0;
-                            for (Jogador jogador : jogadorList) {
-
-                                boolean incluir = false;
-
-                                //verifica se tem partida para o jogador
-                                PartidaJogador partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(jogador.getJogadorID(), partidaID);
-                                if (partidaJogador == null) {
-                                    partidaJogador = new PartidaJogador();
-                                    partidaJogador.setJogadorID(jogador.getJogadorID());
-                                    partidaJogador.setPartidaID(partidaID);
-                                    incluir = true;
-                                }
-
-                                PartidaJogador partidaJogadorNova = dbs.partidaJogadorDAO().getFromPartidaJogadaByPartidaJogador(partidaID, partidaJogador.getJogadorID());
-                                if (partidaJogadorNova != null) {
-
-                                    partidaJogador.setVitoria(partidaJogadorNova.getVitoria());
-                                    partidaJogador.setDerrota(partidaJogadorNova.getDerrota());
-                                    partidaJogador.setPontosPerdidos(partidaJogadorNova.getPontosPerdidos());
-                                    partidaJogador.setPontosGanhos(partidaJogadorNova.getPontosGanhos());
-
-                                    if (incluir)
-                                        dbs.partidaJogadorDAO().insert(partidaJogador);
-                                    else
-                                        dbs.partidaJogadorDAO().update(partidaJogador);
-
-                                    qtde++;
-
-                                }
-
-                            }
-
-                            Toast.makeText(getBaseContext(), qtde + " estatísticas corrigidas.", Toast.LENGTH_LONG).show();
-                        }).show();
-
-            } catch (Exception e) {
-                Log.e(TAG, "Erro ao executar a ação do menu", e);
-                Toast.makeText(getBaseContext(), e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-
-            return false;
-        });
-
         MenuItem mEncerrarPartida = menu.findItem(R.id.action_encerrar_partida);
         mEncerrarPartida.setOnMenuItemClickListener(item -> {
             if (!PartidaUtil.temPartidaEmAndamento(this)) {
@@ -336,48 +226,6 @@ public class MainActivity extends AppCompatActivity {
         mCompartilhar.setOnMenuItemClickListener(item -> {
             long partidaID = SharedPreferencesUtil.getAppSharedPreferences(this).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
             CompartilharUtil.compartilhar(this, partidaID);
-            return false;
-        });
-
-        MenuItem mExportar = menu.findItem(R.id.action_exportar);
-        mExportar.setOnMenuItemClickListener(item -> {
-            exportarBackup();
-            return false;
-        });
-
-        MenuItem mImportar = menu.findItem(R.id.action_importar);
-        mImportar.setOnMenuItemClickListener(item -> {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("*/*");
-            importarLauncher.launch(intent);
-            return false;
-        });
-
-        MenuItem mLimparBase = menu.findItem(R.id.action_limpar);
-        mLimparBase.setOnMenuItemClickListener(item -> {
-
-            try {
-
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setMessage(getString(R.string.action_apagar_confirmar))
-                        .setCancelable(false)
-                        .setNegativeButton(R.string.cancelar, null)
-                        .setPositiveButton(R.string.ok, (dialogInterface, i) -> {
-
-                            dbs.pedidoTrucoDAO().deleteAll();
-                            dbs.partidaJogadaDAO().deleteAll();
-                            dbs.partidaDAO().deleteAll();
-                            dbs.partidaJogadorDAO().deleteAll();
-                            dbs.jogadorDAO().deleteAll();
-
-                        }).show();
-
-            } catch (Exception e) {
-                Log.e(TAG, "Erro ao executar a ação do menu", e);
-                Toast.makeText(getBaseContext(), e.getMessage(), Toast.LENGTH_LONG).show();
-            }
-
             return false;
         });
 
@@ -414,40 +262,6 @@ public class MainActivity extends AppCompatActivity {
         return true;
     }
 
-    private void importarBackup(android.net.Uri origem) {
-        switch (BackupUtil.importar(this, origem)) {
-            case SUCESSO:
-                Toast.makeText(this, R.string.backup_importado, Toast.LENGTH_LONG).show();
-                reiniciarApp();
-                break;
-            case VERSAO_MAIS_NOVA:
-                new android.app.AlertDialog.Builder(MainActivity.this)
-                        .setMessage(R.string.backup_versao_nova)
-                        .setPositiveButton(R.string.ok, null)
-                        .show();
-                break;
-            case ARQUIVO_INVALIDO:
-                Toast.makeText(this, R.string.backup_arquivo_invalido, Toast.LENGTH_LONG).show();
-                break;
-            default:
-                //o banco pode ter sido fechado e restaurado: reinicia para reabrir
-                Toast.makeText(this, R.string.backup_erro_importar, Toast.LENGTH_LONG).show();
-                reiniciarApp();
-                break;
-        }
-    }
-
-    /**
-     * Reinicia o app para que todas as telas abram o banco novamente.
-     */
-    private void reiniciarApp() {
-        Intent intent = getPackageManager().getLaunchIntentForPackage(getPackageName());
-        if (intent != null) {
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-        }
-        finish();
-    }
 
     private boolean bancoVazio() {
         return dbs.timeDAO().CountAll() == 0 && dbs.jogadorDAO().CountAll() == 0;

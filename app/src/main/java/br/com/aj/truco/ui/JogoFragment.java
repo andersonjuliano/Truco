@@ -53,6 +53,7 @@ import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.LogUtil;
 import br.com.aj.truco.util.NarradorUtil;
 import br.com.aj.truco.util.SequenciasUtil;
+import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class JogoFragment extends BaseFragment {
@@ -483,38 +484,27 @@ public class JogoFragment extends BaseFragment {
                                     int pontosAntes = (timeVencedorID == partida.getTime1ID()) ? partidaJogada.getPontosTime1() : partidaJogada.getPontosTime2();
                                     boolean deduzirQuedas = (pontosAntes + partidaJogada.getPontos() >= 12);
 
-                                    partidaJogador = dbs.partidaJogadorDAO().getByJogadorPartida(partidaJogada.getJogadorID(), partida.getPartidaID());   //partidaJogadores.stream().filter(x -> x.getJogadorID() == partidaJogada.getJogadorID()).findFirst().orElse(null);
+                                    //tudo numa transação: se algo falhar, nada fica pela metade
+                                    dbs.runInTransaction(() -> {
+                                        //apaga a mão e os pedidos de truco dela
+                                        dbs.pedidoTrucoDAO().deleteByPartidaJogada(partidaJogada.getPartidaJogadaID());
+                                        dbs.partidaJogadaDAO().delete(partidaJogada);
 
+                                        //o pé é recalculado pelas mãos que sobraram (não subtrai)
+                                        partidaJogador = PartidaUtil.recalcularPe(dbs, partida.getPartidaID(), partidaJogada.getJogadorID());
 
-                                    if (partidaJogada.isVitoria()) {
-                                        partidaJogador.somarPontosGanhos(partidaJogada.getPontos() * -1);
-                                        partidaJogador.deduzirVitoria();
-                                    } else {
-                                        partidaJogador.somarPontosPerdidos(partidaJogada.getPontos() * -1);
-                                        partidaJogador.deduzirDerrota();
-                                    }
+                                        partida.setPontosTime1(partidaJogada.getPontosTime1());
+                                        partida.setPontosTime2(partidaJogada.getPontosTime2());
+                                        partida.setVitoriaTime1(partidaJogada.getVitoriasTime1());
+                                        partida.setVitoriaTime2(partidaJogada.getVitoriasTime2());
+                                        dbs.partidaDAO().update(partida);
 
-                                    partida.setPontosTime1(partidaJogada.getPontosTime1());
-                                    partida.setPontosTime2(partidaJogada.getPontosTime2());
-                                    partida.setVitoriaTime1(partidaJogada.getVitoriasTime1());
-                                    partida.setVitoriaTime2(partidaJogada.getVitoriasTime2());
-
-                                    //grava a partida e estatistica do jogador
-                                    dbs.partidaJogadorDAO().update(partidaJogador);
-                                    dbs.partidaDAO().update(partida);
+                                        //a jogada desfeita fechou uma queda: estorna as quedas de quem está na mesa
+                                        if (deduzirQuedas)
+                                            atualizarQuedas(timeVencedorID, -1);
+                                    });
 
                                     jogadorPe = dbs.jogadorDAO().getJogador(partidaJogada.getJogadorID());
-
-
-                                    //a jogada desfeita fechou uma queda: estorna as quedas de quem está na mesa
-                                    if (deduzirQuedas) {
-                                        atualizarQuedas(timeVencedorID, -1);
-                                    }
-
-                                    //deleta o historico e os pedidos de truco da mão
-                                    dbs.pedidoTrucoDAO().deleteByPartidaJogada(partidaJogada.getPartidaJogadaID());
-                                    dbs.partidaJogadaDAO().delete(partidaJogada);
-
                                     CarregarTela();
 
 

@@ -48,7 +48,7 @@ public interface PartidaJogadorDAO {
             "  HAVING (Vitoria > 0 OR Derrota>0) ")
     List<PartidaJogador> getFromPartidaJogadaByPartida(long partidaid);
 
-    ///Seleciona a PartidaJogador, porém somando as PartidaJogada, utilizada para corrigir as estatística se acontecer algum erro
+    ///Seleciona a PartidaJogador somando as PartidaJogada (o Desfazer recalcula o pé com ela)
     @Query("SELECT 0 as PartidaJogadorID," +
             " 0 as TimeJogadorID, " +
             " PartidaID, " +
@@ -178,14 +178,8 @@ public interface PartidaJogadorDAO {
     @Query("DELETE FROM PartidaJogador WHERE PartidaID = :partidaID")
     int deleteByPartida(long partidaID);
 
-    @Query("DELETE FROM PartidaJogador WHERE JogadorID NOT IN (SELECT JogadorID  FROM Jogador)")
-    int deleteJogadorExcluido();
 
-    @Query("DELETE FROM PartidaJogador WHERE PartidaID  IN (SELECT PartidaID  FROM Partida WHERE (PontosTime1 + PontosTime2 + VitoriaTime1 + VitoriaTime2) = 0 AND PartidaID != :partidaID)")
-    int deleteNull(long partidaID);
 
-    @Query("DELETE FROM PartidaJogador WHERE (PontosGanhos + PontosPerdidos + Vitoria + Derrota + QuedasGanhas + QuedasPerdidas) = 0")
-    int deleteZero();
 
 
 }

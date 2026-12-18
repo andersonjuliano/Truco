@@ -71,6 +71,32 @@ public class PartidaUtil {
         CompartilharUtil.mostrarPartidaEncerrada(activity, anteriorID);
     }
 
+    /**
+     * Refaz vitórias, derrotas e pontos do pé na partida a partir das mãos gravadas (usado pelo
+     * Desfazer: recalcular em vez de subtrair não deixa a estatística negativa nem fora de
+     * sincronia). As quedas ficam como estão. Grava e devolve a estatística do jogador.
+     */
+    public static PartidaJogador recalcularPe(AppRoomDatabase dbs, long partidaID, long jogadorID) {
+        PartidaJogador atual = dbs.partidaJogadorDAO().getByJogadorPartida(jogadorID, partidaID);
+        boolean incluir = (atual == null);
+        if (incluir) {
+            atual = new PartidaJogador();
+            atual.setJogadorID(jogadorID);
+            atual.setPartidaID(partidaID);
+        }
+        //sem mãos do jogador a consulta não devolve nada: tudo zerado
+        PartidaJogador somado = dbs.partidaJogadorDAO().getFromPartidaJogadaByPartidaJogador(partidaID, jogadorID);
+        atual.setVitoria(somado == null ? 0 : somado.getVitoria());
+        atual.setDerrota(somado == null ? 0 : somado.getDerrota());
+        atual.setPontosGanhos(somado == null ? 0 : somado.getPontosGanhos());
+        atual.setPontosPerdidos(somado == null ? 0 : somado.getPontosPerdidos());
+        if (incluir)
+            atual.setPartidaJogadorID(dbs.partidaJogadorDAO().insert(atual));
+        else
+            dbs.partidaJogadorDAO().update(atual);
+        return atual;
+    }
+
     /** Há partida ativa (em andamento)? */
     public static boolean temPartidaEmAndamento(Context context) {
         long partidaID = SharedPreferencesUtil.getAppSharedPreferences(context).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);

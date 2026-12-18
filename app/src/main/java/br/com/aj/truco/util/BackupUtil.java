@@ -1,11 +1,14 @@
 package br.com.aj.truco.util;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
 import android.util.Log;
+import android.widget.Toast;
 
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
@@ -15,7 +18,12 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+
+import br.com.aj.truco.R;
 
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.dao.AppRoomDatabase;
@@ -226,5 +234,86 @@ public final class BackupUtil {
         while ((lidos = in.read(buffer)) != -1)
             out.write(buffer, 0, lidos);
         out.flush();
+    }
+
+    /** Seletor de arquivos para salvar o backup (o nome leva a data de hoje). */
+    public static Intent intentExportar(Context context) {
+        String data = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("application/octet-stream");
+        intent.putExtra(Intent.EXTRA_TITLE, context.getString(R.string.backup_nome_arquivo, data));
+        return intent;
+    }
+
+    /** Seletor de arquivos para escolher o backup a importar. */
+    public static Intent intentImportar() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        return intent;
+    }
+
+    /** Grava o backup no arquivo escolhido e avisa o resultado. */
+    public static void concluirExportacao(Context context, Uri destino) {
+        try {
+            exportar(context, destino);
+            Toast.makeText(context, R.string.backup_exportado, Toast.LENGTH_LONG).show();
+        } catch (Exception e) {
+            Log.e(TAG, "Erro ao exportar backup", e);
+            Toast.makeText(context, R.string.backup_erro_exportar, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    /** Importa o backup escolhido, avisa o resultado e reinicia o app quando o banco foi trocado. */
+    public static void concluirImportacao(Activity activity, Uri origem) {
+        switch (importar(activity, origem)) {
+            case SUCESSO:
+                Toast.makeText(activity, R.string.backup_importado, Toast.LENGTH_LONG).show();
+                reiniciarApp(activity);
+                break;
+            case VERSAO_MAIS_NOVA:
+                new android.app.AlertDialog.Builder(activity)
+                        .setMessage(R.string.backup_versao_nova)
+                        .setPositiveButton(R.string.ok, null)
+                        .show();
+                break;
+            case ARQUIVO_INVALIDO:
+                Toast.makeText(activity, R.string.backup_arquivo_invalido, Toast.LENGTH_LONG).show();
+                break;
+            default:
+                //o banco pode ter sido fechado e restaurado: reinicia para reabrir
+                Toast.makeText(activity, R.string.backup_erro_importar, Toast.LENGTH_LONG).show();
+                reiniciarApp(activity);
+                break;
+        }
+    }
+
+    /**
+     * Apaga partidas, mãos, pedidos, estatísticas, jogadores e times e zera a partida ativa.
+     * As configurações (tema, placar, backup) ficam.
+     */
+    public static void apagarTudo(Context context) {
+        AppRoomDatabase dbs = AppRoomDatabase.getDatabase(context);
+        dbs.runInTransaction(() -> {
+            dbs.pedidoTrucoDAO().deleteAll();
+            dbs.partidaJogadaDAO().deleteAll();
+            dbs.partidaJogadorDAO().deleteAll();
+            dbs.partidaDAO().deleteAll();
+            dbs.jogadorDAO().deleteAll();
+            dbs.timeDAO().deleteAll();
+        });
+        SharedPreferencesUtil.getAppSharedPreferences(context).edit()
+                .putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0).apply();
+    }
+
+    /** Reinicia o app para que todas as telas abram o banco novamente. */
+    public static void reiniciarApp(Activity activity) {
+        Intent intent = activity.getPackageManager().getLaunchIntentForPackage(activity.getPackageName());
+        if (intent != null) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            activity.startActivity(intent);
+        }
+        activity.finish();
     }
 }

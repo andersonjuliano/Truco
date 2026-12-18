@@ -87,6 +87,16 @@
 
     <PreferenceCategory app:title="@string/backup_header">
 
+        <Preference
+            app:key="KEY_EXPORTAR"
+            app:summary="@string/backup_exportar_resumo"
+            app:title="@string/action_exportar" />
+
+        <Preference
+            app:key="KEY_IMPORTAR"
+            app:summary="@string/backup_importar_resumo"
+            app:title="@string/action_importar" />
+
         <ListPreference
             app:defaultValue="15"
             app:entries="@array/lembrete_backup_opcoes"
@@ -94,6 +104,11 @@
             app:key="KEY_LEMBRETE_BACKUP_DIAS"
             app:title="@string/lembrete_backup"
             app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            app:key="KEY_APAGAR_TUDO"
+            app:summary="@string/apagar_tudo_resumo"
+            app:title="@string/apagar_tudo" />
 
     </PreferenceCategory>
 
