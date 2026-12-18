@@ -9,11 +9,14 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
+import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.Time;
 import br.com.aj.truco.dao.AppRoomDatabase;
@@ -50,6 +53,7 @@ public class PartidaUtil {
             dbs.partidaJogadaDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
             dbs.pedidoTrucoDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
             dbs.partidaJogadorDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
+            dbs.partidaJogadaJogadorDAO().trocarTime(partida.getPartidaID(), antigo.getTimeID(), novo.getTimeID());
         });
     }
 
@@ -95,6 +99,31 @@ public class PartidaUtil {
         else
             dbs.partidaJogadorDAO().update(atual);
         return atual;
+    }
+
+    /** Grava quem está na mesa (com o time de cada um) na mão que acabou de ser marcada. */
+    public static void gravarMesa(AppRoomDatabase dbs, long partidaID, long partidaJogadaID) {
+        List<PartidaJogadaJogador> mesa = new ArrayList<>();
+        for (Jogador jogador : dbs.jogadorDAO().getJogadoresNaPartida()) {
+            if (jogador.getTimeID() <= 0)
+                continue;
+            PartidaJogadaJogador linha = new PartidaJogadaJogador();
+            linha.setPartidaJogadaID(partidaJogadaID);
+            linha.setPartidaID(partidaID);
+            linha.setJogadorID(jogador.getJogadorID());
+            linha.setTimeID(jogador.getTimeID());
+            mesa.add(linha);
+        }
+        if (!mesa.isEmpty())
+            dbs.partidaJogadaJogadorDAO().insert(mesa);
+    }
+
+    /** Mesa de cada mão, pelo ID da mão. */
+    public static Map<Long, List<PartidaJogadaJogador>> mesaPorMao(List<PartidaJogadaJogador> linhas) {
+        Map<Long, List<PartidaJogadaJogador>> mesa = new HashMap<>();
+        for (PartidaJogadaJogador linha : linhas)
+            mesa.computeIfAbsent(linha.getPartidaJogadaID(), k -> new ArrayList<>()).add(linha);
+        return mesa;
     }
 
     /** Há partida ativa (em andamento)? */
@@ -248,6 +277,7 @@ public class PartidaUtil {
     static void excluirNoBanco(AppRoomDatabase dbs, long partidaID) {
         dbs.pedidoTrucoDAO().deleteByPartida(partidaID);
         dbs.partidaJogadaDAO().deleteByPartida(partidaID);
+        dbs.partidaJogadaJogadorDAO().deleteByPartida(partidaID);
         dbs.partidaJogadorDAO().deleteByPartida(partidaID);
         Partida partida = dbs.partidaDAO().getPartida(partidaID);
         if (partida != null)

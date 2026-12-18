@@ -76,7 +76,7 @@ public interface PartidaJogadorDAO {
     PartidaJogador getByJogadorPartida(long jogadorid, long partidaid);
 
     //duplas (dois jogadores no mesmo time) com as quedas que fizeram juntos, em todas as partidas
-    @Query("SELECT a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, 0 AS TimeID, " +
+    @Query("SELECT 0 AS PartidaID, a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, 0 AS TimeID, " +
             " COUNT(*) AS Partidas, " +
             " SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) AS QuedasGanhas, " +
             " SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) AS QuedasPerdidas " +
@@ -88,7 +88,7 @@ public interface PartidaJogadorDAO {
     List<DuplaResumo> getDuplas();
 
     //duplas de uma partida
-    @Query("SELECT a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, MAX(a.TimeJogadorID) AS TimeID, " +
+    @Query("SELECT 0 AS PartidaID, a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, MAX(a.TimeJogadorID) AS TimeID, " +
             " COUNT(*) AS Partidas, " +
             " SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) AS QuedasGanhas, " +
             " SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) AS QuedasPerdidas " +
@@ -99,12 +99,23 @@ public interface PartidaJogadorDAO {
             " HAVING SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) + SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) > 0")
     List<DuplaResumo> getDuplasByPartida(long partidaID);
 
+    //duplas de cada partida separadas (juntadas com a mesa de cada mão no DuplasUtil)
+    @Query("SELECT a.PartidaID, a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, MAX(a.TimeJogadorID) AS TimeID, " +
+            " 1 AS Partidas, " +
+            " MIN(a.QuedasGanhas, b.QuedasGanhas) AS QuedasGanhas, " +
+            " MIN(a.QuedasPerdidas, b.QuedasPerdidas) AS QuedasPerdidas " +
+            " FROM PartidaJogador a " +
+            " JOIN PartidaJogador b ON b.PartidaID = a.PartidaID AND b.TimeJogadorID = a.TimeJogadorID AND b.JogadorID > a.JogadorID " +
+            " WHERE a.TimeJogadorID > 0 " +
+            " GROUP BY a.PartidaID, a.JogadorID, b.JogadorID")
+    List<DuplaResumo> getDuplasPorPartida();
+
     //saldo de cada jogador em cada partida, em ordem de partida (gráfico de evolução do Ranking)
     @Query("SELECT * FROM PartidaJogador WHERE QuedasGanhas + QuedasPerdidas > 0 ORDER BY PartidaID")
     List<PartidaJogador> getComQuedas();
 
     //duplas de um conjunto de partidas (períodos do Ranking)
-    @Query("SELECT a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, 0 AS TimeID, " +
+    @Query("SELECT 0 AS PartidaID, a.JogadorID AS Jogador1ID, b.JogadorID AS Jogador2ID, 0 AS TimeID, " +
             " COUNT(*) AS Partidas, " +
             " SUM(MIN(a.QuedasGanhas, b.QuedasGanhas)) AS QuedasGanhas, " +
             " SUM(MIN(a.QuedasPerdidas, b.QuedasPerdidas)) AS QuedasPerdidas " +

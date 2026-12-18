@@ -48,6 +48,7 @@ import br.com.aj.truco.generic.RecyclerViewListenerHack;
 import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.DestaquesUtil;
+import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class EstatisticaFragment extends Fragment {
@@ -97,7 +98,8 @@ public class EstatisticaFragment extends Fragment {
         adapter.setPedidos(pedidosPartida);
         DestaquesUtil destaques = DestaquesUtil.calcular(partidaJogadores, pedidosPartida,
                 MaosDeOnze(Collections.singletonList(partidaID)), Maos(Collections.singletonList(partidaID)),
-                SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedas);
+                SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedas)
+                .comMesa(PartidaUtil.mesaPorMao(dbs.partidaJogadaJogadorDAO().getByPartida(partidaID)));
         adapter.setDestaques(destaques);
         MostrarDestaques(partida != null ? destaques : null);
         recyclerView.setAdapter(adapter);
@@ -204,7 +206,8 @@ public class EstatisticaFragment extends Fragment {
                                     : Collections.singletonList(PartidaMostrada(dbs));
                             DestaquesUtil destaquesFiltro = DestaquesUtil.calcular(partidaJogadores, pedidos,
                                     MaosDeOnze(partidasMostradas), Maos(partidasMostradas),
-                                    SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedasFiltro);
+                                    SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedasFiltro)
+                                    .comMesa(PartidaUtil.mesaPorMao(dbs.partidaJogadaJogadorDAO().getAll()));
                             adapter.setDestaques(destaquesFiltro);
                             recyclerView.setAdapter(adapter);
 

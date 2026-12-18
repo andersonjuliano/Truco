@@ -11,6 +11,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
+import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.Time;
@@ -21,7 +22,8 @@ import br.com.aj.truco.classe.Time;
         Time.class,
         Partida.class,
         PartidaJogador.class,
-        PedidoTruco.class},
+        PedidoTruco.class,
+        PartidaJogadaJogador.class},
         version = AppRoomDatabase.DBVERSION
         //verificar se precisa mesmo de autoMigrations
         //, autoMigrations = {@AutoMigration(from = 6, to = 7), @AutoMigration(from = 7, to = 8), @AutoMigration(from = 8, to = 9), @AutoMigration(from = 9, to = 10)}
@@ -40,8 +42,10 @@ public abstract class AppRoomDatabase extends RoomDatabase {
 
     public abstract PedidoTrucoDAO pedidoTrucoDAO();
 
+    public abstract PartidaJogadaJogadorDAO partidaJogadaJogadorDAO();
+
     private static volatile AppRoomDatabase INSTANCE;
-    public static final int DBVERSION = 15;
+    public static final int DBVERSION = 16;
     /**
      * Fecha o banco e descarta a instância (usado na importação do backup).
      */
@@ -69,6 +73,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_12_13)
                             .addMigrations(MIGRATION_13_14)
                             .addMigrations(MIGRATION_14_15)
+                            .addMigrations(MIGRATION_15_16)
                             // .fallbackToDestructiveMigration()
                             .allowMainThreadQueries()
                             .build();
@@ -179,6 +184,25 @@ public abstract class AppRoomDatabase extends RoomDatabase {
             database.execSQL("DELETE FROM PartidaJogador " +
                     " WHERE PartidaJogadorID NOT IN (SELECT MIN(PartidaJogadorID) FROM PartidaJogador " +
                     "                                 GROUP BY PartidaID, JogadorID)");
+        }
+    };
+
+    /**
+     * Mesa de cada mão (tabela PartidaJogadaJogador) e a marca de quem correu do truco
+     * (PedidoTruco.Correu). Os dados existentes ficam como estão: as mãos antigas não têm mesa.
+     */
+    public static final Migration MIGRATION_15_16 = new Migration(15, 16) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("CREATE TABLE IF NOT EXISTS `PartidaJogadaJogador` (" +
+                    "`PartidaJogadaJogadorID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`PartidaJogadaID` INTEGER NOT NULL, `PartidaID` INTEGER NOT NULL, " +
+                    "`JogadorID` INTEGER NOT NULL, `TimeID` INTEGER NOT NULL)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_PartidaJogadaJogador_PartidaJogadaID` " +
+                    "ON `PartidaJogadaJogador` (`PartidaJogadaID`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_PartidaJogadaJogador_PartidaID` " +
+                    "ON `PartidaJogadaJogador` (`PartidaID`)");
+            database.execSQL("ALTER TABLE `PedidoTruco` ADD COLUMN `Correu` INTEGER NOT NULL DEFAULT 0");
         }
     };
 }

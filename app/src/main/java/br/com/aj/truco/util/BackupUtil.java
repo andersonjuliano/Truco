@@ -298,6 +298,7 @@ public final class BackupUtil {
         dbs.runInTransaction(() -> {
             dbs.pedidoTrucoDAO().deleteAll();
             dbs.partidaJogadaDAO().deleteAll();
+            dbs.partidaJogadaJogadorDAO().deleteAll();
             dbs.partidaJogadorDAO().deleteAll();
             dbs.partidaDAO().deleteAll();
             dbs.jogadorDAO().deleteAll();

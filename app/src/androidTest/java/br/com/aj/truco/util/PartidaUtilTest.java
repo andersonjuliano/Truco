@@ -20,6 +20,7 @@ import java.util.Map;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
+import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.Time;
@@ -90,6 +91,7 @@ public class PartidaUtilTest {
         p.setPontos(3);
         p.setGanhou(true);
         dbs.pedidoTrucoDAO().insert(p);
+        PartidaUtil.gravarMesa(dbs, partidaID, maoID);
         return maoID;
     }
 
@@ -114,6 +116,9 @@ public class PartidaUtilTest {
         assertEquals((long) timeB.getTimeID(), depois.getTime2ID());
         assertEquals((long) timeC.getTimeID(), timeDaMao(maoA));
         assertEquals((Object) timeC.getTimeID(), timesDosJogadores(id).get(ana));
+        for (PartidaJogadaJogador linha : dbs.partidaJogadaJogadorDAO().getByPartidaJogada(maoA))
+            if (linha.getJogadorID() == ana)
+                assertEquals((long) timeC.getTimeID(), linha.getTimeID());
         assertEquals(1, dbs.timeDAO().getTime(timeC.getTimeID()).getOrdem());
         assertEquals(2, dbs.timeDAO().getTime(timeB.getTimeID()).getOrdem());
         assertFalse(dbs.timeDAO().getTime(timeA.getTimeID()).isAtivo());
@@ -187,12 +192,28 @@ public class PartidaUtilTest {
         assertEquals(null, dbs.partidaDAO().getPartida(excluir));
         assertEquals(0, dbs.partidaJogadaDAO().contarByPartida(excluir));
         assertTrue(dbs.partidaJogadorDAO().getByPartida(excluir).isEmpty());
+        assertTrue(dbs.partidaJogadaJogadorDAO().getByPartida(excluir).isEmpty());
         for (PartidaJogada m : dbs.partidaJogadaDAO().getAll())
             assertTrue(dbs.pedidoTrucoDAO().getByPartidaJogada(m.getPartidaJogadaID()).size() == 1);
         //a outra partida continua inteira
         assertEquals(1, dbs.partidaJogadaDAO().contarByPartida(manter));
         assertEquals(1, dbs.pedidoTrucoDAO().getByPartidaJogada(maoManter).size());
         assertEquals(3, dbs.partidaJogadorDAO().getByPartida(manter).size());
+        assertEquals(3, dbs.partidaJogadaJogadorDAO().getByPartidaJogada(maoManter).size());
+    }
+
+    @Test
+    public void gravarMesa_soQuemEstaNaMesaComOTime() {
+        long id = PartidaUtil.criarPartida(dbs, timeA, timeB);
+        long maoID = mao(id, timeA, ana);
+
+        Map<Long, Long> mesa = new HashMap<>();
+        for (PartidaJogadaJogador linha : dbs.partidaJogadaJogadorDAO().getByPartidaJogada(maoID))
+            mesa.put(linha.getJogadorID(), linha.getTimeID());
+        assertEquals(3, mesa.size());
+        assertFalse(mesa.containsKey(davi));   //fora da mesa
+        assertEquals((Object) timeA.getTimeID(), mesa.get(ana));
+        assertEquals((Object) timeB.getTimeID(), mesa.get(bia));
     }
 
     @Test

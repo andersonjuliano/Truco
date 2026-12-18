@@ -1,6 +1,7 @@
 package br.com.aj.truco.classe;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
@@ -22,6 +23,9 @@ public class PedidoTruco {
     private long TimeID;
     private int Pontos;
     private boolean Ganhou;
+    //o adversário correu deste pedido (a mão foi para o time que pediu, com o valor anterior)
+    @ColumnInfo(defaultValue = "0")
+    private boolean Correu;
 
     public long getPedidoTrucoID() {
         return PedidoTrucoID;
@@ -77,5 +81,13 @@ public class PedidoTruco {
 
     public void setGanhou(boolean ganhou) {
         Ganhou = ganhou;
+    }
+
+    public boolean isCorreu() {
+        return Correu;
+    }
+
+    public void setCorreu(boolean correu) {
+        Correu = correu;
     }
 }

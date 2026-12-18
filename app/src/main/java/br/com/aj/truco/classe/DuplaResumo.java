@@ -6,6 +6,8 @@ package br.com.aj.truco.classe;
  * ganhas/perdidas dos dois (exato quando jogaram juntos a partida inteira).
  */
 public class DuplaResumo {
+    //só nas consultas por partida (getDuplasPorPartida)
+    public long PartidaID;
     public long Jogador1ID;
     public long Jogador2ID;
     //time da dupla (só na consulta de uma partida; 0 em todas as partidas)

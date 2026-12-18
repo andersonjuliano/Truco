@@ -239,6 +239,31 @@ public class DestaquesUtilTest {
     }
 
     @Test
+    public void comMesa_seloDeTimeNosJogadoresQueEstavamNoTime() {
+        List<br.com.aj.truco.classe.Mao> maos = ViradasUtilTest.buscaAte11x11(1, ViradasUtilTest.T1);
+        long ultimaMao = 77;
+        maos.get(maos.size() - 1).PartidaJogadaID = ultimaMao;
+        DestaquesUtil d = DestaquesUtil.calcular(null, null, null, maos, 6, false);
+
+        //na mão que fechou a queda: jogadores 2 e 4 no time 2 (que morreu na praia), 1 e 3 no time 1
+        java.util.Map<Long, List<br.com.aj.truco.classe.PartidaJogadaJogador>> mesa = new java.util.HashMap<>();
+        List<br.com.aj.truco.classe.PartidaJogadaJogador> linhas = new java.util.ArrayList<>();
+        for (long[] jt : new long[][]{{1, 1}, {2, 2}, {3, 1}, {4, 2}}) {
+            br.com.aj.truco.classe.PartidaJogadaJogador l = new br.com.aj.truco.classe.PartidaJogadaJogador();
+            l.setPartidaJogadaID(ultimaMao);
+            l.setJogadorID(jt[0]);
+            l.setTimeID(jt[1]);
+            linhas.add(l);
+        }
+        mesa.put(ultimaMao, linhas);
+        d.comMesa(mesa);
+
+        assertTrue(d.selos(2).contains(DestaquesUtil.SELO_MORREU_NA_PRAIA));
+        assertTrue(d.selos(4).contains(DestaquesUtil.SELO_MORREU_NA_PRAIA));
+        assertTrue(!d.selos(1).contains(DestaquesUtil.SELO_MORREU_NA_PRAIA));
+    }
+
+    @Test
     public void destaquesDosTimes_comEmpateNaoAparecem() {
         //cada time perde uma queda de 12 a 0: empate, sem Rei do Marreco
         List<br.com.aj.truco.classe.Mao> maos = Arrays.asList(

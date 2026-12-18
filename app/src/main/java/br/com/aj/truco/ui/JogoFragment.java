@@ -43,6 +43,7 @@ import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Partida;
 import br.com.aj.truco.classe.PartidaJogada;
+import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.Time;
@@ -225,6 +226,7 @@ public class JogoFragment extends BaseFragment {
 
             long partidaJogadaID = dbs.partidaJogadaDAO().insert(partidaJogada);
             GravarPedidosDaMao(partidaJogadaID, partida.getTime1ID());
+            PartidaUtil.gravarMesa(dbs, partida.getPartidaID(), partidaJogadaID);
 
 
             boolean fechouQueda = partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0;
@@ -272,6 +274,7 @@ public class JogoFragment extends BaseFragment {
 
             long partidaJogadaID = dbs.partidaJogadaDAO().insert(partidaJogada);
             GravarPedidosDaMao(partidaJogadaID, partida.getTime2ID());
+            PartidaUtil.gravarMesa(dbs, partida.getPartidaID(), partidaJogadaID);
 
 
             boolean fechouQueda = partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0;
@@ -487,8 +490,12 @@ public class JogoFragment extends BaseFragment {
 
                                     //tudo numa transação: se algo falhar, nada fica pela metade
                                     dbs.runInTransaction(() -> {
-                                        //apaga a mão e os pedidos de truco dela
+                                        //quem estava na mesa nesta mão (mãos antigas não têm: usa a mesa atual)
+                                        List<Jogador> mesaDaMao = MesaDaMao(partidaJogada.getPartidaJogadaID());
+
+                                        //apaga a mão, os pedidos de truco e a mesa dela
                                         dbs.pedidoTrucoDAO().deleteByPartidaJogada(partidaJogada.getPartidaJogadaID());
+                                        dbs.partidaJogadaJogadorDAO().deleteByPartidaJogada(partidaJogada.getPartidaJogadaID());
                                         dbs.partidaJogadaDAO().delete(partidaJogada);
 
                                         //o pé é recalculado pelas mãos que sobraram (não subtrai)
@@ -500,9 +507,9 @@ public class JogoFragment extends BaseFragment {
                                         partida.setVitoriaTime2(partidaJogada.getVitoriasTime2());
                                         dbs.partidaDAO().update(partida);
 
-                                        //a jogada desfeita fechou uma queda: estorna as quedas de quem está na mesa
+                                        //a jogada desfeita fechou uma queda: estorna as quedas de quem estava na mesa
                                         if (deduzirQuedas)
-                                            atualizarQuedas(timeVencedorID, -1);
+                                            atualizarQuedas(timeVencedorID, -1, mesaDaMao);
                                     });
 
                                     jogadorPe = dbs.jogadorDAO().getJogador(partidaJogada.getJogadorID());
@@ -782,8 +789,27 @@ public class JogoFragment extends BaseFragment {
      * na mesa (Ordem > 0), conforme o time atual de cada um.
      */
     private void atualizarQuedas(long timeVencedorID, int fator) {
+        atualizarQuedas(timeVencedorID, fator, dbs.jogadorDAO().getJogadoresNaPartida());
+    }
 
-        List<Jogador> jogadoresNaMesa = dbs.jogadorDAO().getJogadoresNaPartida();
+    /**
+     * Jogadores da mesa gravada na mão (só ID e time); sem mesa gravada (mãos antigas), a mesa atual.
+     */
+    private List<Jogador> MesaDaMao(long partidaJogadaID) {
+        List<PartidaJogadaJogador> linhas = dbs.partidaJogadaJogadorDAO().getByPartidaJogada(partidaJogadaID);
+        if (linhas.isEmpty())
+            return dbs.jogadorDAO().getJogadoresNaPartida();
+        List<Jogador> mesa = new ArrayList<>();
+        for (PartidaJogadaJogador linha : linhas) {
+            Jogador jogador = new Jogador();
+            jogador.setJogadorID(linha.getJogadorID());
+            jogador.setTimeID(linha.getTimeID());
+            mesa.add(jogador);
+        }
+        return mesa;
+    }
+
+    private void atualizarQuedas(long timeVencedorID, int fator, List<Jogador> jogadoresNaMesa) {
 
         for (Jogador jogador : jogadoresNaMesa) {
 

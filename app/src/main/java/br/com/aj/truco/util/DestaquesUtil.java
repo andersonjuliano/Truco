@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
+import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.Time;
@@ -111,6 +113,12 @@ public class DestaquesUtil {
     public int morreuNaPraiaQuedas;
     public List<Long> fregueses = new ArrayList<>();
     public int freguesSeguidas;
+    //quedas do cálculo e as da maior sequência de cada time (selos de time nos jogadores, com a mesa)
+    private List<ViradasUtil.Queda> quedas = new ArrayList<>();
+    private final Map<Long, List<Long>> maioresSequencias = new HashMap<>();
+    private int desvantagemMinima;
+    //selos de time de cada jogador que estava no time destacado
+    private final Map<Long, Set<String>> selosDeTime = new HashMap<>();
 
     public static DestaquesUtil calcular(List<PartidaJogador> estatisticas, List<PedidoTrucoResumo> pedidos, boolean considerarQuedas) {
         return calcular(estatisticas, pedidos, null, considerarQuedas);
@@ -230,6 +238,9 @@ public class DestaquesUtil {
         //viradas: quantas cada time fez e a maior (empate: a primeira)
         if (maos != null) {
             List<ViradasUtil.Queda> quedas = ViradasUtil.quedas(maos);
+            d.quedas = quedas;
+            d.desvantagemMinima = desvantagemMinima;
+            Map<Long, List<Long>> sequencias = new HashMap<>();
             Map<Long, Integer> viradasSofridas = new HashMap<>(), fechadas = new HashMap<>(),
                     dozeAZero = new HashMap<>(), maioresSeguidas = new HashMap<>(), seguidas = new HashMap<>(),
                     praia = new HashMap<>();
@@ -248,9 +259,15 @@ public class DestaquesUtil {
                 if (q.PartidaID != partida) {
                     partida = q.PartidaID;
                     seguidas.clear();
+                    sequencias.clear();
                 }
                 seguidas.put(q.TimeVencedorID, 0);
+                sequencias.put(q.TimeVencedorID, new ArrayList<>());
                 int perdidas = seguidas.merge(q.TimePerdedorID, 1, Integer::sum);
+                List<Long> sequencia = sequencias.computeIfAbsent(q.TimePerdedorID, k -> new ArrayList<>());
+                sequencia.add(q.PartidaJogadaID);
+                if (perdidas > maioresSeguidas.getOrDefault(q.TimePerdedorID, 0))
+                    d.maioresSequencias.put(q.TimePerdedorID, new ArrayList<>(sequencia));
                 maioresSeguidas.merge(q.TimePerdedorID, perdidas, Math::max);
 
                 if (!q.virada(desvantagemMinima))
@@ -290,6 +307,36 @@ public class DestaquesUtil {
             }
         }
         return d;
+    }
+
+    /**
+     * Com a mesa de cada mão, os jogadores que estavam no time destacado (na mão que fechou a
+     * queda) ganham o selo do destaque de time. Mãos sem mesa gravada (antigas) ficam de fora.
+     */
+    public DestaquesUtil comMesa(Map<Long, List<PartidaJogadaJogador>> mesaPorMao) {
+        List<Long> sequenciaFregues = fregueses.isEmpty() ? new ArrayList<>()
+                : maioresSequencias.getOrDefault(fregueses.get(0), new ArrayList<>());
+        for (ViradasUtil.Queda q : quedas) {
+            List<PartidaJogadaJogador> mesa = mesaPorMao.get(q.PartidaJogadaID);
+            if (mesa == null)
+                continue;
+            long perdedor = q.TimePerdedorID;
+            if (maosDeSabao.contains(perdedor) && q.virada(desvantagemMinima))
+                marcar(mesa, perdedor, SELO_MAO_DE_SABAO);
+            if (morreuNaPraia.contains(perdedor) && q.morreuNaPraia)
+                marcar(mesa, perdedor, SELO_MORREU_NA_PRAIA);
+            if (reisDoMarreco.contains(perdedor) && q.perdedorFinal == 0)
+                marcar(mesa, perdedor, SELO_REI_DO_MARRECO);
+            if (fregueses.contains(perdedor) && sequenciaFregues.contains(q.PartidaJogadaID))
+                marcar(mesa, perdedor, SELO_FREGUES);
+        }
+        return this;
+    }
+
+    private void marcar(List<PartidaJogadaJogador> mesa, long timeID, String selo) {
+        for (PartidaJogadaJogador linha : mesa)
+            if (linha.getTimeID() == timeID)
+                selosDeTime.computeIfAbsent(linha.getJogadorID(), k -> new HashSet<>()).add(selo);
     }
 
     /** IDs com o maior valor (todos os empatados, em ordem de ID); vazio se o maior não chega ao mínimo. */
@@ -508,6 +555,12 @@ public class DestaquesUtil {
                 s.append(SELO_QUEDAS).append(' ');
         if (maiorVirada != null && maiorVirada.PeID == jogadorID)
             s.append(SELO_VIRADA).append(' ');
+        //selos de time, na ordem dos destaques
+        Set<String> deTime = selosDeTime.get(jogadorID);
+        if (deTime != null)
+            for (String selo : new String[]{SELO_MAO_DE_SABAO, SELO_MORREU_NA_PRAIA, SELO_REI_DO_MARRECO, SELO_FREGUES})
+                if (deTime.contains(selo))
+                    s.append(selo).append(' ');
         return s.toString().trim();
     }
 

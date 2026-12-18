@@ -39,6 +39,7 @@ public class MigracaoTest {
             AppRoomDatabase.MIGRATION_12_13,
             AppRoomDatabase.MIGRATION_13_14,
             AppRoomDatabase.MIGRATION_14_15,
+            AppRoomDatabase.MIGRATION_15_16,
     };
 
     @Rule
@@ -99,6 +100,24 @@ public class MigracaoTest {
         assertEquals(4, contar(db, "SELECT Vitoria FROM PartidaJogador WHERE PartidaID = 1 AND JogadorID = 11"));
         assertEquals(3, contar(db, "SELECT Vitoria FROM PartidaJogador WHERE PartidaID = 2 AND JogadorID = 10"));
         assertEquals(9, contar(db, "SELECT PontosGanhos FROM PartidaJogador WHERE PartidaID = 2 AND JogadorID = 10"));
+        db.close();
+    }
+
+    /** 15 → 16: os pedidos continuam (sem corrida) e a mesa de cada mão passa a existir, vazia. */
+    @Test
+    public void migracao15Para16CriaAMesaEMantemOsPedidos() throws IOException {
+        SupportSQLiteDatabase db = helper.createDatabase(BANCO_TESTE, 15);
+        db.execSQL("INSERT INTO PedidoTruco (PartidaJogadaID, PartidaID, JogadorID, TimeID, Pontos, Ganhou) " +
+                "VALUES (1, 1, 10, 7, 3, 1)");
+        db.close();
+
+        db = helper.runMigrationsAndValidate(BANCO_TESTE, 16, true, AppRoomDatabase.MIGRATION_15_16);
+
+        assertEquals(1, contar(db, "SELECT COUNT(*) FROM PedidoTruco"));
+        assertEquals(0, contar(db, "SELECT Correu FROM PedidoTruco"));
+        assertEquals(0, contar(db, "SELECT COUNT(*) FROM PartidaJogadaJogador"));
+        db.execSQL("INSERT INTO PartidaJogadaJogador (PartidaJogadaID, PartidaID, JogadorID, TimeID) VALUES (1, 1, 10, 7)");
+        assertEquals(1, contar(db, "SELECT COUNT(*) FROM PartidaJogadaJogador WHERE PartidaJogadaID = 1"));
         db.close();
     }
 

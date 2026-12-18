@@ -13,6 +13,7 @@ import java.util.Set;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.DuplaResumo;
+import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.PartidaJogada;
@@ -122,18 +123,22 @@ public class RankingUtil {
     }
 
     public List<RankingJogador> duplas() {
-        List<DuplaResumo> duplas = partidaAtualID > 0
-                ? dbs.partidaJogadorDAO().getDuplasByPartida(partidaAtualID)
-                : partidas != null
-                ? dbs.partidaJogadorDAO().getDuplasByPartidas(partidas)
-                : dbs.partidaJogadorDAO().getDuplas();
+        //quedas pela dupla que estava junta na mesa (mãos antigas: pelo time gravado na partida)
+        List<DuplaResumo> porPartida = new ArrayList<>();
+        for (DuplaResumo d : dbs.partidaJogadorDAO().getDuplasPorPartida())
+            if (noPeriodo(d.PartidaID))
+                porPartida.add(d);
+        List<PartidaJogadaJogador> mesa = partidaAtualID > 0
+                ? dbs.partidaJogadaJogadorDAO().getByPartida(partidaAtualID)
+                : dbs.partidaJogadaJogadorDAO().getAll();
+        List<DuplaResumo> duplas = DuplasUtil.juntar(porPartida, quedasFechadas(), PartidaUtil.mesaPorMao(mesa));
         List<RankingJogador> ranking = new ArrayList<>();
         for (DuplaResumo d : duplas) {
             RankingJogador r = new RankingJogador();
             r.JogadorID = d.Jogador1ID;
             r.Nome = context.getString(R.string.ranking_dupla_nome, nomeJogador(d.Jogador1ID), nomeJogador(d.Jogador2ID));
             //cor só na partida atual: no histórico a dupla pode ter jogado por times diferentes
-            r.Time = d.TimeID > 0 ? dbs.timeDAO().getTime(d.TimeID) : null;
+            r.Time = partidaAtualID > 0 && d.TimeID > 0 ? dbs.timeDAO().getTime(d.TimeID) : null;
             r.Valor = d.QuedasGanhas - d.QuedasPerdidas;
             r.Desempate = d.QuedasGanhas;
             r.Detalhe = juntar(juntar(plural(R.plurals.qtde_ganhas, d.QuedasGanhas), plural(R.plurals.qtde_perdidas, d.QuedasPerdidas)),
