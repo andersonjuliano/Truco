@@ -15,7 +15,7 @@ import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.DestaquesUtil;
 
-///Todos os destaques com a explicação de cada um, para mandar uma vez no grupo (em texto)
+///Todos os destaques com a explicação de cada um, para mandar uma vez no grupo (como imagem)
 public class DestaquesFragment extends BaseFragment {
 
     private FragmentDestaquesBinding binding;
@@ -24,22 +24,20 @@ public class DestaquesFragment extends BaseFragment {
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentDestaquesBinding.inflate(inflater, container, false);
 
-        StringBuilder texto = new StringBuilder(getString(R.string.destaques_legenda_titulo));
-        adicionarSecao(texto, R.string.destaques_jogadores, false);
-        adicionarSecao(texto, R.string.destaques_times, true);
+        adicionarSecao(R.string.destaques_jogadores, false);
+        adicionarSecao(R.string.destaques_times, true);
 
         binding.destaquesCompartilhar.setOnClickListener(v ->
-                CompartilharUtil.compartilharTexto(requireActivity(), texto.toString()));
+                CompartilharUtil.compartilharImagem(requireActivity(), binding.destaquesConteudo));
         return binding.getRoot();
     }
 
-    /** Título da seção e uma linha por destaque (na tela e no texto compartilhado). */
-    private void adicionarSecao(StringBuilder texto, int titulo, boolean deTime) {
+    /** Título da seção e uma linha por destaque. */
+    private void adicionarSecao(int titulo, boolean deTime) {
         TextView secao = novoTexto(getString(titulo), 18);
         secao.setTypeface(null, android.graphics.Typeface.BOLD);
         secao.setPadding(0, dp(16), 0, dp(4));
         binding.destaquesLista.addView(secao);
-        texto.append("\n\n").append(getString(titulo));
 
         for (DestaquesUtil.Tipo tipo : DestaquesUtil.TIPOS) {
             if (tipo.deTime != deTime)
@@ -48,7 +46,6 @@ public class DestaquesFragment extends BaseFragment {
             TextView item = novoTexto(linha, 15);
             item.setPadding(0, dp(6), 0, dp(6));
             binding.destaquesLista.addView(item);
-            texto.append("\n").append(linha);
         }
     }
 
