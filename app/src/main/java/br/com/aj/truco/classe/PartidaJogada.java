@@ -26,6 +26,9 @@ public class PartidaJogada {
     private boolean Vitoria;
     @ColumnInfo(defaultValue = "0")
     private int MaoDeOnze;
+    //quando a mão foi marcada (milissegundos); 0 = mão antiga, sem hora
+    @ColumnInfo(defaultValue = "0")
+    private long DataHora;
 
     public long getPartidaJogadaID() {
         return PartidaJogadaID;
@@ -113,5 +116,13 @@ public class PartidaJogada {
 
     public void setMaoDeOnze(int maoDeOnze) {
         MaoDeOnze = maoDeOnze;
+    }
+
+    public long getDataHora() {
+        return DataHora;
+    }
+
+    public void setDataHora(long dataHora) {
+        DataHora = dataHora;
     }
 }

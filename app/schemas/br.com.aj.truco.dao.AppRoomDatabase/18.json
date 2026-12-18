@@ -1,0 +1,449 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 18,
+    "identityHash": "e674886ad77066064ff89db5a1763ef4",
+    "entities": [
+      {
+        "tableName": "Jogador",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`JogadorID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TimeID` INTEGER NOT NULL, `Ordem` INTEGER NOT NULL, `Nome` TEXT, `Ativo` INTEGER)",
+        "fields": [
+          {
+            "fieldPath": "JogadorID",
+            "columnName": "JogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "TimeID",
+            "columnName": "TimeID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Ordem",
+            "columnName": "Ordem",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Nome",
+            "columnName": "Nome",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "Ativo",
+            "columnName": "Ativo",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "JogadorID"
+          ]
+        }
+      },
+      {
+        "tableName": "PartidaJogada",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PartidaJogadaID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `PartidaID` INTEGER NOT NULL, `TimeID` INTEGER, `JogadorID` INTEGER NOT NULL, `Pontos` INTEGER NOT NULL, `PontosTime1` INTEGER NOT NULL, `PontosTime2` INTEGER NOT NULL, `VitoriasTime1` INTEGER NOT NULL, `VitoriasTime2` INTEGER NOT NULL, `Vitoria` INTEGER NOT NULL, `MaoDeOnze` INTEGER NOT NULL DEFAULT 0, `DataHora` INTEGER NOT NULL DEFAULT 0)",
+        "fields": [
+          {
+            "fieldPath": "PartidaJogadaID",
+            "columnName": "PartidaJogadaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PartidaID",
+            "columnName": "PartidaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "TimeID",
+            "columnName": "TimeID",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "JogadorID",
+            "columnName": "JogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Pontos",
+            "columnName": "Pontos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PontosTime1",
+            "columnName": "PontosTime1",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PontosTime2",
+            "columnName": "PontosTime2",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "VitoriasTime1",
+            "columnName": "VitoriasTime1",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "VitoriasTime2",
+            "columnName": "VitoriasTime2",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Vitoria",
+            "columnName": "Vitoria",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "MaoDeOnze",
+            "columnName": "MaoDeOnze",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "DataHora",
+            "columnName": "DataHora",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PartidaJogadaID"
+          ]
+        }
+      },
+      {
+        "tableName": "Time",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`TimeID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `Nome` TEXT, `Ordem` INTEGER NOT NULL, `Ativo` INTEGER, `Cor` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "TimeID",
+            "columnName": "TimeID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Nome",
+            "columnName": "Nome",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "Ordem",
+            "columnName": "Ordem",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Ativo",
+            "columnName": "Ativo",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "Cor",
+            "columnName": "Cor",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "TimeID"
+          ]
+        }
+      },
+      {
+        "tableName": "Partida",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PartidaID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `DataPartida` INTEGER NOT NULL, `PontosTime1` INTEGER NOT NULL, `PontosTime2` INTEGER NOT NULL, `VitoriaTime1` INTEGER NOT NULL, `VitoriaTime2` INTEGER NOT NULL, `JogadorID` INTEGER NOT NULL, `NomeTime1` TEXT, `NomeTime2` TEXT, `Time1ID` INTEGER NOT NULL, `Time2ID` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "PartidaID",
+            "columnName": "PartidaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "DataPartida",
+            "columnName": "DataPartida",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PontosTime1",
+            "columnName": "PontosTime1",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PontosTime2",
+            "columnName": "PontosTime2",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "VitoriaTime1",
+            "columnName": "VitoriaTime1",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "VitoriaTime2",
+            "columnName": "VitoriaTime2",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "JogadorID",
+            "columnName": "JogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "NomeTime1",
+            "columnName": "NomeTime1",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "NomeTime2",
+            "columnName": "NomeTime2",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "Time1ID",
+            "columnName": "Time1ID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Time2ID",
+            "columnName": "Time2ID",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PartidaID"
+          ]
+        }
+      },
+      {
+        "tableName": "PartidaJogador",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PartidaJogadorID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TimeJogadorID` INTEGER NOT NULL, `PartidaID` INTEGER NOT NULL, `JogadorID` INTEGER NOT NULL, `Vitoria` INTEGER NOT NULL, `Derrota` INTEGER NOT NULL, `PontosGanhos` INTEGER NOT NULL, `PontosPerdidos` INTEGER NOT NULL, `QuedasGanhas` INTEGER NOT NULL, `QuedasPerdidas` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "PartidaJogadorID",
+            "columnName": "PartidaJogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "TimeJogadorID",
+            "columnName": "TimeJogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PartidaID",
+            "columnName": "PartidaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "JogadorID",
+            "columnName": "JogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Vitoria",
+            "columnName": "Vitoria",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Derrota",
+            "columnName": "Derrota",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PontosGanhos",
+            "columnName": "PontosGanhos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PontosPerdidos",
+            "columnName": "PontosPerdidos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "QuedasGanhas",
+            "columnName": "QuedasGanhas",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "QuedasPerdidas",
+            "columnName": "QuedasPerdidas",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PartidaJogadorID"
+          ]
+        }
+      },
+      {
+        "tableName": "PedidoTruco",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PedidoTrucoID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `PartidaJogadaID` INTEGER NOT NULL, `PartidaID` INTEGER NOT NULL, `JogadorID` INTEGER NOT NULL, `TimeID` INTEGER NOT NULL, `Pontos` INTEGER NOT NULL, `Ganhou` INTEGER NOT NULL, `Correu` INTEGER NOT NULL DEFAULT 0)",
+        "fields": [
+          {
+            "fieldPath": "PedidoTrucoID",
+            "columnName": "PedidoTrucoID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PartidaJogadaID",
+            "columnName": "PartidaJogadaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PartidaID",
+            "columnName": "PartidaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "JogadorID",
+            "columnName": "JogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "TimeID",
+            "columnName": "TimeID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Pontos",
+            "columnName": "Pontos",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Ganhou",
+            "columnName": "Ganhou",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "Correu",
+            "columnName": "Correu",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PedidoTrucoID"
+          ]
+        }
+      },
+      {
+        "tableName": "PartidaJogadaJogador",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PartidaJogadaJogadorID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `PartidaJogadaID` INTEGER NOT NULL, `PartidaID` INTEGER NOT NULL, `JogadorID` INTEGER NOT NULL, `TimeID` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "PartidaJogadaJogadorID",
+            "columnName": "PartidaJogadaJogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PartidaJogadaID",
+            "columnName": "PartidaJogadaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "PartidaID",
+            "columnName": "PartidaID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "JogadorID",
+            "columnName": "JogadorID",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "TimeID",
+            "columnName": "TimeID",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PartidaJogadaJogadorID"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_PartidaJogadaJogador_PartidaJogadaID",
+            "unique": false,
+            "columnNames": [
+              "PartidaJogadaID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_PartidaJogadaJogador_PartidaJogadaID` ON `${TABLE_NAME}` (`PartidaJogadaID`)"
+          },
+          {
+            "name": "index_PartidaJogadaJogador_PartidaID",
+            "unique": false,
+            "columnNames": [
+              "PartidaID"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_PartidaJogadaJogador_PartidaID` ON `${TABLE_NAME}` (`PartidaID`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'e674886ad77066064ff89db5a1763ef4')"
+    ]
+  }
+}

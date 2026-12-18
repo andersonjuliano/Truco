@@ -96,6 +96,15 @@
             app:title="@string/virada_desvantagem"
             app:useSimpleSummaryProvider="true" />
 
+        <!-- intervalo entre duas mãos acima disso é pausa (café) e conta como uma mão média -->
+        <ListPreference
+            app:defaultValue="10"
+            app:entries="@array/pausa_opcoes"
+            app:entryValues="@array/pausa_valores"
+            app:key="KEY_PAUSA_MINUTOS"
+            app:title="@string/pausa_titulo"
+            app:useSimpleSummaryProvider="true" />
+
         <SwitchPreferenceCompat
             app:defaultValue="false"
             app:key="KEY_LEGENDA_COMPARTILHAR"

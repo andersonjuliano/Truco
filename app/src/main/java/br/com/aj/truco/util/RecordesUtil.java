@@ -2,6 +2,7 @@ package br.com.aj.truco.util;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -87,6 +88,39 @@ public class RecordesUtil {
             if (rapida == null || q.maos < rapida.maos)
                 rapida = q;
         return rapida;
+    }
+
+    /** Partida com mais tempo de jogo (valor em minutos; null se nenhuma mão tem hora). */
+    public static Recorde partidaMaisLonga(List<? extends Mao> maos, long limitePausa) {
+        Recorde recorde = null;
+        for (Map.Entry<Long, TempoUtil.Duracao> e : TempoUtil.porPartida(maos, limitePausa).entrySet()) {
+            int minutos = (int) (e.getValue().ms / 60000);
+            if (minutos > 0 && (recorde == null || minutos > recorde.valor))
+                recorde = novo(0, e.getKey(), minutos);
+        }
+        return recorde;
+    }
+
+    /** Queda com mais tempo de jogo (duração preenchida por TempoUtil; null se nenhuma tem hora). */
+    public static ViradasUtil.Queda quedaMaisDemorada(List<ViradasUtil.Queda> quedas) {
+        ViradasUtil.Queda demorada = null;
+        for (ViradasUtil.Queda q : quedas)
+            if (q.duracao > 0 && (demorada == null || q.duracao > demorada.duracao))
+                demorada = q;
+        return demorada;
+    }
+
+    /** Última mão (com hora) mais tarde da noite, a madrugada contando depois da meia-noite. */
+    public static Mao ateMaisTarde(List<? extends Mao> maos) {
+        Map<Long, Mao> ultima = new LinkedHashMap<>();
+        for (Mao m : maos)
+            if (m.DataHora > 0)
+                ultima.put(m.PartidaID, m);
+        Mao recorde = null;
+        for (Mao m : ultima.values())
+            if (recorde == null || TempoUtil.horaDaNoite(m.DataHora) > TempoUtil.horaDaNoite(recorde.DataHora))
+                recorde = m;
+        return recorde;
     }
 
     /** Queda fechada com mais mãos. */

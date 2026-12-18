@@ -51,6 +51,7 @@ import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.DestaquesUtil;
 import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
+import br.com.aj.truco.util.TempoUtil;
 
 public class EstatisticaFragment extends Fragment {
 
@@ -353,6 +354,12 @@ public class EstatisticaFragment extends Fragment {
             binding.estatisticaQuedaAtual.setVisibility(View.VISIBLE);
         } else
             binding.estatisticaQuedaAtual.setVisibility(View.GONE);
+
+        //tempo de jogo e ritmo (só das mãos marcadas com hora)
+        String tempo = TempoUtil.linhaPartida(requireContext(), dbs.partidaJogadaDAO().getMaosByPartida(partida.getPartidaID()),
+                SharedPreferencesUtil.getLimitePausa(requireContext()));
+        binding.estatisticaTempo.setText(tempo);
+        binding.estatisticaTempo.setVisibility(tempo != null ? View.VISIBLE : View.GONE);
     }
 
     private void DestacarTime(TextView nome, TextView quedas, TextView selo, int cor, boolean vencedor, boolean perdedor) {

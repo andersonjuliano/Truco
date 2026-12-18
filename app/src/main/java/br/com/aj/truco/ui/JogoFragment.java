@@ -203,6 +203,7 @@ public class JogoFragment extends BaseFragment {
             PartidaJogada partidaJogada = new PartidaJogada();
             partidaJogada.setPartidaID(partida.getPartidaID());
             partidaJogada.setMaoDeOnze(MaoDeOnzeDaMao());
+            partidaJogada.setDataHora(System.currentTimeMillis());
             partidaJogada.setTimeID(jogadorPe.getTimeID());
             partidaJogada.setJogadorID(jogadorPe.getJogadorID());
             partidaJogada.setPontos(PontoPartida);
@@ -253,6 +254,7 @@ public class JogoFragment extends BaseFragment {
             PartidaJogada partidaJogada = new PartidaJogada();
             partidaJogada.setPartidaID(partida.getPartidaID());
             partidaJogada.setMaoDeOnze(MaoDeOnzeDaMao());
+            partidaJogada.setDataHora(System.currentTimeMillis());
             partidaJogada.setTimeID(jogadorPe.getTimeID());
             partidaJogada.setJogadorID(jogadorPe.getJogadorID());
             partidaJogada.setPontos(PontoPartida);

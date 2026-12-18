@@ -25,6 +25,7 @@ import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.RankingUtil;
 import br.com.aj.truco.util.RecordesUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
+import br.com.aj.truco.util.TempoUtil;
 import br.com.aj.truco.util.ViradasUtil;
 
 ///Recordes de todos os tempos, para compartilhar como imagem
@@ -73,6 +74,31 @@ public class RecordesFragment extends BaseFragment {
 
         adicionarQueda(R.string.recorde_rapida, RecordesUtil.maisRapida(quedas));
         adicionarQueda(R.string.recorde_longa, RecordesUtil.maisLonga(quedas));
+
+        //tempo de jogo: só das mãos marcadas com hora; pausas contam como uma mão média
+        long limitePausa = SharedPreferencesUtil.getLimitePausa(requireContext());
+        TempoUtil.preencherDuracao(quedas, maos, limitePausa);
+        RecordesUtil.Recorde longa = RecordesUtil.partidaMaisLonga(maos, limitePausa);
+        Partida partidaLonga = longa == null ? null : dbs.partidaDAO().getPartida(longa.PartidaID);
+        if (partidaLonga != null)
+            adicionar(R.string.recorde_partida_longa, getString(R.string.recorde_valor,
+                    getString(R.string.placar_times, nomeTime(partidaLonga.getTime1ID()), partidaLonga.getVitoriaTime1(),
+                            partidaLonga.getVitoriaTime2(), nomeTime(partidaLonga.getTime2ID())),
+                    TempoUtil.formatar(requireContext(), longa.valor * 60000L), data(longa.PartidaID)));
+        ViradasUtil.Queda demorada = RecordesUtil.quedaMaisDemorada(quedas);
+        if (demorada != null)
+            adicionar(R.string.recorde_queda_demorada, getString(R.string.recorde_valor, nomeTime(demorada.TimeVencedorID),
+                    TempoUtil.formatar(requireContext(), demorada.duracao), data(demorada.PartidaID)));
+        Mao tarde = RecordesUtil.ateMaisTarde(maos);
+        Partida partidaTarde = tarde == null ? null : dbs.partidaDAO().getPartida(tarde.PartidaID);
+        if (partidaTarde != null) {
+            Date hora = new Date(tarde.DataHora);
+            adicionar(R.string.recorde_mais_tarde, getString(R.string.recorde_mais_tarde_valor,
+                    getString(R.string.placar_times, nomeTime(partidaTarde.getTime1ID()), partidaTarde.getVitoriaTime1(),
+                            partidaTarde.getVitoriaTime2(), nomeTime(partidaTarde.getTime2ID())),
+                    DateFormat.getTimeFormat(requireContext()).format(hora),
+                    DateFormat.getDateFormat(requireContext()).format(hora)));
+        }
 
         RecordesUtil.Recorde seis = RecordesUtil.maisSeisNumaPartida(dbs.pedidoTrucoDAO().getSeisOuMais());
         if (seis != null)

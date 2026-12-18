@@ -232,6 +232,14 @@
     <string name="recorde_virada_valor">%1$s, de %2$d x %3$d para 12 x %4$d · pé: %5$s · %6$s</string>
     <string name="recorde_rapida">⚡ Queda mais rápida</string>
     <string name="recorde_longa">🐢 Queda mais longa</string>
+    <string name="recorde_partida_longa">⏳ Partida mais longa</string>
+    <string name="recorde_queda_demorada">🐌 Queda mais demorada</string>
+    <string name="recorde_mais_tarde">🌙 Até mais tarde</string>
+    <string name="recorde_mais_tarde_valor">%1$s · até %2$s · %3$s</string>
+    <string name="tempo_partida">⏱️ %1$s de jogo</string>
+    <string name="tempo_partida_ritmo">⏱️ %1$s de jogo · %2$d mãos por hora</string>
+    <string name="duracao_horas">%1$dh %2$02dmin</string>
+    <string name="duracao_minutos">%1$dmin</string>
     <string name="recorde_queda_valor">%1$s · em %2$s · %3$s</string>
     <string name="recorde_seis">💣 Mais pedidos de seis ou mais numa partida</string>
     <string name="recorde_doze">👑 Mãos de 12 ganhas como pé</string>
@@ -328,6 +336,12 @@
     <string name="viradas_time">%1$s %2$d</string>
     <string name="separador_ponto">" · "</string>
     <string name="virada_desvantagem">Virada: mínimo de pontos atrás</string>
+    <string name="pausa_titulo">Tempo de jogo: pausa a partir de</string>
+    <string name="pausa_5">5 minutos</string>
+    <string name="pausa_10">10 minutos</string>
+    <string name="pausa_15">15 minutos</string>
+    <string name="pausa_20">20 minutos</string>
+    <string name="pausa_30">30 minutos</string>
     <plurals name="qtde_dias_de_jogo">
         <item quantity="one">%d dia de jogo</item>
         <item quantity="other">%d dias de jogo</item>

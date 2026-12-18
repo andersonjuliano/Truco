@@ -69,6 +69,7 @@ public interface PartidaJogadaDAO {
             " ,VitoriasTime2" +
             " ,Vitoria" +
             " ,MaoDeOnze" +
+            " ,DataHora" +
             " FROM PartidaJogada " +
             " WHERE PartidaID = :partidaid " +
             " ORDER BY PartidaJogadaID ) TABELA" +
@@ -96,7 +97,7 @@ public interface PartidaJogadaDAO {
 
     //mãos com o placar antes da mão, o pé e quem ganhou
     String SELECT_MAOS = "SELECT j.PartidaID, j.PartidaJogadaID, j.JogadorID, j.TimeID AS TimePeID, j.Pontos, " +
-            " j.PontosTime1, j.PontosTime2, p.Time1ID, p.Time2ID, j.MaoDeOnze, " +
+            " j.PontosTime1, j.PontosTime2, p.Time1ID, p.Time2ID, j.MaoDeOnze, j.DataHora, " +
             " CASE WHEN " + VENCEU_TIME1 + " THEN p.Time1ID ELSE p.Time2ID END AS TimeVencedorID, " +
             " CASE WHEN " + VENCEU_TIME1 + " THEN p.Time2ID ELSE p.Time1ID END AS TimePerdedorID " +
             " FROM PartidaJogada j JOIN Partida p ON p.PartidaID = j.PartidaID " +

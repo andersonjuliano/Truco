@@ -25,6 +25,8 @@ public class ViradasUtil {
         public boolean peVenceu;
         //o perdedor estava com 6 ou menos contra 11, buscou até o 11 x 11 e perdeu: morreu na praia
         public boolean morreuNaPraia;
+        //tempo da queda (milissegundos; TempoUtil.preencherDuracao); 0 = mãos sem hora
+        public long duracao;
 
         /** @param desvantagemMinima pontos atrás que o vencedor precisa ter superado */
         public boolean virada(int desvantagemMinima) {

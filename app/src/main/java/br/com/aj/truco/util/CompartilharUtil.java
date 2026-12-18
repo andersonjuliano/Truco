@@ -140,6 +140,10 @@ public final class CompartilharUtil {
         texto.append(context.getString(R.string.compartilhar_titulo, partida.getTitulo())).append("\n\n");
         texto.append(context.getString(R.string.compartilhar_quedas, time1, partida.getVitoriaTime1(), partida.getVitoriaTime2(), time2)).append("\n");
         texto.append(context.getString(R.string.compartilhar_queda_atual, partida.getPontosTime1(), partida.getPontosTime2()));
+        String tempo = TempoUtil.linhaPartida(context, dbs.partidaJogadaDAO().getMaosByPartida(partidaID),
+                SharedPreferencesUtil.getLimitePausa(context));
+        if (tempo != null)
+            texto.append("\n").append(tempo);
 
         List<PartidaJogador> estatisticas = dbs.partidaJogadorDAO().getEstatisticaByPartida(partidaID);
         //saldo de quedas por jogador só diz algo quando houve troca de integrantes

@@ -19,4 +19,6 @@ public class Mao {
     public long TimePerdedorID;
     //PartidaJogada.MAO_DE_ONZE_JOGOU / CORREU; 0 = mão normal ou antiga
     public int MaoDeOnze;
+    //quando a mão foi marcada (milissegundos); 0 = mão antiga, sem hora
+    public long DataHora;
 }

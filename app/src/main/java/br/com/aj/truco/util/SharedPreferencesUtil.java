@@ -45,6 +45,8 @@ public class SharedPreferencesUtil {
     public static final String KEY_CORREU_CONFIRMADO = "KEY_CORREU_CONFIRMADO";
     //pontos atrás (6 a 11) que o vencedor precisa ter superado para a queda ser uma virada
     public static final String KEY_VIRADA_DESVANTAGEM = "KEY_VIRADA_DESVANTAGEM";
+    //intervalo entre mãos (minutos) acima do qual é pausa
+    public static final String KEY_PAUSA_MINUTOS = "KEY_PAUSA_MINUTOS";
     public static final String KEY_LEGENDA_COMPARTILHAR = "KEY_LEGENDA_COMPARTILHAR";
     //seção "Recordes dos destaques" na tela Recordes (ligada por padrão)
     public static final String KEY_RECORDES_DESTAQUES = "KEY_RECORDES_DESTAQUES";
@@ -97,6 +99,18 @@ public class SharedPreferencesUtil {
         } catch (NumberFormatException e) {
             return ViradasUtil.DESVANTAGEM_PADRAO;
         }
+    }
+
+    /** Limite de pausa em milissegundos: intervalo entre mãos acima disso conta como uma mão média. */
+    public static long getLimitePausa(Context context) {
+        int minutos;
+        try {
+            minutos = Integer.parseInt(getAppSharedPreferences(context).getString(KEY_PAUSA_MINUTOS,
+                    String.valueOf(TempoUtil.PAUSA_PADRAO_MINUTOS)));
+        } catch (NumberFormatException e) {
+            minutos = TempoUtil.PAUSA_PADRAO_MINUTOS;
+        }
+        return minutos * 60000L;
     }
 
     /** Incluir a explicação dos destaques no texto e na imagem compartilhados. */
