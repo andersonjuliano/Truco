@@ -40,6 +40,8 @@ public class SharedPreferencesUtil {
     //botão Correu no placar (só vale com KEY_MARCAR_PEDIDOS ligado)
     public static final String KEY_MARCAR_CORREU = "KEY_MARCAR_CORREU";
     //o botão Correu já foi confirmado uma vez: depois marca direto
+    //regra da mão de 11 no placar (ligada por padrão)
+    public static final String KEY_REGRA_MAO_DE_ONZE = "KEY_REGRA_MAO_DE_ONZE";
     public static final String KEY_CORREU_CONFIRMADO = "KEY_CORREU_CONFIRMADO";
     //pontos atrás (6 a 11) que o vencedor precisa ter superado para a queda ser uma virada
     public static final String KEY_VIRADA_DESVANTAGEM = "KEY_VIRADA_DESVANTAGEM";
@@ -102,6 +104,10 @@ public class SharedPreferencesUtil {
     public static boolean marcarCorreu(Context context) {
         SharedPreferences prefs = getAppSharedPreferences(context);
         return prefs.getBoolean(KEY_MARCAR_PEDIDOS, true) && prefs.getBoolean(KEY_MARCAR_CORREU, true);
+    }
+
+    public static boolean regraMaoDeOnze(Context context) {
+        return getAppSharedPreferences(context).getBoolean(KEY_REGRA_MAO_DE_ONZE, true);
     }
 
     public static boolean correuConfirmado(Context context) {

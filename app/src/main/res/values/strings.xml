@@ -104,6 +104,13 @@
     <string name="marcar_correu_resumo">Mostra o botão Correu: a mão vai para quem pediu, com o valor anterior</string>
     <string name="correu">Correu</string>
     <string name="correu_titulo">%1$s correu do %2$s?</string>
+    <string name="regra_mao_de_onze">Regra da mão de 11</string>
+    <string name="regra_mao_de_onze_resumo">Mão de 11 vale 3 e quem está com 11 pode correr (o outro ganha 1); no 11 a 11 vale 1. Sem truco nas duas.</string>
+    <string name="vale_mao_de_onze">Mão de 11 · vale 3</string>
+    <string name="vale_mao_de_ferro">Mão de ferro · vale 1</string>
+    <string name="correu_mao_de_onze">Correram (mão de 11)</string>
+    <string name="correu_mao_de_onze_titulo">%1$s correu da mão de 11?</string>
+    <string name="correu_mao_de_onze_mensagem">%1$s ganha 1 ponto.\n\nDas próximas vezes o Correu marca direto (use o Desfazer se errar).</string>
     <string name="correu_mensagem">A mão vai para %1$s valendo %2$d.\n\nDas próximas vezes o Correu marca direto (use o Desfazer se errar).</string>
     <string name="aviso_queda">🏆 %1$s fechou a queda! Quedas: %2$d x %3$d</string>
     <string name="aviso_queda_seguida">🏆 %1$s fechou a queda! %2$dª seguida · Quedas: %3$d x %4$d</string>
@@ -245,6 +252,7 @@
     <string name="compartilhar_destaque_morreu_na_praia">• Morreu na Praia: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_rei_do_marreco">• Rei do Marreco: %1$s (%2$s de 12 a 0)</string>
     <string name="compartilhar_destaque_fregues">• O Freguês: %1$s (%2$s)</string>
+    <string name="compartilhar_destaque_sangue_frio">• Sangue Frio: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_arregao">• Arregão: %1$s (%2$s)</string>
 
     <!-- Explicação dos destaques (legenda da Estatística e tela Destaques) -->
@@ -283,7 +291,9 @@
     <string name="destaque_fregues">O Freguês</string>
     <string name="destaque_fregues_exp">o time que mais perdeu quedas seguidas.</string>
     <string name="destaque_arregao">Arregão</string>
-    <string name="destaque_arregao_exp">o time que mais correu de truco, seis, nove ou doze.</string>
+    <string name="destaque_arregao_exp">o time que mais correu de truco, seis, nove, doze ou da mão de 11.</string>
+    <string name="destaque_sangue_frio">Sangue Frio</string>
+    <string name="destaque_sangue_frio_exp">o time que mais jogou a mão de 11 e ganhou.</string>
     <string name="menu_destaques">Destaques</string>
     <string name="legenda_compartilhar">Explicação dos destaques ao compartilhar</string>
     <string name="legenda_compartilhar_resumo">Inclui no fim do texto e da imagem o que significa cada destaque da partida.</string>
@@ -503,6 +513,10 @@
     <plurals name="qtde_quedas_seguidas_perdidas">
         <item quantity="one">%d queda perdida seguida</item>
         <item quantity="other">%d quedas perdidas seguidas</item>
+    </plurals>
+    <plurals name="qtde_maos_de_onze_ganhas">
+        <item quantity="one">%d mão de 11 ganha</item>
+        <item quantity="other">%d mãos de 11 ganhas</item>
     </plurals>
     <plurals name="qtde_corridas">
         <item quantity="one">correu %d vez</item>

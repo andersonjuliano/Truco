@@ -45,7 +45,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
     public abstract PartidaJogadaJogadorDAO partidaJogadaJogadorDAO();
 
     private static volatile AppRoomDatabase INSTANCE;
-    public static final int DBVERSION = 16;
+    public static final int DBVERSION = 17;
     /**
      * Fecha o banco e descarta a instância (usado na importação do backup).
      */
@@ -74,6 +74,7 @@ public abstract class AppRoomDatabase extends RoomDatabase {
                             .addMigrations(MIGRATION_13_14)
                             .addMigrations(MIGRATION_14_15)
                             .addMigrations(MIGRATION_15_16)
+                            .addMigrations(MIGRATION_16_17)
                             // .fallbackToDestructiveMigration()
                             .allowMainThreadQueries()
                             .build();
@@ -203,6 +204,14 @@ public abstract class AppRoomDatabase extends RoomDatabase {
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_PartidaJogadaJogador_PartidaID` " +
                     "ON `PartidaJogadaJogador` (`PartidaID`)");
             database.execSQL("ALTER TABLE `PedidoTruco` ADD COLUMN `Correu` INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
+    /** Mão de 11: se o time com 11 jogou (1) ou correu (2); as mãos existentes ficam com 0. */
+    public static final Migration MIGRATION_16_17 = new Migration(16, 17) {
+        @Override
+        public void migrate(SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE `PartidaJogada` ADD COLUMN `MaoDeOnze` INTEGER NOT NULL DEFAULT 0");
         }
     };
 }

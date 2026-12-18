@@ -17,6 +17,7 @@ import br.com.aj.truco.classe.Jogador;
 import br.com.aj.truco.classe.Corrida;
 import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
+import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.PartidaJogador;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
@@ -45,6 +46,7 @@ public class DestaquesUtil {
     public static final String SELO_REI_DO_MARRECO = "🦆";
     public static final String SELO_FREGUES = "🛒";
     public static final String SELO_ARREGAO = "🐔";
+    public static final String SELO_SANGUE_FRIO = "🧊";
     public static final String SELO_MORREU_NA_PRAIA = "🏖️";
 
     /** Um destaque: selo, nome e explicação (legenda da Estatística e tela Destaques). */
@@ -75,12 +77,13 @@ public class DestaquesUtil {
     public static final Tipo REI_DO_MARRECO = new Tipo(SELO_REI_DO_MARRECO, R.string.destaque_rei_do_marreco, R.string.destaque_rei_do_marreco_exp, true);
     public static final Tipo MORREU_NA_PRAIA = new Tipo(SELO_MORREU_NA_PRAIA, R.string.destaque_morreu_na_praia, R.string.destaque_morreu_na_praia_exp, true);
     public static final Tipo FREGUES = new Tipo(SELO_FREGUES, R.string.destaque_fregues, R.string.destaque_fregues_exp, true);
+    public static final Tipo SANGUE_FRIO = new Tipo(SELO_SANGUE_FRIO, R.string.destaque_sangue_frio, R.string.destaque_sangue_frio_exp, true);
     public static final Tipo ARREGAO = new Tipo(SELO_ARREGAO, R.string.destaque_arregao, R.string.destaque_arregao_exp, true);
 
     /** Todos os destaques, na ordem em que aparecem. */
     public static final List<Tipo> TIPOS = Arrays.asList(PE_DE_OURO, PE_FRIO, GARGANTA_DE_OURO, SO_NO_GRITO,
             MAO_DE_VACA, CORACAO_DE_LEAO, REI_DO_11, CARRASCO, DONO_DA_MESA,
-            CORACAO_VALENTE, MAO_DE_SABAO, MORREU_NA_PRAIA, REI_DO_MARRECO, FREGUES, ARREGAO);
+            CORACAO_VALENTE, MAO_DE_SABAO, MORREU_NA_PRAIA, REI_DO_MARRECO, FREGUES, SANGUE_FRIO, ARREGAO);
 
     public PartidaJogador melhorPe;
     public PartidaJogador piorPe;
@@ -116,6 +119,10 @@ public class DestaquesUtil {
     public int morreuNaPraiaQuedas;
     public List<Long> fregueses = new ArrayList<>();
     public int freguesSeguidas;
+    public List<Long> sanguesFrios = new ArrayList<>();
+    public int sangueFrioGanhas;
+    //mãos de 11 que o time com 11 jogou e ganhou: {PartidaJogadaID, TimeID} (selo pela mesa)
+    private final List<long[]> maosSangueFrio = new ArrayList<>();
     public List<Long> arregoes = new ArrayList<>();
     public int arregaoCorridas;
     private List<Corrida> corridas = new ArrayList<>();
@@ -297,6 +304,20 @@ public class DestaquesUtil {
             d.reiDoMarrecoQuedas = valor(dozeAZero, d.reisDoMarreco);
             d.fregueses = unico(maioresSeguidas, 2);
             d.freguesSeguidas = valor(maioresSeguidas, d.fregueses);
+
+            //Sangue Frio: o time com 11 jogou a mão de 11 e ganhou (mãos antigas não têm a marca)
+            Map<Long, Integer> sangueFrio = new HashMap<>();
+            for (Mao m : maos) {
+                if (m.MaoDeOnze != PartidaJogada.MAO_DE_ONZE_JOGOU)
+                    continue;
+                long timeComOnze = m.PontosTime1 == 11 ? m.Time1ID : m.Time2ID;
+                if (m.TimeVencedorID != timeComOnze)
+                    continue;
+                sangueFrio.merge(timeComOnze, 1, Integer::sum);
+                d.maosSangueFrio.add(new long[]{m.PartidaJogadaID, timeComOnze});
+            }
+            d.sanguesFrios = unico(sangueFrio, 1);
+            d.sangueFrioGanhas = valor(sangueFrio, d.sanguesFrios);
         }
 
         //melhor saldo de quedas (empate: mais quedas ganhas; persistindo, todos os empatados)
@@ -322,6 +343,11 @@ public class DestaquesUtil {
      * queda) ganham o selo do destaque de time. Mãos sem mesa gravada (antigas) ficam de fora.
      */
     public DestaquesUtil comMesa(Map<Long, List<PartidaJogadaJogador>> mesaPorMao) {
+        for (long[] mt : maosSangueFrio) {
+            List<PartidaJogadaJogador> mesa = mesaPorMao.get(mt[0]);
+            if (mesa != null && sanguesFrios.contains(mt[1]))
+                marcar(mesa, mt[1], SELO_SANGUE_FRIO);
+        }
         for (Corrida c : corridas) {
             List<PartidaJogadaJogador> mesa = mesaPorMao.get(c.PartidaJogadaID);
             if (mesa != null && arregoes.contains(c.TimeID))
@@ -410,6 +436,7 @@ public class DestaquesUtil {
         if (!morreuNaPraia.isEmpty()) tipos.add(MORREU_NA_PRAIA);
         if (!reisDoMarreco.isEmpty()) tipos.add(REI_DO_MARRECO);
         if (!fregueses.isEmpty()) tipos.add(FREGUES);
+        if (!sanguesFrios.isEmpty()) tipos.add(SANGUE_FRIO);
         if (!arregoes.isEmpty()) tipos.add(ARREGAO);
         return tipos;
     }
@@ -514,6 +541,9 @@ public class DestaquesUtil {
         if (!fregueses.isEmpty())
             linhas.add(selo(comSelos, SELO_FREGUES, context.getString(R.string.compartilhar_destaque_fregues,
                     nomesTimes(context, dbs, fregueses), plural(context, R.plurals.qtde_quedas_perdidas_seguidas, freguesSeguidas))));
+        if (!sanguesFrios.isEmpty())
+            linhas.add(selo(comSelos, SELO_SANGUE_FRIO, context.getString(R.string.compartilhar_destaque_sangue_frio,
+                    nomesTimes(context, dbs, sanguesFrios), plural(context, R.plurals.qtde_maos_de_onze_ganhas, sangueFrioGanhas))));
         if (!arregoes.isEmpty())
             linhas.add(selo(comSelos, SELO_ARREGAO, context.getString(R.string.compartilhar_destaque_arregao,
                     nomesTimes(context, dbs, arregoes), plural(context, R.plurals.qtde_corridas, arregaoCorridas))));
@@ -591,7 +621,7 @@ public class DestaquesUtil {
         //selos de time, na ordem dos destaques
         Set<String> deTime = selosDeTime.get(jogadorID);
         if (deTime != null)
-            for (String selo : new String[]{SELO_MAO_DE_SABAO, SELO_MORREU_NA_PRAIA, SELO_REI_DO_MARRECO, SELO_FREGUES, SELO_ARREGAO})
+            for (String selo : new String[]{SELO_MAO_DE_SABAO, SELO_MORREU_NA_PRAIA, SELO_REI_DO_MARRECO, SELO_FREGUES, SELO_SANGUE_FRIO, SELO_ARREGAO})
                 if (deTime.contains(selo))
                     s.append(selo).append(' ');
         return s.toString().trim();

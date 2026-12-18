@@ -40,6 +40,7 @@ public class MigracaoTest {
             AppRoomDatabase.MIGRATION_13_14,
             AppRoomDatabase.MIGRATION_14_15,
             AppRoomDatabase.MIGRATION_15_16,
+            AppRoomDatabase.MIGRATION_16_17,
     };
 
     @Rule
@@ -118,6 +119,22 @@ public class MigracaoTest {
         assertEquals(0, contar(db, "SELECT COUNT(*) FROM PartidaJogadaJogador"));
         db.execSQL("INSERT INTO PartidaJogadaJogador (PartidaJogadaID, PartidaID, JogadorID, TimeID) VALUES (1, 1, 10, 7)");
         assertEquals(1, contar(db, "SELECT COUNT(*) FROM PartidaJogadaJogador WHERE PartidaJogadaID = 1"));
+        db.close();
+    }
+
+    /** 16 → 17: as mãos continuam e ficam sem marca de mão de 11 (0). */
+    @Test
+    public void migracao16Para17MantemAsMaos() throws IOException {
+        SupportSQLiteDatabase db = helper.createDatabase(BANCO_TESTE, 16);
+        db.execSQL("INSERT INTO PartidaJogada (PartidaID, TimeID, JogadorID, Pontos, PontosTime1, PontosTime2, VitoriasTime1, VitoriasTime2, Vitoria) " +
+                "VALUES (1, 7, 10, 3, 11, 4, 0, 0, 1)");
+        db.close();
+
+        db = helper.runMigrationsAndValidate(BANCO_TESTE, 17, true, AppRoomDatabase.MIGRATION_16_17);
+
+        assertEquals(1, contar(db, "SELECT COUNT(*) FROM PartidaJogada"));
+        assertEquals(0, contar(db, "SELECT MaoDeOnze FROM PartidaJogada"));
+        assertEquals(11, contar(db, "SELECT PontosTime1 FROM PartidaJogada"));
         db.close();
     }
 

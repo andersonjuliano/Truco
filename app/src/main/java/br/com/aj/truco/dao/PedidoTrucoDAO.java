@@ -65,10 +65,17 @@ public interface PedidoTrucoDAO {
     @Query("UPDATE PedidoTruco SET TimeID = :timeNovoID WHERE PartidaID = :partidaID AND TimeID = :timeAntigoID")
     void trocarTime(long partidaID, long timeAntigoID, long timeNovoID);
 
-    //pedidos de que o adversário correu, com o time que correu (o outro time da partida)
+    //pedidos de que o adversário correu, com o time que correu (o outro time da partida),
+    //e as mãos de 11 em que o time com 11 correu
     @Query("SELECT p.PartidaID, p.PartidaJogadaID, " +
             " CASE WHEN p.TimeID = pa.Time1ID THEN pa.Time2ID ELSE pa.Time1ID END AS TimeID " +
             " FROM PedidoTruco p JOIN Partida pa ON pa.PartidaID = p.PartidaID " +
-            " WHERE p.Correu = 1 ORDER BY p.PartidaJogadaID")
+            " WHERE p.Correu = 1 " +
+            " UNION ALL " +
+            " SELECT j.PartidaID, j.PartidaJogadaID, " +
+            " CASE WHEN j.PontosTime1 = 11 THEN pa.Time1ID ELSE pa.Time2ID END AS TimeID " +
+            " FROM PartidaJogada j JOIN Partida pa ON pa.PartidaID = j.PartidaID " +
+            " WHERE j.MaoDeOnze = 2 " +
+            " ORDER BY 2")
     List<Corrida> getCorridas();
 }

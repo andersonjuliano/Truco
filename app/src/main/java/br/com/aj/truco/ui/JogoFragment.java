@@ -68,6 +68,10 @@ public class JogoFragment extends BaseFragment {
     private NarradorUtil narrador;   //leitor de voz do placar (null quando a narração está desligada)
     private boolean avisoTimesAberto = false;   //evita abrir o aviso de times mais de uma vez
     private int PontoPartida = 1;
+    //regra da mão de 11: estado do placar e a corrida da mão de 11 a gravar na próxima mão
+    private static final int MAO_NORMAL = 0, MAO_DE_ONZE = 1, MAO_DE_FERRO = 2;
+    private boolean emMaoDeOnze;
+    private boolean correuMaoDeOnze;
     private PartidaJogador partidaJogador;
     private final List<PedidoTruco> pedidosDaMao = new ArrayList<>();
     private int QtdeJogadores;
@@ -198,6 +202,7 @@ public class JogoFragment extends BaseFragment {
 
             PartidaJogada partidaJogada = new PartidaJogada();
             partidaJogada.setPartidaID(partida.getPartidaID());
+            partidaJogada.setMaoDeOnze(MaoDeOnzeDaMao());
             partidaJogada.setTimeID(jogadorPe.getTimeID());
             partidaJogada.setJogadorID(jogadorPe.getJogadorID());
             partidaJogada.setPontos(PontoPartida);
@@ -247,6 +252,7 @@ public class JogoFragment extends BaseFragment {
 
             PartidaJogada partidaJogada = new PartidaJogada();
             partidaJogada.setPartidaID(partida.getPartidaID());
+            partidaJogada.setMaoDeOnze(MaoDeOnzeDaMao());
             partidaJogada.setTimeID(jogadorPe.getTimeID());
             partidaJogada.setJogadorID(jogadorPe.getJogadorID());
             partidaJogada.setPontos(PontoPartida);
@@ -311,6 +317,10 @@ public class JogoFragment extends BaseFragment {
      * anterior (truco 1, seis 3, nove 6, doze 9), e o pedido fica marcado como corrida.
      */
     private final View.OnClickListener btnCorreu = view -> {
+        if (EstadoOnze() == MAO_DE_ONZE) {
+            CorrerDaMaoDeOnze(view);
+            return;
+        }
         PedidoTruco pedido = PedidoQuePodeCorrer();
         if (pedido == null)
             return;
@@ -339,6 +349,76 @@ public class JogoFragment extends BaseFragment {
         (pedido.getTimeID() == partida.getTime1ID() ? btnVitoriaTime1 : btnVitoriaTime2).onClick(view);
     }
 
+    /**
+     * O time com 11 correu da mão de 11: o adversário ganha 1 ponto e a mão fica marcada como
+     * corrida (a confirmação só aparece até a primeira corrida marcada, como no Correu do truco).
+     */
+    private void CorrerDaMaoDeOnze(View view) {
+        long timeComOnze = partida.getPontosTime1() == 11 ? partida.getTime1ID() : partida.getTime2ID();
+        long adversario = timeComOnze == partida.getTime1ID() ? partida.getTime2ID() : partida.getTime1ID();
+        Runnable marcar = () -> {
+            correuMaoDeOnze = true;
+            AplicarPontoPartida(1);
+            (adversario == partida.getTime1ID() ? btnVitoriaTime1 : btnVitoriaTime2).onClick(view);
+        };
+        if (SharedPreferencesUtil.correuConfirmado(requireContext())) {
+            marcar.run();
+            return;
+        }
+        new AlertDialog.Builder(getContext())
+                .setTitle(getString(R.string.correu_mao_de_onze_titulo, NomeDoTime(timeComOnze)))
+                .setMessage(getString(R.string.correu_mao_de_onze_mensagem, NomeDoTime(adversario)))
+                .setPositiveButton(R.string.correu, (dialog, which) -> {
+                    SharedPreferencesUtil.setCorreuConfirmado(requireContext());
+                    marcar.run();
+                })
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
+    }
+
+    /** Mão normal, mão de 11 (só um time com 11) ou mão de ferro (11 a 11), com a regra ligada. */
+    private int EstadoOnze() {
+        if (partida == null || !SharedPreferencesUtil.regraMaoDeOnze(requireContext()))
+            return MAO_NORMAL;
+        boolean onze1 = partida.getPontosTime1() == 11, onze2 = partida.getPontosTime2() == 11;
+        if (onze1 && onze2)
+            return MAO_DE_FERRO;
+        return onze1 || onze2 ? MAO_DE_ONZE : MAO_NORMAL;
+    }
+
+    /** Como gravar a mão que está sendo marcada: jogou ou correu da mão de 11, ou mão normal. */
+    private int MaoDeOnzeDaMao() {
+        boolean correu = correuMaoDeOnze;
+        correuMaoDeOnze = false;
+        if (correu)
+            return PartidaJogada.MAO_DE_ONZE_CORREU;
+        return EstadoOnze() == MAO_DE_ONZE ? PartidaJogada.MAO_DE_ONZE_JOGOU : 0;
+    }
+
+    /**
+     * Regra da mão de 11: mão de 11 vale 3 e mão de ferro vale 1, as duas sem truco. Ao sair
+     * delas (mão marcada, Desfazer, placar editado, regra desligada) o placar volta ao normal.
+     */
+    private void AplicarMaoDeOnze() {
+        if (buttonTrucar == null)
+            return;
+        int estado = EstadoOnze();
+        if (estado == MAO_NORMAL) {
+            if (emMaoDeOnze) {
+                emMaoDeOnze = false;
+                buttonTrucar.setEnabled(true);
+                AplicarPontoPartida(1);
+            }
+            return;
+        }
+        emMaoDeOnze = true;
+        pedidosDaMao.clear();
+        AplicarPontoPartida(estado == MAO_DE_ONZE ? 3 : 1);
+        buttonTrucar.setText(R.string.truco);
+        buttonTrucar.setEnabled(false);
+        textPontosPartida.setText(estado == MAO_DE_ONZE ? R.string.vale_mao_de_onze : R.string.vale_mao_de_ferro);
+    }
+
     /** Último pedido da mão, se tem quem pediu e ainda é o valor da mão; null = não dá para correr. */
     private PedidoTruco PedidoQuePodeCorrer() {
         if (partida == null || pedidosDaMao.isEmpty() || !SharedPreferencesUtil.marcarCorreu(requireContext()))
@@ -350,8 +430,11 @@ public class JogoFragment extends BaseFragment {
     }
 
     private void AtualizarCorreu() {
-        if (buttonCorreu != null)
-            buttonCorreu.setVisibility(PedidoQuePodeCorrer() != null ? View.VISIBLE : View.GONE);
+        if (buttonCorreu == null)
+            return;
+        boolean maoDeOnze = EstadoOnze() == MAO_DE_ONZE;
+        buttonCorreu.setText(maoDeOnze ? R.string.correu_mao_de_onze : R.string.correu);
+        buttonCorreu.setVisibility(maoDeOnze || PedidoQuePodeCorrer() != null ? View.VISIBLE : View.GONE);
     }
 
     private int PontoAnterior(int ponto) {
@@ -806,6 +889,7 @@ public class JogoFragment extends BaseFragment {
 
 
             AtualizarQuadros();
+            AplicarMaoDeOnze();
         }
     }
 
@@ -961,7 +1045,8 @@ public class JogoFragment extends BaseFragment {
         //reaplica as cores e o estilo do placar (podem ter mudado nas Configurações)
         AplicarCoresTimes();
         ConferirTimesAtivos();
-        //a configuração do Correu pode ter mudado
+        //as configurações do Correu e da mão de 11 podem ter mudado
+        AplicarMaoDeOnze();
         AtualizarCorreu();
     }
 

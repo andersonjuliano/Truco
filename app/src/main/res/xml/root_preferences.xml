@@ -82,6 +82,12 @@
             app:summary="@string/marcar_correu_resumo"
             app:title="@string/marcar_correu" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="KEY_REGRA_MAO_DE_ONZE"
+            app:summary="@string/regra_mao_de_onze_resumo"
+            app:title="@string/regra_mao_de_onze" />
+
         <ListPreference
             app:defaultValue="6"
             app:entries="@array/virada_desvantagem_valores"

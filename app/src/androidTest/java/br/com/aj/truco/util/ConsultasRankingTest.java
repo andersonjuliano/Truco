@@ -91,16 +91,31 @@ public class ConsultasRankingTest {
         p.setTime1ID(TIME_A);
         p.setTime2ID(TIME_B);
         long partida = dbs.partidaDAO().insert(p);
-        pedido(partida, 1, TIME_A, true);    //A pediu e B correu
-        pedido(partida, 2, TIME_B, true);    //B pediu e A correu
-        pedido(partida, 3, TIME_A, false);   //não correu: fora
+        pedido(partida, 101, TIME_A, true);    //A pediu e B correu
+        pedido(partida, 102, TIME_B, true);    //B pediu e A correu
+        pedido(partida, 103, TIME_A, false);   //não correu: fora
 
+        //mão de 11: o time B, com 11, correu
+        br.com.aj.truco.classe.PartidaJogada mao = new br.com.aj.truco.classe.PartidaJogada();
+        mao.setPartidaID(partida);
+        mao.setTimeID(TIME_A);
+        mao.setJogadorID(1);
+        mao.setPontos(1);
+        mao.setPontosTime1(5);
+        mao.setPontosTime2(11);
+        mao.setVitoria(true);
+        mao.setMaoDeOnze(br.com.aj.truco.classe.PartidaJogada.MAO_DE_ONZE_CORREU);
+        long maoID = dbs.partidaJogadaDAO().insert(mao);
+
+        //em ordem de mão: a mão de 11 (ID 1) e depois os pedidos (101 e 102)
         List<br.com.aj.truco.classe.Corrida> corridas = dbs.pedidoTrucoDAO().getCorridas();
-        assertEquals(2, corridas.size());
+        assertEquals(3, corridas.size());
+        assertEquals(maoID, corridas.get(0).PartidaJogadaID);
         assertEquals(TIME_B, corridas.get(0).TimeID);
-        assertEquals(1, corridas.get(0).PartidaJogadaID);
-        assertEquals(TIME_A, corridas.get(1).TimeID);
-        assertEquals(partida, corridas.get(1).PartidaID);
+        assertEquals(101, corridas.get(1).PartidaJogadaID);
+        assertEquals(TIME_B, corridas.get(1).TimeID);
+        assertEquals(TIME_A, corridas.get(2).TimeID);
+        assertEquals(partida, corridas.get(2).PartidaID);
     }
 
     private void pedido(long partidaID, long maoID, long timeID, boolean correu) {

@@ -1,11 +1,16 @@
 package br.com.aj.truco.classe;
 
 import androidx.annotation.NonNull;
+import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "PartidaJogada")
 public class PartidaJogada {
+
+    //mão de 11 (só um time com 11): o time com 11 jogou ou correu; 0 = mão normal ou antiga
+    public static final int MAO_DE_ONZE_JOGOU = 1;
+    public static final int MAO_DE_ONZE_CORREU = 2;
 
     @PrimaryKey(autoGenerate = true)
     @NonNull
@@ -19,6 +24,8 @@ public class PartidaJogada {
     private int VitoriasTime1;
     private int VitoriasTime2;
     private boolean Vitoria;
+    @ColumnInfo(defaultValue = "0")
+    private int MaoDeOnze;
 
     public long getPartidaJogadaID() {
         return PartidaJogadaID;
@@ -100,5 +107,11 @@ public class PartidaJogada {
         Vitoria = vitoria;
     }
 
+    public int getMaoDeOnze() {
+        return MaoDeOnze;
+    }
 
+    public void setMaoDeOnze(int maoDeOnze) {
+        MaoDeOnze = maoDeOnze;
+    }
 }

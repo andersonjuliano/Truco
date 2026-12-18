@@ -17,4 +17,6 @@ public class Mao {
     public long Time2ID;
     public long TimeVencedorID;
     public long TimePerdedorID;
+    //PartidaJogada.MAO_DE_ONZE_JOGOU / CORREU; 0 = mão normal ou antiga
+    public int MaoDeOnze;
 }

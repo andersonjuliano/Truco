@@ -120,6 +120,52 @@ public class DestaquesUtilTest {
         return m;
     }
 
+    /** Mão de 11 do time 1 (11 x 4) com a marca e o vencedor. */
+    private static br.com.aj.truco.classe.Mao maoDeOnze(long id, int marca, long vencedor) {
+        br.com.aj.truco.classe.Mao m = ViradasUtilTest.mao(1, 11, 4, 3, 1, vencedor);
+        m.PartidaJogadaID = id;
+        m.MaoDeOnze = marca;
+        return m;
+    }
+
+    @Test
+    public void sangueFrio_timeQueJogouAMaoDeOnzeEGanhou() {
+        int jogou = br.com.aj.truco.classe.PartidaJogada.MAO_DE_ONZE_JOGOU;
+        List<br.com.aj.truco.classe.Mao> maos = Arrays.asList(
+                maoDeOnze(1, jogou, ViradasUtilTest.T1),
+                maoDeOnze(2, jogou, ViradasUtilTest.T2),     //jogou e perdeu: não conta
+                maoDeOnze(3, 0, ViradasUtilTest.T1));        //mão antiga, sem marca: não conta
+
+        DestaquesUtil d = DestaquesUtil.calcular(null, null, null, maos, 6, false);
+        assertEquals(Collections.singletonList(ViradasUtilTest.T1), d.sanguesFrios);
+        assertEquals(1, d.sangueFrioGanhas);
+
+        //selo nos jogadores do time 1 na mão 1
+        java.util.Map<Long, List<br.com.aj.truco.classe.PartidaJogadaJogador>> mesa = new java.util.HashMap<>();
+        List<br.com.aj.truco.classe.PartidaJogadaJogador> linhas = new java.util.ArrayList<>();
+        for (long[] jt : new long[][]{{1, ViradasUtilTest.T1}, {2, ViradasUtilTest.T2}}) {
+            br.com.aj.truco.classe.PartidaJogadaJogador l = new br.com.aj.truco.classe.PartidaJogadaJogador();
+            l.setPartidaJogadaID(1);
+            l.setJogadorID(jt[0]);
+            l.setTimeID(jt[1]);
+            linhas.add(l);
+        }
+        mesa.put(1L, linhas);
+        d.comMesa(mesa);
+        assertTrue(d.selos(1).contains(DestaquesUtil.SELO_SANGUE_FRIO));
+        assertTrue(!d.selos(2).contains(DestaquesUtil.SELO_SANGUE_FRIO));
+    }
+
+    @Test
+    public void sangueFrio_empateNaoAparece() {
+        int jogou = br.com.aj.truco.classe.PartidaJogada.MAO_DE_ONZE_JOGOU;
+        br.com.aj.truco.classe.Mao doTime2 = ViradasUtilTest.mao(1, 4, 11, 3, 2, ViradasUtilTest.T2);
+        doTime2.MaoDeOnze = jogou;
+        DestaquesUtil d = DestaquesUtil.calcular(null, null, null,
+                Arrays.asList(maoDeOnze(1, jogou, ViradasUtilTest.T1), doTime2), 6, false);
+        assertTrue(d.sanguesFrios.isEmpty());
+    }
+
     @Test
     public void gargantaDeOuro_corridaNaoConta() {
         PedidoTrucoResumo ana = pedidos(1, 2, 2);   //2 trucos, o adversário correu dos dois
