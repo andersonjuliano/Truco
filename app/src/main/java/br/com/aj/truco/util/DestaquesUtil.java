@@ -22,8 +22,8 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 
 /**
  * Destaques dos jogadores e dos times (Pé de Ouro, Pé Frio, Garganta de Ouro, Só no Grito, Mão de
- * Vaca, Coração de Leão, Rei do 11, Carrasco, Dono da Mesa, Coração Valente, Mão de Sabão, Rei do
- * Marreco e O Freguês), usados no Compartilhar placar, na tela de Estatística e na tela Destaques.
+ * Vaca, Coração de Leão, Rei do 11, Carrasco, Dono da Mesa, Coração Valente, Mão de Sabão, Morreu na
+ * Praia, Rei do Marreco e O Freguês), usados no Compartilhar placar, na tela de Estatística e na tela Destaques.
  */
 public class DestaquesUtil {
 
@@ -41,6 +41,7 @@ public class DestaquesUtil {
     public static final String SELO_MAO_DE_SABAO = "🫠";
     public static final String SELO_REI_DO_MARRECO = "🦆";
     public static final String SELO_FREGUES = "🛒";
+    public static final String SELO_MORREU_NA_PRAIA = "🏖️";
 
     /** Um destaque: selo, nome e explicação (legenda da Estatística e tela Destaques). */
     public static class Tipo {
@@ -68,12 +69,13 @@ public class DestaquesUtil {
     public static final Tipo CORACAO_VALENTE = new Tipo(SELO_VIRADA, R.string.destaque_coracao_valente, R.string.destaque_coracao_valente_exp, true);
     public static final Tipo MAO_DE_SABAO = new Tipo(SELO_MAO_DE_SABAO, R.string.destaque_mao_de_sabao, R.string.destaque_mao_de_sabao_exp, true);
     public static final Tipo REI_DO_MARRECO = new Tipo(SELO_REI_DO_MARRECO, R.string.destaque_rei_do_marreco, R.string.destaque_rei_do_marreco_exp, true);
+    public static final Tipo MORREU_NA_PRAIA = new Tipo(SELO_MORREU_NA_PRAIA, R.string.destaque_morreu_na_praia, R.string.destaque_morreu_na_praia_exp, true);
     public static final Tipo FREGUES = new Tipo(SELO_FREGUES, R.string.destaque_fregues, R.string.destaque_fregues_exp, true);
 
     /** Todos os destaques, na ordem em que aparecem. */
     public static final List<Tipo> TIPOS = Arrays.asList(PE_DE_OURO, PE_FRIO, GARGANTA_DE_OURO, SO_NO_GRITO,
             MAO_DE_VACA, CORACAO_DE_LEAO, REI_DO_11, CARRASCO, DONO_DA_MESA,
-            CORACAO_VALENTE, MAO_DE_SABAO, REI_DO_MARRECO, FREGUES);
+            CORACAO_VALENTE, MAO_DE_SABAO, MORREU_NA_PRAIA, REI_DO_MARRECO, FREGUES);
 
     public PartidaJogador melhorPe;
     public PartidaJogador piorPe;
@@ -105,6 +107,8 @@ public class DestaquesUtil {
     public int maoDeSabaoViradas;
     public List<Long> reisDoMarreco = new ArrayList<>();
     public int reiDoMarrecoQuedas;
+    public List<Long> morreuNaPraia = new ArrayList<>();
+    public int morreuNaPraiaQuedas;
     public List<Long> fregueses = new ArrayList<>();
     public int freguesSeguidas;
 
@@ -227,12 +231,16 @@ public class DestaquesUtil {
         if (maos != null) {
             List<ViradasUtil.Queda> quedas = ViradasUtil.quedas(maos);
             Map<Long, Integer> viradasSofridas = new HashMap<>(), fechadas = new HashMap<>(),
-                    dozeAZero = new HashMap<>(), maioresSeguidas = new HashMap<>(), seguidas = new HashMap<>();
+                    dozeAZero = new HashMap<>(), maioresSeguidas = new HashMap<>(), seguidas = new HashMap<>(),
+                    praia = new HashMap<>();
             long partida = -1;
             for (ViradasUtil.Queda q : quedas) {
                 //Carrasco: o pé fechou a queda para o próprio time
                 if (q.peVenceu)
                     fechadas.merge(q.PeID, 1, Integer::sum);
+                //Morreu na Praia: buscou do 6 ou menos até o 11 x 11 e perdeu
+                if (q.morreuNaPraia)
+                    praia.merge(q.TimePerdedorID, 1, Integer::sum);
                 //Rei do Marreco: perdeu de 12 a 0
                 if (q.perdedorFinal == 0)
                     dozeAZero.merge(q.TimePerdedorID, 1, Integer::sum);
@@ -258,6 +266,8 @@ public class DestaquesUtil {
             //destaques de time: com empate (numa partida, os dois times) não há destaque
             d.maosDeSabao = unico(viradasSofridas, 1);
             d.maoDeSabaoViradas = valor(viradasSofridas, d.maosDeSabao);
+            d.morreuNaPraia = unico(praia, 1);
+            d.morreuNaPraiaQuedas = valor(praia, d.morreuNaPraia);
             d.reisDoMarreco = unico(dozeAZero, 1);
             d.reiDoMarrecoQuedas = valor(dozeAZero, d.reisDoMarreco);
             d.fregueses = unico(maioresSeguidas, 2);
@@ -321,6 +331,7 @@ public class DestaquesUtil {
         if (!melhoresSaldo.isEmpty()) tipos.add(DONO_DA_MESA);
         if (maiorVirada != null) tipos.add(CORACAO_VALENTE);
         if (!maosDeSabao.isEmpty()) tipos.add(MAO_DE_SABAO);
+        if (!morreuNaPraia.isEmpty()) tipos.add(MORREU_NA_PRAIA);
         if (!reisDoMarreco.isEmpty()) tipos.add(REI_DO_MARRECO);
         if (!fregueses.isEmpty()) tipos.add(FREGUES);
         return tipos;
@@ -417,6 +428,9 @@ public class DestaquesUtil {
         if (!maosDeSabao.isEmpty())
             linhas.add(selo(comSelos, SELO_MAO_DE_SABAO, context.getString(R.string.compartilhar_destaque_mao_de_sabao,
                     nomesTimes(context, dbs, maosDeSabao), plural(context, R.plurals.qtde_viradas_sofridas, maoDeSabaoViradas))));
+        if (!morreuNaPraia.isEmpty())
+            linhas.add(selo(comSelos, SELO_MORREU_NA_PRAIA, context.getString(R.string.compartilhar_destaque_morreu_na_praia,
+                    nomesTimes(context, dbs, morreuNaPraia), plural(context, R.plurals.qtde_quedas, morreuNaPraiaQuedas))));
         if (!reisDoMarreco.isEmpty())
             linhas.add(selo(comSelos, SELO_REI_DO_MARRECO, context.getString(R.string.compartilhar_destaque_rei_do_marreco,
                     nomesTimes(context, dbs, reisDoMarreco), plural(context, R.plurals.qtde_quedas, reiDoMarrecoQuedas))));

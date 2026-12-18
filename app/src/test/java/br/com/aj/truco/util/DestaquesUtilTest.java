@@ -231,6 +231,14 @@ public class DestaquesUtilTest {
     }
 
     @Test
+    public void morreuNaPraia_timeQueBuscouAte11x11EPerdeu() {
+        DestaquesUtil d = DestaquesUtil.calcular(null, null, null, ViradasUtilTest.buscaAte11x11(1, ViradasUtilTest.T1), 6, false);
+        assertEquals(Collections.singletonList(ViradasUtilTest.T2), d.morreuNaPraia);
+        assertEquals(1, d.morreuNaPraiaQuedas);
+        assertTrue(d.presentes().contains(DestaquesUtil.MORREU_NA_PRAIA));
+    }
+
+    @Test
     public void destaquesDosTimes_comEmpateNaoAparecem() {
         //cada time perde uma queda de 12 a 0: empate, sem Rei do Marreco
         List<br.com.aj.truco.classe.Mao> maos = Arrays.asList(

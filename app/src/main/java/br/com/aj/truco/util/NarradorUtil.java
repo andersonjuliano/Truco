@@ -67,16 +67,18 @@ public class NarradorUtil {
      * @param fechouQueda   a mão levou um time a 12
      * @param vencedorTime1 quem ganhou a mão foi o time 1
      * @param quedas1       quedas do time 1 depois da mão (quedas2: time 2)
+     * @param morreuNaPraia o perdedor buscou do 6 ou menos até o 11 x 11 e perdeu a queda
      */
     public void narrarMao(String opcao, String nome1, String nome2, int antes1, int antes2, int depois1, int depois2,
-                          boolean fechouQueda, boolean vencedorTime1, int quedas1, int quedas2) {
+                          boolean fechouQueda, boolean vencedorTime1, int quedas1, int quedas2, boolean morreuNaPraia) {
         String nomeX = vencedorTime1 ? nome1 : nome2;
+        String praia = morreuNaPraia ? context.getString(R.string.narrar_morreu_na_praia) + " " : "";
         switch (decidir(opcao, antes1, antes2, depois1, depois2, fechouQueda, vencedorTime1, quedas1, quedas2)) {
             case QUEDA:
-                falar(context.getString(R.string.narrar_queda, nomeX, nome1, quedas1, nome2, quedas2));
+                falar(praia + context.getString(R.string.narrar_queda, nomeX, nome1, quedas1, nome2, quedas2));
                 break;
             case QUEDA_EMPATE:
-                falar(context.getString(R.string.narrar_queda_empate, nomeX, quedas1));
+                falar(praia + context.getString(R.string.narrar_queda_empate, nomeX, quedas1));
                 break;
             case PLACAR:
                 falar(context.getString(R.string.narrar_mao, nome1, depois1, nome2, depois2));
@@ -119,6 +121,9 @@ public class NarradorUtil {
         //o time que está perdendo chegou a 9 com o outro na mão de onze
         if (depoisY == 11 && passou(antesX, depoisX, 9))
             return Fala.CHEGOU_A_NOVE;
+        //depois do 11 x 9, narra toda mão até fechar a queda (11 x 10)
+        if (depoisY == 11 && depoisX >= 9)
+            return Fala.PLACAR;
         if (SharedPreferencesUtil.NARRAR_INTERMEDIARIO.equals(opcao)
                 && (passou(antesX, depoisX, 3) || passou(antesX, depoisX, 6) || passou(antesX, depoisX, 9)))
             return Fala.PLACAR;

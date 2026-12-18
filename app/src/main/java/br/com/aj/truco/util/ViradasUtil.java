@@ -23,6 +23,8 @@ public class ViradasUtil {
         //pé da mão que fechou a queda e se foi o time dele que ganhou
         public long PeID;
         public boolean peVenceu;
+        //o perdedor estava com 6 ou menos contra 11, buscou até o 11 x 11 e perdeu: morreu na praia
+        public boolean morreuNaPraia;
 
         /** @param desvantagemMinima pontos atrás que o vencedor precisa ter superado */
         public boolean virada(int desvantagemMinima) {
@@ -46,12 +48,21 @@ public class ViradasUtil {
         //maior desvantagem de cada time (1 e 2) e o placar naquele momento
         int desv1 = 0, desv1Time1 = 0, desv1Time2 = 0;
         int desv2 = 0, desv2Time1 = 0, desv2Time2 = 0;
+        //time 1 ou 2 esteve com 6 ou menos contra 11 ("nadando") e a queda passou pelo 11 x 11
+        boolean nadou1 = false, nadou2 = false, onzeAOnze = false;
         for (Mao m : maos) {
             if (m.PartidaID != partida) {
                 partida = m.PartidaID;
                 qtde = desv1 = desv2 = 0;
+                nadou1 = nadou2 = onzeAOnze = false;
             }
             qtde++;
+            if (m.PontosTime1 == 11 && m.PontosTime2 <= 6)
+                nadou2 = true;
+            if (m.PontosTime2 == 11 && m.PontosTime1 <= 6)
+                nadou1 = true;
+            if (m.PontosTime1 == 11 && m.PontosTime2 == 11)
+                onzeAOnze = true;
             int diferenca = m.PontosTime2 - m.PontosTime1;
             if (diferenca > desv1) {
                 desv1 = diferenca;
@@ -75,6 +86,7 @@ public class ViradasUtil {
             q.maos = qtde;
             q.PeID = m.JogadorID;
             q.peVenceu = m.TimePeID == m.TimeVencedorID;
+            q.morreuNaPraia = onzeAOnze && (venceuTime1 ? nadou2 : nadou1);
             if (venceuTime1) {
                 q.maiorDesvantagem = desv1;
                 q.vencedorNaDesvantagem = desv1Time1;
@@ -88,6 +100,7 @@ public class ViradasUtil {
             }
             quedas.add(q);
             qtde = desv1 = desv2 = 0;
+            nadou1 = nadou2 = onzeAOnze = false;
         }
         return quedas;
     }

@@ -109,6 +109,7 @@
     <string name="narrar_intermediario">Intermediário (3, 6, 9 e 11)</string>
     <string name="narrar_toda_mao">Toda mão</string>
     <string name="narrar_queda">Queda para %1$s! %2$s %3$d, %4$s %5$d.</string>
+    <string name="narrar_morreu_na_praia">Nadou, nadou e morreu na praia!</string>
     <string name="narrar_queda_empate">Queda para %1$s! Empatado em %2$d.</string>
     <string name="narrar_mao">%1$s %2$d, %3$s %4$d.</string>
     <string name="narrar_onze">Mão de onze para %1$s! %2$s %3$d, %4$s %5$d.</string>
@@ -218,6 +219,7 @@
     <string name="compartilhar_destaque_coracao_de_leao">• Coração de Leão: %1$s (%2$s de 9 ou 12)</string>
     <string name="compartilhar_destaque_carrasco">• Carrasco: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_mao_de_sabao">• Mão de Sabão: %1$s (%2$s)</string>
+    <string name="compartilhar_destaque_morreu_na_praia">• Morreu na Praia: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_rei_do_marreco">• Rei do Marreco: %1$s (%2$s de 12 a 0)</string>
     <string name="compartilhar_destaque_fregues">• O Freguês: %1$s (%2$s)</string>
 
@@ -250,6 +252,8 @@
     <string name="destaque_coracao_valente_exp">o time que fez a maior virada: ganhou a queda depois de estar bem atrás no placar.</string>
     <string name="destaque_mao_de_sabao">Mão de Sabão</string>
     <string name="destaque_mao_de_sabao_exp">o time que mais deixou o adversário virar.</string>
+    <string name="destaque_morreu_na_praia">Morreu na Praia</string>
+    <string name="destaque_morreu_na_praia_exp">o time que estava com 6 ou menos contra 11, buscou até o 11 x 11 e perdeu no final. Nadou, nadou…</string>
     <string name="destaque_rei_do_marreco">Rei do Marreco</string>
     <string name="destaque_rei_do_marreco_exp">o time que mais perdeu queda de 12 a 0.</string>
     <string name="destaque_fregues">O Freguês</string>

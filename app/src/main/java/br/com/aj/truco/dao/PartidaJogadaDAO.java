@@ -105,6 +105,10 @@ public interface PartidaJogadaDAO {
     @Query(SELECT_MAOS + " ORDER BY j.PartidaJogadaID")
     List<Mao> getMaos();
 
+    //mãos de uma partida, em ordem (narração da queda que acabou de fechar)
+    @Query(SELECT_MAOS + " AND j.PartidaID = :partidaID ORDER BY j.PartidaJogadaID")
+    List<Mao> getMaosByPartida(long partidaID);
+
     //mãos com algum time em 11, em ordem
     @Query(SELECT_MAOS + " AND (j.PontosTime1 = 11 OR j.PontosTime2 = 11) ORDER BY j.PartidaJogadaID")
     List<MaoDeOnze> getMaosDeOnze();

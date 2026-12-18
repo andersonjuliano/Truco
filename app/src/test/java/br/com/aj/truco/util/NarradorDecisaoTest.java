@@ -47,6 +47,9 @@ public class NarradorDecisaoTest {
         assertEquals(Fala.CHEGOU_A_NOVE, maoTime2(opcao, 11, 6, 9));
         //time 2 também chega a 11
         assertEquals(Fala.ONZE_A_ONZE, maoTime2(opcao, 11, 9, 11));
+        //depois do 11 x 9, toda mão é narrada até fechar a queda
+        assertEquals(Fala.PLACAR, maoTime2(opcao, 11, 9, 10));
+        assertEquals(Fala.ONZE_A_ONZE, maoTime2(opcao, 11, 10, 11));
         //mão comum e 9 sem o outro em 11 não falam
         assertEquals(Fala.NADA, maoTime1(opcao, 2, 5, 0));
         assertEquals(Fala.NADA, maoTime2(opcao, 8, 6, 9));

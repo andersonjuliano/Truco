@@ -55,6 +55,7 @@ import br.com.aj.truco.util.NarradorUtil;
 import br.com.aj.truco.util.SequenciasUtil;
 import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
+import br.com.aj.truco.util.ViradasUtil;
 
 public class JogoFragment extends BaseFragment {
 
@@ -953,9 +954,15 @@ public class JogoFragment extends BaseFragment {
             return;
         PrepararNarrador();
         boolean fechouQueda = partida.getPontosTime1() == 0 && partida.getPontosTime2() == 0;
+        //a queda que acabou de fechar é a última da partida: o perdedor morreu na praia?
+        boolean morreuNaPraia = false;
+        if (fechouQueda) {
+            List<ViradasUtil.Queda> quedas = ViradasUtil.quedas(dbs.partidaJogadaDAO().getMaosByPartida(partida.getPartidaID()));
+            morreuNaPraia = !quedas.isEmpty() && quedas.get(quedas.size() - 1).morreuNaPraia;
+        }
         narrador.narrarMao(opcao, textTime1Nome.getText().toString(), textTime2Nome.getText().toString(),
                 antes1, antes2, partida.getPontosTime1(), partida.getPontosTime2(),
-                fechouQueda, vencedorTime1, partida.getVitoriaTime1(), partida.getVitoriaTime2());
+                fechouQueda, vencedorTime1, partida.getVitoriaTime1(), partida.getVitoriaTime2(), morreuNaPraia);
     }
 
     /**

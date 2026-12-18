@@ -81,6 +81,40 @@ public class ViradasUtilTest {
         assertFalse(ViradasUtil.quedas(maos).get(0).peVenceu);
     }
 
+    /** Time 1 faz 11 x 0; o time 2 busca ponto a ponto até o 11 x 11; a última mão é de quem vencer. */
+    static List<Mao> buscaAte11x11(long partida, long vencedorFinal) {
+        List<Mao> maos = new ArrayList<>();
+        maos.add(mao(partida, 0, 0, 11, 1, T1));
+        maos.add(mao(partida, 11, 0, 3, 2, T2));
+        maos.add(mao(partida, 11, 3, 3, 4, T2));
+        maos.add(mao(partida, 11, 6, 3, 2, T2));
+        maos.add(mao(partida, 11, 9, 1, 4, T2));
+        maos.add(mao(partida, 11, 10, 1, 2, T2));
+        maos.add(mao(partida, 11, 11, 3, 1, vencedorFinal));
+        return maos;
+    }
+
+    @Test
+    public void morreuNaPraia_buscouAte11x11EPerdeu() {
+        assertTrue(ViradasUtil.quedas(buscaAte11x11(1, T1)).get(0).morreuNaPraia);
+        //se o time 2 ganha, é virada, não morreu na praia
+        assertFalse(ViradasUtil.quedas(buscaAte11x11(1, T2)).get(0).morreuNaPraia);
+
+        //com 7 contra 11 não estava "nadando"
+        List<Mao> maos = new ArrayList<>();
+        maos.add(mao(1, 0, 7, 11, 1, T1));
+        maos.add(mao(1, 11, 7, 4, 2, T2));
+        maos.add(mao(1, 11, 11, 3, 1, T1));
+        assertFalse(ViradasUtil.quedas(maos).get(0).morreuNaPraia);
+
+        //sem passar pelo 11 x 11 também não
+        maos = new ArrayList<>();
+        maos.add(mao(1, 0, 0, 11, 1, T1));
+        maos.add(mao(1, 11, 0, 6, 2, T2));
+        maos.add(mao(1, 11, 6, 3, 1, T1));
+        assertFalse(ViradasUtil.quedas(maos).get(0).morreuNaPraia);
+    }
+
     @Test
     public void quedaEmAndamentoNaTrocaDePartidaFicaDeFora() {
         List<Mao> maos = new ArrayList<>();
