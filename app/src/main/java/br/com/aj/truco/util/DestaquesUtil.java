@@ -171,13 +171,15 @@ public class DestaquesUtil {
             int pedidosMelhor = 0, ganhosPior = 0;
             for (PedidoTrucoResumo p : pedidos) {
                 int ganhos = pontosGanhos(p), pedidosPontos = pontosPedidos(p), perdidos = pedidosPontos - ganhos;
-                if (ganhos > 0 && (d.melhorPedido == null || ganhos > d.pontosGanhos
-                        || (ganhos == d.pontosGanhos && pedidosPontos < pedidosMelhor))) {
+                //Garganta de Ouro: só pedido aceito (corrida não conta como ganho nem como pedido)
+                int ganhosAceitos = ganhos - p.PontosCorridos, pedidosAceitos = pedidosPontos - p.PontosCorridos;
+                if (ganhosAceitos > 0 && (d.melhorPedido == null || ganhosAceitos > d.pontosGanhos
+                        || (ganhosAceitos == d.pontosGanhos && pedidosAceitos < pedidosMelhor))) {
                     d.melhorPedido = p;
-                    d.pontosGanhos = ganhos;
-                    pedidosMelhor = pedidosPontos;
-                    d.pedidosGanhos = p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos;
-                    d.pedidosTotal = p.Truco + p.Seis + p.Nove + p.Doze;
+                    d.pontosGanhos = ganhosAceitos;
+                    pedidosMelhor = pedidosAceitos;
+                    d.pedidosGanhos = p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos - p.Corridas;
+                    d.pedidosTotal = p.Truco + p.Seis + p.Nove + p.Doze - p.Corridas;
                 }
                 if (perdidos > 0 && (d.piorPedido == null || perdidos > d.pontosPerdidos
                         || (perdidos == d.pontosPerdidos && ganhos < ganhosPior))) {

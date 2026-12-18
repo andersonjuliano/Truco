@@ -251,7 +251,7 @@
     <string name="destaque_pe_frio">Pé Frio</string>
     <string name="destaque_pe_frio_exp">quem mais perdeu pontos dando as cartas.</string>
     <string name="destaque_garganta_de_ouro">Garganta de Ouro</string>
-    <string name="destaque_garganta_de_ouro_exp">quem mais ganhou pedindo truco (seis vale 2, nove vale 3 e doze vale 4).</string>
+    <string name="destaque_garganta_de_ouro_exp">quem mais ganhou pedindo truco aceito, sem contar quando correram (seis vale 2, nove vale 3 e doze vale 4).</string>
     <string name="destaque_so_no_grito">Só no Grito</string>
     <string name="destaque_so_no_grito_exp">quem mais perdeu pedindo truco (com o mesmo peso).</string>
     <string name="destaque_mao_de_vaca">Mão de Vaca</string>

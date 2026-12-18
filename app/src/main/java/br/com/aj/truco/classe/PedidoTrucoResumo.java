@@ -12,6 +12,10 @@ public class PedidoTrucoResumo {
     public int NoveGanhos;
     public int Doze;
     public int DozeGanhos;
+    //pedidos de que o adversário correu (contam como ganhos) e os pontos deles com peso
+    //(truco 1, seis 2, nove 3, doze 4): a Garganta de Ouro só conta pedido aceito
+    public int Corridas;
+    public int PontosCorridos;
 
     public boolean temPedidos() {
         return (Truco + Seis + Nove + Doze) > 0;

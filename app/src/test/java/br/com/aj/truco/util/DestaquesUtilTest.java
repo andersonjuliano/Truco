@@ -121,6 +121,23 @@ public class DestaquesUtilTest {
     }
 
     @Test
+    public void gargantaDeOuro_corridaNaoConta() {
+        PedidoTrucoResumo ana = pedidos(1, 2, 2);   //2 trucos, o adversário correu dos dois
+        ana.Corridas = 2;
+        ana.PontosCorridos = 2;
+        PedidoTrucoResumo bia = pedidos(2, 1, 1);   //1 truco aceito e ganho
+
+        DestaquesUtil d = DestaquesUtil.calcular(null, Arrays.asList(ana, bia), false);
+
+        assertSame(bia, d.melhorPedido);
+        assertEquals(1, d.pontosGanhos);
+        assertEquals(1, d.pedidosGanhos);
+        assertEquals(1, d.pedidosTotal);
+        //só corridas: ninguém é Garganta de Ouro
+        assertNull(DestaquesUtil.calcular(null, Collections.singletonList(ana), false).melhorPedido);
+    }
+
+    @Test
     public void melhorPedido_desempatePorMenosPedidos() {
         PedidoTrucoResumo a = pedidos(1, 6, 3);
         PedidoTrucoResumo b = pedidos(2, 4, 3);

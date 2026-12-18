@@ -22,6 +22,8 @@ public interface PedidoTrucoDAO {
             "      ,SUM(Pontos = 9 AND Ganhou) AS NoveGanhos" +
             "      ,SUM(Pontos = 12) AS Doze" +
             "      ,SUM(Pontos = 12 AND Ganhou) AS DozeGanhos" +
+            "      ,SUM(Correu) AS Corridas" +
+            "      ,SUM(Correu * Pontos / 3) AS PontosCorridos" +
             " FROM PedidoTruco ";
 
     @Query(SELECT_RESUMO + " WHERE PartidaID = :partidaID GROUP BY JogadorID")
