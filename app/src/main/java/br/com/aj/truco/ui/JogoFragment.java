@@ -76,6 +76,7 @@ public class JogoFragment extends BaseFragment {
 
     private ImageButton buttonVitoriaTime1, buttonVitoriaTime2, buttonDesfazer;
     private Button buttonTrucar;
+    private Button buttonCorreu;
     private TextView textPlacar1, textPlacar2, textPartidas1, textPartidas2, textJogadorPe, textTime1Nome, textTime2Nome, textPontosPartida, textTimePe;
     //cores originais, usadas quando o time não tem cor
     private ColorStateList corTextoPadraoTimePe, corTextoPadraoTime1, corTextoPadraoTime2, corPadraoBotaoTime1, corPadraoBotaoTime2;
@@ -92,6 +93,7 @@ public class JogoFragment extends BaseFragment {
             buttonVitoriaTime1 = root.findViewById(R.id.button_vitoria_time_1);
             buttonVitoriaTime2 = root.findViewById(R.id.button_vitoria_time_2);
             buttonTrucar = root.findViewById(R.id.button_trucar);
+            buttonCorreu = root.findViewById(R.id.button_correu);
             buttonDesfazer = root.findViewById(R.id.button_desfazer);
 
             textPlacar1 = root.findViewById(R.id.text_placar_1);
@@ -118,6 +120,7 @@ public class JogoFragment extends BaseFragment {
         buttonVitoriaTime1.setOnClickListener(btnVitoriaTime1);
         buttonVitoriaTime2.setOnClickListener(btnVitoriaTime2);
         buttonTrucar.setOnClickListener(btnTruco);
+        buttonCorreu.setOnClickListener(btnCorreu);
         buttonDesfazer.setOnClickListener(btnDesfazer);
 
         textPlacar1.setOnLongClickListener(txtPlacar1LongClick);
@@ -171,6 +174,7 @@ public class JogoFragment extends BaseFragment {
             buttonVitoriaTime1.setOnClickListener(null);
             buttonVitoriaTime2.setOnClickListener(null);
             buttonTrucar.setOnClickListener(null);
+            buttonCorreu.setOnClickListener(null);
             buttonDesfazer.setOnClickListener(null);
             textPlacar1.setOnLongClickListener(null);
             textPlacar2.setOnLongClickListener(null);
@@ -302,6 +306,60 @@ public class JogoFragment extends BaseFragment {
         }
     };
 
+    /**
+     * O adversário correu do último pedido: a mão vai para o time que pediu, com o valor
+     * anterior (truco 1, seis 3, nove 6, doze 9), e o pedido fica marcado como corrida.
+     */
+    private final View.OnClickListener btnCorreu = view -> {
+        PedidoTruco pedido = PedidoQuePodeCorrer();
+        if (pedido == null)
+            return;
+        int valorAnterior = PontoAnterior(pedido.getPontos());
+        //a confirmação (que explica o valor anterior) só aparece até a primeira corrida marcada
+        if (SharedPreferencesUtil.correuConfirmado(requireContext())) {
+            MarcarCorrida(pedido, valorAnterior, view);
+            return;
+        }
+        long timeQueCorreu = pedido.getTimeID() == partida.getTime1ID() ? partida.getTime2ID() : partida.getTime1ID();
+        new AlertDialog.Builder(getContext())
+                .setTitle(getString(R.string.correu_titulo, NomeDoTime(timeQueCorreu), getNomePedido(pedido.getPontos())))
+                .setMessage(getString(R.string.correu_mensagem, NomeDoTime(pedido.getTimeID()), valorAnterior))
+                .setPositiveButton(R.string.correu, (dialog, which) -> {
+                    SharedPreferencesUtil.setCorreuConfirmado(requireContext());
+                    MarcarCorrida(pedido, valorAnterior, view);
+                })
+                .setNegativeButton(R.string.cancelar, null)
+                .show();
+    };
+
+    /** Marca a corrida no pedido e dá a mão, com o valor anterior, para o time que pediu. */
+    private void MarcarCorrida(PedidoTruco pedido, int valorAnterior, View view) {
+        pedido.setCorreu(true);
+        AplicarPontoPartida(valorAnterior);
+        (pedido.getTimeID() == partida.getTime1ID() ? btnVitoriaTime1 : btnVitoriaTime2).onClick(view);
+    }
+
+    /** Último pedido da mão, se tem quem pediu e ainda é o valor da mão; null = não dá para correr. */
+    private PedidoTruco PedidoQuePodeCorrer() {
+        if (partida == null || pedidosDaMao.isEmpty() || !SharedPreferencesUtil.marcarCorreu(requireContext()))
+            return null;
+        PedidoTruco ultimo = pedidosDaMao.get(pedidosDaMao.size() - 1);
+        if (ultimo.getTimeID() == 0 || ultimo.getPontos() != PontoPartida)
+            return null;
+        return ultimo;
+    }
+
+    private void AtualizarCorreu() {
+        if (buttonCorreu != null)
+            buttonCorreu.setVisibility(PedidoQuePodeCorrer() != null ? View.VISIBLE : View.GONE);
+    }
+
+    private int PontoAnterior(int ponto) {
+        if (ponto == PedidoTruco.TRUCO)
+            return 1;
+        return ponto - 3;
+    }
+
     private int ProximoPontoPartida(int ponto) {
         if (ponto == 1)
             return PedidoTruco.TRUCO;
@@ -329,6 +387,7 @@ public class JogoFragment extends BaseFragment {
 
 //            buttonDesfazer.setVisibility(View.VISIBLE);
         textPontosPartida.setText(getString(R.string.vale_ponto, PontoPartida));
+        AtualizarCorreu();
     }
 
     /**
@@ -551,6 +610,7 @@ public class JogoFragment extends BaseFragment {
                     jogadorPe = dbs.jogadorDAO().getFirstJogador();
 
                     pedidosDaMao.clear();
+                    AtualizarCorreu();
                     AplicarCoresTimes();
                     CarregarTela();
                 } catch (Exception e) {
@@ -901,6 +961,8 @@ public class JogoFragment extends BaseFragment {
         //reaplica as cores e o estilo do placar (podem ter mudado nas Configurações)
         AplicarCoresTimes();
         ConferirTimesAtivos();
+        //a configuração do Correu pode ter mudado
+        AtualizarCorreu();
     }
 
     @Override
@@ -1088,6 +1150,7 @@ public class JogoFragment extends BaseFragment {
         pedidosDaMao.clear();
         PontoPartida = 1;
         buttonTrucar.setText(R.string.truco);
+        AtualizarCorreu();
 
         dbs.partidaJogadorDAO().update(partidaJogador);
 

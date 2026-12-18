@@ -287,23 +287,39 @@
             android:layout_centerHorizontal="true"
             android:layout_centerVertical="true"
             android:gravity="center"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             tools:ignore="RelativeOverlap">
 
-            <Button
-                android:id="@+id/button_trucar"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/truco" />
+                android:gravity="center"
+                android:orientation="horizontal">
 
-            <ImageButton
-                android:id="@+id/button_desfazer"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:layout_marginStart="8dp"
-                android:background="@drawable/round_button"
-                android:contentDescription="@string/desfazer"
-                android:src="@drawable/baseline_settings_backup_restore_24" />
+                <Button
+                    android:id="@+id/button_trucar"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/truco" />
+
+                <ImageButton
+                    android:id="@+id/button_desfazer"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/round_button"
+                    android:contentDescription="@string/desfazer"
+                    android:src="@drawable/baseline_settings_backup_restore_24" />
+            </LinearLayout>
+
+            <!-- só aparece quando o último pedido da mão tem quem pediu (configuração "Marcar quando correm") -->
+            <Button
+                android:id="@+id/button_correu"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/correu"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout

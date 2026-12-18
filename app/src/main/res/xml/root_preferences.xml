@@ -75,6 +75,13 @@
             app:summary="@string/marcar_pedidos_resumo"
             app:title="@string/marcar_pedidos" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:dependency="KEY_MARCAR_PEDIDOS"
+            app:key="KEY_MARCAR_CORREU"
+            app:summary="@string/marcar_correu_resumo"
+            app:title="@string/marcar_correu" />
+
         <ListPreference
             app:defaultValue="6"
             app:entries="@array/virada_desvantagem_valores"
@@ -88,6 +95,12 @@
             app:key="KEY_LEGENDA_COMPARTILHAR"
             app:summary="@string/legenda_compartilhar_resumo"
             app:title="@string/legenda_compartilhar" />
+
+        <SwitchPreferenceCompat
+            app:defaultValue="true"
+            app:key="KEY_RECORDES_DESTAQUES"
+            app:summary="@string/recordes_destaques_resumo"
+            app:title="@string/recordes_destaques" />
 
     </PreferenceCategory>
 

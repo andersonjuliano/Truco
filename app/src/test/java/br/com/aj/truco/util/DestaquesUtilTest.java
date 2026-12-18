@@ -238,6 +238,51 @@ public class DestaquesUtilTest {
         assertTrue(d.presentes().contains(DestaquesUtil.MORREU_NA_PRAIA));
     }
 
+    private static br.com.aj.truco.classe.Corrida corrida(long mao, long timeQueCorreu) {
+        br.com.aj.truco.classe.Corrida c = new br.com.aj.truco.classe.Corrida();
+        c.PartidaID = 1;
+        c.PartidaJogadaID = mao;
+        c.TimeID = timeQueCorreu;
+        return c;
+    }
+
+    @Test
+    public void arregao_timeQueMaisCorreuSemEmpate() {
+        DestaquesUtil d = DestaquesUtil.calcular(null, null, false)
+                .comCorridas(Arrays.asList(corrida(1, 20), corrida(2, 10), corrida(3, 20)));
+        assertEquals(Collections.singletonList(20L), d.arregoes);
+        assertEquals(2, d.arregaoCorridas);
+        assertTrue(d.presentes().contains(DestaquesUtil.ARREGAO));
+
+        //empate: nenhum time
+        DestaquesUtil empate = DestaquesUtil.calcular(null, null, false)
+                .comCorridas(Arrays.asList(corrida(1, 20), corrida(2, 10)));
+        assertTrue(empate.arregoes.isEmpty());
+        assertTrue(!empate.presentes().contains(DestaquesUtil.ARREGAO));
+    }
+
+    @Test
+    public void arregao_seloNosJogadoresDoTimeQueCorreu() {
+        java.util.Map<Long, List<br.com.aj.truco.classe.PartidaJogadaJogador>> mesa = new java.util.HashMap<>();
+        List<br.com.aj.truco.classe.PartidaJogadaJogador> linhas = new java.util.ArrayList<>();
+        for (long[] jt : new long[][]{{1, 10}, {2, 20}, {3, 10}, {4, 20}}) {
+            br.com.aj.truco.classe.PartidaJogadaJogador l = new br.com.aj.truco.classe.PartidaJogadaJogador();
+            l.setPartidaJogadaID(5);
+            l.setJogadorID(jt[0]);
+            l.setTimeID(jt[1]);
+            linhas.add(l);
+        }
+        mesa.put(5L, linhas);
+
+        DestaquesUtil d = DestaquesUtil.calcular(null, null, false)
+                .comCorridas(Collections.singletonList(corrida(5, 20)))
+                .comMesa(mesa);
+
+        assertTrue(d.selos(2).contains(DestaquesUtil.SELO_ARREGAO));
+        assertTrue(d.selos(4).contains(DestaquesUtil.SELO_ARREGAO));
+        assertTrue(!d.selos(1).contains(DestaquesUtil.SELO_ARREGAO));
+    }
+
     @Test
     public void comMesa_seloDeTimeNosJogadoresQueEstavamNoTime() {
         List<br.com.aj.truco.classe.Mao> maos = ViradasUtilTest.buscaAte11x11(1, ViradasUtilTest.T1);

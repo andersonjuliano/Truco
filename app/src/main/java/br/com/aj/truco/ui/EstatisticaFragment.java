@@ -34,6 +34,7 @@ import br.com.aj.truco.adapter.JogadoresTimesAdapter;
 import br.com.aj.truco.adapter.PartidaJogadoresAdapter;
 import br.com.aj.truco.adapter.ResultadoPartidasAdapter;
 import br.com.aj.truco.classe.Jogador;
+import br.com.aj.truco.classe.Corrida;
 import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.Partida;
@@ -99,6 +100,7 @@ public class EstatisticaFragment extends Fragment {
         DestaquesUtil destaques = DestaquesUtil.calcular(partidaJogadores, pedidosPartida,
                 MaosDeOnze(Collections.singletonList(partidaID)), Maos(Collections.singletonList(partidaID)),
                 SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedas)
+                .comCorridas(Corridas(Collections.singletonList(partidaID)))
                 .comMesa(PartidaUtil.mesaPorMao(dbs.partidaJogadaJogadorDAO().getByPartida(partidaID)));
         adapter.setDestaques(destaques);
         MostrarDestaques(partida != null ? destaques : null);
@@ -207,6 +209,7 @@ public class EstatisticaFragment extends Fragment {
                             DestaquesUtil destaquesFiltro = DestaquesUtil.calcular(partidaJogadores, pedidos,
                                     MaosDeOnze(partidasMostradas), Maos(partidasMostradas),
                                     SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedasFiltro)
+                                    .comCorridas(Corridas(partidasMostradas))
                                     .comMesa(PartidaUtil.mesaPorMao(dbs.partidaJogadaJogadorDAO().getAll()));
                             adapter.setDestaques(destaquesFiltro);
                             recyclerView.setAdapter(adapter);
@@ -353,6 +356,15 @@ public class EstatisticaFragment extends Fragment {
     }
 
     /** Todas as mãos das partidas (null = todas), em ordem, para as viradas. */
+    /** Corridas (pedidos de que o adversário correu) das partidas; null = todas. */
+    private List<Corrida> Corridas(List<Long> partidas) {
+        List<Corrida> corridas = new ArrayList<>();
+        for (Corrida c : AppRoomDatabase.getDatabase(getContext()).pedidoTrucoDAO().getCorridas())
+            if (partidas == null || partidas.contains(c.PartidaID))
+                corridas.add(c);
+        return corridas;
+    }
+
     private List<Mao> Maos(List<Long> partidas) {
         List<Mao> maos = new ArrayList<>();
         for (Mao m : AppRoomDatabase.getDatabase(getContext()).partidaJogadaDAO().getMaos())

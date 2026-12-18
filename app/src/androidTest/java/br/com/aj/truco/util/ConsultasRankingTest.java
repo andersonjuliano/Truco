@@ -85,6 +85,37 @@ public class ConsultasRankingTest {
     }
 
     @Test
+    public void corridas_timeQueCorreuEOAdversarioDeQuemPediu() {
+        Partida p = new Partida();
+        p.setDataPartida(4000);
+        p.setTime1ID(TIME_A);
+        p.setTime2ID(TIME_B);
+        long partida = dbs.partidaDAO().insert(p);
+        pedido(partida, 1, TIME_A, true);    //A pediu e B correu
+        pedido(partida, 2, TIME_B, true);    //B pediu e A correu
+        pedido(partida, 3, TIME_A, false);   //não correu: fora
+
+        List<br.com.aj.truco.classe.Corrida> corridas = dbs.pedidoTrucoDAO().getCorridas();
+        assertEquals(2, corridas.size());
+        assertEquals(TIME_B, corridas.get(0).TimeID);
+        assertEquals(1, corridas.get(0).PartidaJogadaID);
+        assertEquals(TIME_A, corridas.get(1).TimeID);
+        assertEquals(partida, corridas.get(1).PartidaID);
+    }
+
+    private void pedido(long partidaID, long maoID, long timeID, boolean correu) {
+        br.com.aj.truco.classe.PedidoTruco pedido = new br.com.aj.truco.classe.PedidoTruco();
+        pedido.setPartidaID(partidaID);
+        pedido.setPartidaJogadaID(maoID);
+        pedido.setJogadorID(1);
+        pedido.setTimeID(timeID);
+        pedido.setPontos(br.com.aj.truco.classe.PedidoTruco.TRUCO);
+        pedido.setGanhou(true);
+        pedido.setCorreu(correu);
+        dbs.pedidoTrucoDAO().insert(pedido);
+    }
+
+    @Test
     public void duplas_todasAsPartidas_somaOMinimoDosDois() {
         List<DuplaResumo> duplas = dbs.partidaJogadorDAO().getDuplas();
         //1+2 (time A nas partidas 1 e 2) e 3+5 (time B na partida 1); o 4, sem time, não entra

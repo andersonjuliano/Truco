@@ -33,9 +33,15 @@ public class SharedPreferencesUtil {
     //placar: vibrar ao fechar a queda e perguntar quem pediu truco (ambos ligados por padrão)
     public static final String KEY_VIBRAR_QUEDA = "KEY_VIBRAR_QUEDA";
     public static final String KEY_MARCAR_PEDIDOS = "KEY_MARCAR_PEDIDOS";
+    //botão Correu no placar (só vale com KEY_MARCAR_PEDIDOS ligado)
+    public static final String KEY_MARCAR_CORREU = "KEY_MARCAR_CORREU";
+    //o botão Correu já foi confirmado uma vez: depois marca direto
+    public static final String KEY_CORREU_CONFIRMADO = "KEY_CORREU_CONFIRMADO";
     //pontos atrás (6 a 11) que o vencedor precisa ter superado para a queda ser uma virada
     public static final String KEY_VIRADA_DESVANTAGEM = "KEY_VIRADA_DESVANTAGEM";
     public static final String KEY_LEGENDA_COMPARTILHAR = "KEY_LEGENDA_COMPARTILHAR";
+    //seção "Recordes dos destaques" na tela Recordes (ligada por padrão)
+    public static final String KEY_RECORDES_DESTAQUES = "KEY_RECORDES_DESTAQUES";
     public static final String NARRAR_DESLIGADO = "desligado";
     public static final String NARRAR_QUEDAS = "quedas";
     public static final String NARRAR_MAO_DE_ONZE = "mao_de_onze";
@@ -88,6 +94,24 @@ public class SharedPreferencesUtil {
     }
 
     /** Incluir a explicação dos destaques no texto e na imagem compartilhados. */
+    /** Mostra o botão Correu: precisa de "Marcar quem pediu" e "Marcar quando correm" ligados. */
+    public static boolean marcarCorreu(Context context) {
+        SharedPreferences prefs = getAppSharedPreferences(context);
+        return prefs.getBoolean(KEY_MARCAR_PEDIDOS, true) && prefs.getBoolean(KEY_MARCAR_CORREU, true);
+    }
+
+    public static boolean correuConfirmado(Context context) {
+        return getAppSharedPreferences(context).getBoolean(KEY_CORREU_CONFIRMADO, false);
+    }
+
+    public static void setCorreuConfirmado(Context context) {
+        getAppSharedPreferences(context).edit().putBoolean(KEY_CORREU_CONFIRMADO, true).apply();
+    }
+
+    public static boolean mostrarRecordesDestaques(Context context) {
+        return getAppSharedPreferences(context).getBoolean(KEY_RECORDES_DESTAQUES, true);
+    }
+
     public static boolean incluirLegendaAoCompartilhar(Context context) {
         return getAppSharedPreferences(context).getBoolean(KEY_LEGENDA_COMPARTILHAR, false);
     }

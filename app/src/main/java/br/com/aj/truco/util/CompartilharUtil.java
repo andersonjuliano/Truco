@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.com.aj.truco.R;
+import br.com.aj.truco.classe.Corrida;
 import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.Partida;
@@ -134,6 +135,11 @@ public final class CompartilharUtil {
         DestaquesUtil calculo = DestaquesUtil.calcular(estatisticas, dbs.pedidoTrucoDAO().getResumoByPartida(partidaID),
                 maosDeOnze, maos, SharedPreferencesUtil.getDesvantagemVirada(context),
                 PartidaJogador.houveTrocaDeIntegrantes(estatisticas));
+        List<Corrida> corridas = new ArrayList<>();
+        for (Corrida c : dbs.pedidoTrucoDAO().getCorridas())
+            if (c.PartidaID == partidaID)
+                corridas.add(c);
+        calculo.comCorridas(corridas);
         List<String> destaques = calculo.linhas(context);
         if (!destaques.isEmpty())
             texto.append("\n\n").append(context.getString(R.string.compartilhar_destaques))

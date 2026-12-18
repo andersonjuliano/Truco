@@ -14,6 +14,7 @@ import java.util.Set;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Jogador;
+import br.com.aj.truco.classe.Corrida;
 import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.MaoDeOnze;
 import br.com.aj.truco.classe.PartidaJogadaJogador;
@@ -32,7 +33,7 @@ public class DestaquesUtil {
     public static final String SELO_PE = "👑";
     public static final String SELO_PIOR_PE = "🥶";
     public static final String SELO_PEDIDOS = "🗣️";
-    public static final String SELO_PIOR_PEDIDOS = "🐔";
+    public static final String SELO_PIOR_PEDIDOS = "🙊";
     public static final String SELO_MAO_DE_VACA = "🐄";
     public static final String SELO_CORACAO_DE_LEAO = "🦁";
     public static final String SELO_REI_DO_11 = "🤴";
@@ -43,6 +44,7 @@ public class DestaquesUtil {
     public static final String SELO_MAO_DE_SABAO = "🫠";
     public static final String SELO_REI_DO_MARRECO = "🦆";
     public static final String SELO_FREGUES = "🛒";
+    public static final String SELO_ARREGAO = "🐔";
     public static final String SELO_MORREU_NA_PRAIA = "🏖️";
 
     /** Um destaque: selo, nome e explicação (legenda da Estatística e tela Destaques). */
@@ -73,11 +75,12 @@ public class DestaquesUtil {
     public static final Tipo REI_DO_MARRECO = new Tipo(SELO_REI_DO_MARRECO, R.string.destaque_rei_do_marreco, R.string.destaque_rei_do_marreco_exp, true);
     public static final Tipo MORREU_NA_PRAIA = new Tipo(SELO_MORREU_NA_PRAIA, R.string.destaque_morreu_na_praia, R.string.destaque_morreu_na_praia_exp, true);
     public static final Tipo FREGUES = new Tipo(SELO_FREGUES, R.string.destaque_fregues, R.string.destaque_fregues_exp, true);
+    public static final Tipo ARREGAO = new Tipo(SELO_ARREGAO, R.string.destaque_arregao, R.string.destaque_arregao_exp, true);
 
     /** Todos os destaques, na ordem em que aparecem. */
     public static final List<Tipo> TIPOS = Arrays.asList(PE_DE_OURO, PE_FRIO, GARGANTA_DE_OURO, SO_NO_GRITO,
             MAO_DE_VACA, CORACAO_DE_LEAO, REI_DO_11, CARRASCO, DONO_DA_MESA,
-            CORACAO_VALENTE, MAO_DE_SABAO, MORREU_NA_PRAIA, REI_DO_MARRECO, FREGUES);
+            CORACAO_VALENTE, MAO_DE_SABAO, MORREU_NA_PRAIA, REI_DO_MARRECO, FREGUES, ARREGAO);
 
     public PartidaJogador melhorPe;
     public PartidaJogador piorPe;
@@ -113,6 +116,9 @@ public class DestaquesUtil {
     public int morreuNaPraiaQuedas;
     public List<Long> fregueses = new ArrayList<>();
     public int freguesSeguidas;
+    public List<Long> arregoes = new ArrayList<>();
+    public int arregaoCorridas;
+    private List<Corrida> corridas = new ArrayList<>();
     //quedas do cálculo e as da maior sequência de cada time (selos de time nos jogadores, com a mesa)
     private List<ViradasUtil.Queda> quedas = new ArrayList<>();
     private final Map<Long, List<Long>> maioresSequencias = new HashMap<>();
@@ -314,6 +320,11 @@ public class DestaquesUtil {
      * queda) ganham o selo do destaque de time. Mãos sem mesa gravada (antigas) ficam de fora.
      */
     public DestaquesUtil comMesa(Map<Long, List<PartidaJogadaJogador>> mesaPorMao) {
+        for (Corrida c : corridas) {
+            List<PartidaJogadaJogador> mesa = mesaPorMao.get(c.PartidaJogadaID);
+            if (mesa != null && arregoes.contains(c.TimeID))
+                marcar(mesa, c.TimeID, SELO_ARREGAO);
+        }
         List<Long> sequenciaFregues = fregueses.isEmpty() ? new ArrayList<>()
                 : maioresSequencias.getOrDefault(fregueses.get(0), new ArrayList<>());
         for (ViradasUtil.Queda q : quedas) {
@@ -330,6 +341,22 @@ public class DestaquesUtil {
             if (fregueses.contains(perdedor) && sequenciaFregues.contains(q.PartidaJogadaID))
                 marcar(mesa, perdedor, SELO_FREGUES);
         }
+        return this;
+    }
+
+    /**
+     * Arregão: o time que mais correu de pedidos (só sem empate). Chamar antes do comMesa,
+     * para o selo ir também para os jogadores que estavam no time.
+     *
+     * @param corridas corridas das partidas mostradas
+     */
+    public DestaquesUtil comCorridas(List<Corrida> corridas) {
+        this.corridas = corridas == null ? new ArrayList<>() : corridas;
+        Map<Long, Integer> porTime = new HashMap<>();
+        for (Corrida c : this.corridas)
+            porTime.merge(c.TimeID, 1, Integer::sum);
+        arregoes = unico(porTime, 1);
+        arregaoCorridas = valor(porTime, arregoes);
         return this;
     }
 
@@ -381,6 +408,7 @@ public class DestaquesUtil {
         if (!morreuNaPraia.isEmpty()) tipos.add(MORREU_NA_PRAIA);
         if (!reisDoMarreco.isEmpty()) tipos.add(REI_DO_MARRECO);
         if (!fregueses.isEmpty()) tipos.add(FREGUES);
+        if (!arregoes.isEmpty()) tipos.add(ARREGAO);
         return tipos;
     }
 
@@ -484,6 +512,9 @@ public class DestaquesUtil {
         if (!fregueses.isEmpty())
             linhas.add(selo(comSelos, SELO_FREGUES, context.getString(R.string.compartilhar_destaque_fregues,
                     nomesTimes(context, dbs, fregueses), plural(context, R.plurals.qtde_quedas_perdidas_seguidas, freguesSeguidas))));
+        if (!arregoes.isEmpty())
+            linhas.add(selo(comSelos, SELO_ARREGAO, context.getString(R.string.compartilhar_destaque_arregao,
+                    nomesTimes(context, dbs, arregoes), plural(context, R.plurals.qtde_corridas, arregaoCorridas))));
         return linhas;
     }
 
@@ -558,7 +589,7 @@ public class DestaquesUtil {
         //selos de time, na ordem dos destaques
         Set<String> deTime = selosDeTime.get(jogadorID);
         if (deTime != null)
-            for (String selo : new String[]{SELO_MAO_DE_SABAO, SELO_MORREU_NA_PRAIA, SELO_REI_DO_MARRECO, SELO_FREGUES})
+            for (String selo : new String[]{SELO_MAO_DE_SABAO, SELO_MORREU_NA_PRAIA, SELO_REI_DO_MARRECO, SELO_FREGUES, SELO_ARREGAO})
                 if (deTime.contains(selo))
                     s.append(selo).append(' ');
         return s.toString().trim();

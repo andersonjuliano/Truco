@@ -6,6 +6,7 @@ import androidx.room.Query;
 
 import java.util.List;
 
+import br.com.aj.truco.classe.Corrida;
 import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.PedidoTrucoResumo;
 
@@ -61,4 +62,11 @@ public interface PedidoTrucoDAO {
     //corrige o time dos pedidos de uma partida (troca de time na partida)
     @Query("UPDATE PedidoTruco SET TimeID = :timeNovoID WHERE PartidaID = :partidaID AND TimeID = :timeAntigoID")
     void trocarTime(long partidaID, long timeAntigoID, long timeNovoID);
+
+    //pedidos de que o adversário correu, com o time que correu (o outro time da partida)
+    @Query("SELECT p.PartidaID, p.PartidaJogadaID, " +
+            " CASE WHEN p.TimeID = pa.Time1ID THEN pa.Time2ID ELSE pa.Time1ID END AS TimeID " +
+            " FROM PedidoTruco p JOIN Partida pa ON pa.PartidaID = p.PartidaID " +
+            " WHERE p.Correu = 1 ORDER BY p.PartidaJogadaID")
+    List<Corrida> getCorridas();
 }

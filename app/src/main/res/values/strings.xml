@@ -100,6 +100,11 @@
     <string name="vibrar_queda">Vibrar ao fechar a queda</string>
     <string name="marcar_pedidos">Marcar quem pediu truco</string>
     <string name="marcar_pedidos_resumo">Pergunta quem pediu truco, seis, nove ou doze</string>
+    <string name="marcar_correu">Marcar quando correm do truco</string>
+    <string name="marcar_correu_resumo">Mostra o botão Correu: a mão vai para quem pediu, com o valor anterior</string>
+    <string name="correu">Correu</string>
+    <string name="correu_titulo">%1$s correu do %2$s?</string>
+    <string name="correu_mensagem">A mão vai para %1$s valendo %2$d.\n\nDas próximas vezes o Correu marca direto (use o Desfazer se errar).</string>
     <string name="aviso_queda">🏆 %1$s fechou a queda! Quedas: %2$d x %3$d</string>
     <string name="aviso_queda_seguida">🏆 %1$s fechou a queda! %2$dª seguida · Quedas: %3$d x %4$d</string>
     <string name="aviso_queda_empate">🏆 %1$s fechou a queda! Quedas empatadas: %2$d x %3$d</string>
@@ -212,6 +217,16 @@
     <string name="recorde_seis">💣 Mais pedidos de seis ou mais numa partida</string>
     <string name="recorde_doze">👑 Mãos de 12 ganhas como pé</string>
     <string name="recorde_doze_valor">%1$s · %2$d · a última em %3$s</string>
+    <string name="recordes_destaques">Recordes dos destaques</string>
+    <string name="recordes_destaques_resumo">Mostra na tela Recordes o maior valor de cada destaque numa partida</string>
+    <string name="recordes_destaques_titulo">🎖️ Recordes dos destaques</string>
+    <string name="recorde_viradas">⚔️ Mais viradas numa partida</string>
+    <string name="recorde_viradas_sofridas">🫠 Mais viradas sofridas numa partida</string>
+    <string name="recorde_morreu_na_praia">🏖️ Mais vezes morreu na praia numa partida</string>
+    <string name="recorde_doze_a_zero">🦆 Mais quedas de 12 x 0 levadas numa partida</string>
+    <string name="recorde_fregues">🛒 Freguês mais longo</string>
+    <string name="recorde_carrasco">🪓 Maior Carrasco</string>
+    <string name="recorde_corridas">🐔 Mais corridas numa partida</string>
 
     <!-- Viradas -->
     <string name="compartilhar_destaque_viradas">• Viradas: %1$s</string>
@@ -222,6 +237,7 @@
     <string name="compartilhar_destaque_morreu_na_praia">• Morreu na Praia: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_rei_do_marreco">• Rei do Marreco: %1$s (%2$s de 12 a 0)</string>
     <string name="compartilhar_destaque_fregues">• O Freguês: %1$s (%2$s)</string>
+    <string name="compartilhar_destaque_arregao">• Arregão: %1$s (%2$s)</string>
 
     <!-- Explicação dos destaques (legenda da Estatística e tela Destaques) -->
     <string name="destaque_legenda_linha">%1$s %2$s: %3$s</string>
@@ -258,6 +274,8 @@
     <string name="destaque_rei_do_marreco_exp">o time que mais perdeu queda de 12 a 0.</string>
     <string name="destaque_fregues">O Freguês</string>
     <string name="destaque_fregues_exp">o time que mais perdeu quedas seguidas.</string>
+    <string name="destaque_arregao">Arregão</string>
+    <string name="destaque_arregao_exp">o time que mais correu de truco, seis, nove ou doze.</string>
     <string name="menu_destaques">Destaques</string>
     <string name="legenda_compartilhar">Explicação dos destaques ao compartilhar</string>
     <string name="legenda_compartilhar_resumo">Inclui no fim do texto e da imagem o que significa cada destaque da partida.</string>
@@ -469,6 +487,18 @@
     <plurals name="qtde_viradas_sofridas">
         <item quantity="one">%d virada sofrida</item>
         <item quantity="other">%d viradas sofridas</item>
+    </plurals>
+    <plurals name="qtde_quedas_como_pe">
+        <item quantity="one">%d queda fechada como pé</item>
+        <item quantity="other">%d quedas fechadas como pé</item>
+    </plurals>
+    <plurals name="qtde_quedas_seguidas_perdidas">
+        <item quantity="one">%d queda perdida seguida</item>
+        <item quantity="other">%d quedas perdidas seguidas</item>
+    </plurals>
+    <plurals name="qtde_corridas">
+        <item quantity="one">correu %d vez</item>
+        <item quantity="other">correu %d vezes</item>
     </plurals>
     <plurals name="qtde_quedas_perdidas_seguidas">
         <item quantity="one">%d queda perdida</item>

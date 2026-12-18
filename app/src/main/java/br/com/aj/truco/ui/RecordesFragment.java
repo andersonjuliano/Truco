@@ -3,6 +3,7 @@ package br.com.aj.truco.ui;
 import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -88,7 +89,45 @@ public class RecordesFragment extends BaseFragment {
             }
             adicionar(R.string.recorde_doze, getString(R.string.recorde_doze_valor, nomes, doze.valor, data(doze.ultimaPartidaID)));
         }
+
+        if (SharedPreferencesUtil.mostrarRecordesDestaques(requireContext()))
+            adicionarRecordesDestaques(quedas);
         return binding.getRoot();
+    }
+
+    /** Seção "Recordes dos destaques": o maior valor de cada destaque numa partida. */
+    private void adicionarRecordesDestaques(List<ViradasUtil.Queda> quedas) {
+        int desvantagem = SharedPreferencesUtil.getDesvantagemVirada(getContext());
+        TextView titulo = new TextView(requireContext());
+        titulo.setText(R.string.recordes_destaques_titulo);
+        titulo.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        titulo.setTypeface(titulo.getTypeface(), android.graphics.Typeface.BOLD);
+        titulo.setGravity(Gravity.CENTER);
+        titulo.setPadding(0, dp(24), 0, 0);
+        binding.recordesLista.addView(titulo);
+        int antes = binding.recordesLista.getChildCount();
+
+        adicionarDeTime(R.string.recorde_viradas, RecordesUtil.maisViradas(quedas, desvantagem), R.plurals.qtde_viradas);
+        adicionarDeTime(R.string.recorde_viradas_sofridas, RecordesUtil.maisViradasSofridas(quedas, desvantagem), R.plurals.qtde_viradas_sofridas);
+        adicionarDeTime(R.string.recorde_morreu_na_praia, RecordesUtil.maisMorreuNaPraia(quedas), R.plurals.qtde_quedas);
+        adicionarDeTime(R.string.recorde_doze_a_zero, RecordesUtil.maisDozeAZero(quedas), R.plurals.qtde_quedas);
+        adicionarDeTime(R.string.recorde_fregues, RecordesUtil.maiorFregues(quedas), R.plurals.qtde_quedas_seguidas_perdidas);
+        RecordesUtil.Recorde carrasco = RecordesUtil.maiorCarrasco(quedas);
+        if (carrasco != null)
+            adicionar(R.string.recorde_carrasco, getString(R.string.recorde_valor, calculo.nomeJogador(carrasco.JogadorID),
+                    plural(R.plurals.qtde_quedas_como_pe, carrasco.valor), data(carrasco.PartidaID)));
+        adicionarDeTime(R.string.recorde_corridas, RecordesUtil.maisCorridas(dbs.pedidoTrucoDAO().getCorridas()), R.plurals.qtde_corridas);
+
+        //nenhum recorde de destaque: some o título também
+        if (binding.recordesLista.getChildCount() == antes)
+            binding.recordesLista.removeView(titulo);
+    }
+
+    /** Recorde de destaque de time: time · quantidade · data. */
+    private void adicionarDeTime(int titulo, RecordesUtil.Recorde recorde, int idPlural) {
+        if (recorde != null)
+            adicionar(titulo, getString(R.string.recorde_valor, nomeTime(recorde.TimeID),
+                    plural(idPlural, recorde.valor), data(recorde.PartidaID)));
     }
 
     /** Queda mais rápida ou mais longa: time vencedor, quantas mãos e a data. */

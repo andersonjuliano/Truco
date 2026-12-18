@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import br.com.aj.truco.classe.Corrida;
 import br.com.aj.truco.classe.Mao;
 import br.com.aj.truco.classe.PedidoTruco;
 import br.com.aj.truco.classe.QuedaFechada;
@@ -19,6 +20,8 @@ public class RecordesUtil {
     /** Recorde de um jogador (ou de uma partida, com JogadorID = 0). */
     public static class Recorde {
         public long JogadorID;
+        //recordes de time (recordes dos destaques); 0 nos de jogador
+        public long TimeID;
         public long PartidaID;
         public int valor;
     }
@@ -134,6 +137,101 @@ public class RecordesUtil {
         for (long jogador : r.jogadores)
             r.ultimaPartidaID = Math.max(r.ultimaPartidaID, ultima.get(jogador));
         return r;
+    }
+
+    // ===== Recordes dos destaques: o maior valor de cada destaque numa mesma partida =====
+
+    /** ⚔️ Time com mais viradas numa partida. */
+    public static Recorde maisViradas(List<ViradasUtil.Queda> quedas, int desvantagemMinima) {
+        List<long[]> eventos = new ArrayList<>();
+        for (ViradasUtil.Queda q : quedas)
+            if (q.virada(desvantagemMinima))
+                eventos.add(new long[]{q.PartidaID, q.TimeVencedorID});
+        return maiorNumaPartida(eventos, 1, true);
+    }
+
+    /** 🫠 Time que mais sofreu viradas numa partida. */
+    public static Recorde maisViradasSofridas(List<ViradasUtil.Queda> quedas, int desvantagemMinima) {
+        List<long[]> eventos = new ArrayList<>();
+        for (ViradasUtil.Queda q : quedas)
+            if (q.virada(desvantagemMinima))
+                eventos.add(new long[]{q.PartidaID, q.TimePerdedorID});
+        return maiorNumaPartida(eventos, 1, true);
+    }
+
+    /** 🏖️ Time que mais morreu na praia numa partida. */
+    public static Recorde maisMorreuNaPraia(List<ViradasUtil.Queda> quedas) {
+        List<long[]> eventos = new ArrayList<>();
+        for (ViradasUtil.Queda q : quedas)
+            if (q.morreuNaPraia)
+                eventos.add(new long[]{q.PartidaID, q.TimePerdedorID});
+        return maiorNumaPartida(eventos, 1, true);
+    }
+
+    /** 🦆 Time que mais levou 12 x 0 numa partida. */
+    public static Recorde maisDozeAZero(List<ViradasUtil.Queda> quedas) {
+        List<long[]> eventos = new ArrayList<>();
+        for (ViradasUtil.Queda q : quedas)
+            if (q.perdedorFinal == 0)
+                eventos.add(new long[]{q.PartidaID, q.TimePerdedorID});
+        return maiorNumaPartida(eventos, 1, true);
+    }
+
+    /** 🪓 Jogador que mais fechou quedas como pé (o time dele venceu) numa partida; mínimo 2. */
+    public static Recorde maiorCarrasco(List<ViradasUtil.Queda> quedas) {
+        List<long[]> eventos = new ArrayList<>();
+        for (ViradasUtil.Queda q : quedas)
+            if (q.peVenceu && q.PeID > 0)
+                eventos.add(new long[]{q.PartidaID, q.PeID});
+        return maiorNumaPartida(eventos, 2, false);
+    }
+
+    /** 🐔 Time que mais correu de pedidos numa partida. */
+    public static Recorde maisCorridas(List<Corrida> corridas) {
+        List<long[]> eventos = new ArrayList<>();
+        for (Corrida c : corridas)
+            eventos.add(new long[]{c.PartidaID, c.TimeID});
+        return maiorNumaPartida(eventos, 1, true);
+    }
+
+    /** 🛒 Maior sequência de quedas perdidas seguidas por um time (zera a cada partida); mínimo 2. */
+    public static Recorde maiorFregues(List<? extends QuedaFechada> quedas) {
+        Map<Long, Integer> seguidas = new HashMap<>();
+        long partida = -1;
+        Recorde recorde = null;
+        for (QuedaFechada q : quedas) {
+            if (q.PartidaID != partida) {
+                partida = q.PartidaID;
+                seguidas.clear();
+            }
+            seguidas.put(q.TimeVencedorID, 0);
+            int perdidas = seguidas.merge(q.TimePerdedorID, 1, Integer::sum);
+            if (perdidas >= 2 && (recorde == null || perdidas > recorde.valor)) {
+                recorde = novo(0, q.PartidaID, perdidas);
+                recorde.TimeID = q.TimePerdedorID;
+            }
+        }
+        return recorde;
+    }
+
+    /**
+     * Conta os eventos de cada um (time ou jogador) por partida e fica com o primeiro que chegou
+     * ao maior valor.
+     *
+     * @param eventos {PartidaID, TimeID ou JogadorID}, em ordem
+     */
+    private static Recorde maiorNumaPartida(List<long[]> eventos, int minimo, boolean deTime) {
+        Map<String, Integer> contagem = new HashMap<>();
+        Recorde recorde = null;
+        for (long[] e : eventos) {
+            int total = contagem.merge(e[0] + "-" + e[1], 1, Integer::sum);
+            if (total >= minimo && (recorde == null || total > recorde.valor)) {
+                recorde = novo(deTime ? 0 : e[1], e[0], total);
+                if (deTime)
+                    recorde.TimeID = e[1];
+            }
+        }
+        return recorde;
     }
 
     private static Recorde novo(long jogadorID, long partidaID, int valor) {
