@@ -39,6 +39,13 @@
             android:text="@string/ranking_pedidos" />
 
         <com.google.android.material.chip.Chip
+            android:id="@+id/ranking_criterio_corridas"
+            style="@style/Widget.MaterialComponents.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ranking_corridas" />
+
+        <com.google.android.material.chip.Chip
             android:id="@+id/ranking_criterio_duplas"
             style="@style/Widget.MaterialComponents.Chip.Choice"
             android:layout_width="wrap_content"

@@ -157,7 +157,10 @@ public class RankingFragment extends BaseFragment {
             ranking = calculo.reiDo11();
         } else if (criterio == R.id.ranking_criterio_onze_a_onze) {
             ranking = calculo.onzeAOnze();
-            resumo = resumoTimes(calculo.onzeAOnzeTimes());
+            resumo = resumoTimes(R.string.onze_a_onze_times, calculo.onzeAOnzeTimes());
+        } else if (criterio == R.id.ranking_criterio_corridas) {
+            ranking = calculo.rankingCorridas();
+            resumo = resumoTimes(R.string.corridas_times, calculo.corridasTimes());
         } else if (criterio == R.id.ranking_criterio_maos) {
             ranking = calculo.maos();
         } else {
@@ -184,7 +187,7 @@ public class RankingFragment extends BaseFragment {
     }
 
     /** Quedas dos times no 11 a 11, por exemplo "Times no 11 a 11: Novos 5 x 3 Velhos". */
-    private String resumoTimes(List<RankingJogador> times) {
+    private String resumoTimes(int titulo, List<RankingJogador> times) {
         if (times.isEmpty())
             return null;
         RankingUtil.ordenar(times);
@@ -197,7 +200,7 @@ public class RankingFragment extends BaseFragment {
                 sb.append(sb.length() > 0 ? "\n" : "").append(getString(R.string.time_detalhe, t.Nome, t.Detalhe));
             placar = sb.toString();
         }
-        return getString(R.string.onze_a_onze_times, placar);
+        return getString(titulo, placar);
     }
 
     /**

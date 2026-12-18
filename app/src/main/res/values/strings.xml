@@ -166,6 +166,10 @@
     <string name="rei_do_11_detalhe">%1$s em %2$s</string>
     <string name="onze_a_onze_pe_detalhe">%1$s dando as cartas</string>
     <string name="onze_a_onze_times">Times no 11 a 11: %1$s</string>
+    <string name="ranking_corridas">Corridas</string>
+    <string name="corridas_detalhe">fez correr %1$d · correu %2$d</string>
+    <string name="corridas_times">Corridas por time: %1$s</string>
+    <string name="cara_contra_corridas">🐔 Correu: %1$s %2$d x %3$d %4$s</string>
     <string name="placar_times">%1$s %2$d x %3$d %4$s</string>
     <string name="time_detalhe">%1$s: %2$s</string>
     <string name="time_excluido">Time excluído</string>

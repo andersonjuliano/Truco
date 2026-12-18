@@ -19,6 +19,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentCaraACaraBinding;
 import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.CaraACaraUtil;
+import br.com.aj.truco.util.CorridasUtil;
 import br.com.aj.truco.util.PeriodoUtil;
 import br.com.aj.truco.util.RankingUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
@@ -94,10 +95,17 @@ public class CaraACaraFragment extends BaseFragment {
 
         binding.caraContraCard.setVisibility(r.partidasContra > 0 ? View.VISIBLE : View.GONE);
         binding.caraContraPlacar.setText(getString(R.string.placar_times, jogadorA.getNome(), r.ganhasA, r.ganhasB, jogadorB.getNome()));
-        binding.caraContraDetalhe.setText(getString(R.string.cara_contra_detalhe,
+        String detalheContra = getString(R.string.cara_contra_detalhe,
                 plural(R.plurals.qtde_partidas_contra, r.partidasContra),
                 jogadorA.getNome(), plural(R.plurals.qtde_seguidas, r.maiorSequenciaA),
-                jogadorB.getNome(), plural(R.plurals.qtde_seguidas, r.maiorSequenciaB)));
+                jogadorB.getNome(), plural(R.plurals.qtde_seguidas, r.maiorSequenciaB));
+        //vezes em que o time de cada um correu do outro (os dois na mesa, em times opostos)
+        int[] corridas = CorridasUtil.caraACara(calculo.corridas(), calculo.mesaPorMao(),
+                jogadorA.getJogadorID(), jogadorB.getJogadorID());
+        if (corridas[0] + corridas[1] > 0)
+            detalheContra += "\n" + getString(R.string.cara_contra_corridas,
+                    jogadorA.getNome(), corridas[0], corridas[1], jogadorB.getNome());
+        binding.caraContraDetalhe.setText(detalheContra);
 
         binding.caraJuntosCard.setVisibility(r.partidasJuntos > 0 ? View.VISIBLE : View.GONE);
         binding.caraJuntosPlacar.setText(getString(R.string.cara_juntos_placar, r.ganhasJuntos, r.perdidasJuntos));

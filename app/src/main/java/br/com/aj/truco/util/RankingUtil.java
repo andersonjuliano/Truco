@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 import br.com.aj.truco.R;
+import br.com.aj.truco.classe.Corrida;
 import br.com.aj.truco.classe.DuplaResumo;
 import br.com.aj.truco.classe.PartidaJogadaJogador;
 import br.com.aj.truco.classe.Jogador;
@@ -204,6 +205,70 @@ public class RankingUtil {
             r.Desempate = p.ganhas;
             r.Detalhe = context.getString(R.string.onze_a_onze_pe_detalhe,
                     juntar(plural(R.plurals.qtde_ganhas, p.ganhas), plural(R.plurals.qtde_perdidas, p.perdidas)));
+            ranking.add(r);
+        }
+        return ranking;
+    }
+
+    /** Corridas do período (de pedido ou da mão de 11). */
+    public List<Corrida> corridas() {
+        List<Corrida> lista = new ArrayList<>();
+        for (Corrida c : dbs.pedidoTrucoDAO().getCorridas())
+            if (noPeriodo(c.PartidaID))
+                lista.add(c);
+        return lista;
+    }
+
+    /** Mesa de cada mão (para as corridas por jogador e o cara a cara). */
+    public Map<Long, List<PartidaJogadaJogador>> mesaPorMao() {
+        return PartidaUtil.mesaPorMao(partidaAtualID > 0
+                ? dbs.partidaJogadaJogadorDAO().getByPartida(partidaAtualID)
+                : dbs.partidaJogadaJogadorDAO().getAll());
+    }
+
+    /**
+     * Corridas por jogador: quem mais fez o adversário correr dos pedidos dele (empate: quem
+     * correu menos), com quantas vezes o time dele correu.
+     */
+    public List<RankingJogador> rankingCorridas() {
+        Map<Long, Integer> fezCorrer = new HashMap<>();
+        List<PedidoTrucoResumo> resumo = partidaAtualID > 0
+                ? dbs.pedidoTrucoDAO().getResumoByPartida(partidaAtualID)
+                : partidas != null
+                ? dbs.pedidoTrucoDAO().getResumoByPartidas(partidas)
+                : dbs.pedidoTrucoDAO().getResumoTodos();
+        for (PedidoTrucoResumo p : resumo)
+            if (p.Corridas > 0)
+                fezCorrer.merge(p.JogadorID, p.Corridas, Integer::sum);
+        Map<Long, Integer> correu = CorridasUtil.porJogador(corridas(), mesaPorMao(), timesPorPartida());
+
+        Set<Long> jogadores = new HashSet<>(fezCorrer.keySet());
+        jogadores.addAll(correu.keySet());
+        List<RankingJogador> ranking = new ArrayList<>();
+        for (long jogadorID : jogadores) {
+            int fez = fezCorrer.getOrDefault(jogadorID, 0), correuVezes = correu.getOrDefault(jogadorID, 0);
+            RankingJogador r = novoItem(jogadorID);
+            r.Valor = fez;
+            r.Desempate = -correuVezes;
+            r.Contagem = true;
+            r.Detalhe = context.getString(R.string.corridas_detalhe, fez, correuVezes);
+            ranking.add(r);
+        }
+        return ranking;
+    }
+
+    /** Corridas por time (Nome e cor do time; JogadorID = TimeID). */
+    public List<RankingJogador> corridasTimes() {
+        List<RankingJogador> ranking = new ArrayList<>();
+        for (Map.Entry<Long, Integer> e : CorridasUtil.porTime(corridas()).entrySet()) {
+            Time time = dbs.timeDAO().getTime(e.getKey());
+            RankingJogador r = new RankingJogador();
+            r.JogadorID = e.getKey();
+            r.Nome = time != null ? time.getNome() : context.getString(R.string.time_excluido);
+            r.Time = time;
+            r.Valor = e.getValue();
+            r.Contagem = true;
+            r.Detalhe = plural(R.plurals.qtde_corridas, e.getValue());
             ranking.add(r);
         }
         return ranking;
