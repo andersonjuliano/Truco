@@ -72,7 +72,7 @@ public class EstatisticaFragment extends Fragment {
         recyclerView = binding.estatisticaRecycleview;
 
         AppRoomDatabase dbs = AppRoomDatabase.getDatabase(getContext());
-        long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        long partidaID = PartidaMostrada(dbs);
 
         corTextoPadrao = binding.time1Vitorias.getTextColors();
         Partida partida = dbs.partidaDAO().getPartida(partidaID);
@@ -178,7 +178,7 @@ public class EstatisticaFragment extends Fragment {
                                     consolidado = true;
                                 }
                             } else {
-                                long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+                                long partidaID = PartidaMostrada(dbs);
                                 Partida partida = dbs.partidaDAO().getPartida(partidaID);
                                 if (partida != null)
                                     titulo = getString(R.string.partida_titulo, partida.getTitulo());
@@ -199,21 +199,19 @@ public class EstatisticaFragment extends Fragment {
                                     : PartidaJogador.houveTrocaDeIntegrantes(partidaJogadores);
                             adapter.setMostrarQuedas(mostrarQuedasFiltro);
                             adapter.setPedidos(pedidos);
-                            //mãos de onze das partidas mostradas (Rei do 11); sem partida escolhida, a ativa
+                            //mãos de onze das partidas mostradas (Rei do 11); sem partida escolhida, a ativa (ou a última)
                             List<Long> partidasMostradas = todos ? null : !partidas.isEmpty() ? partidas
-                                    : Collections.singletonList(SharedPreferencesUtil.getAppSharedPreferences(getContext())
-                                    .getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0));
+                                    : Collections.singletonList(PartidaMostrada(dbs));
                             DestaquesUtil destaquesFiltro = DestaquesUtil.calcular(partidaJogadores, pedidos,
                                     MaosDeOnze(partidasMostradas), Maos(partidasMostradas),
                                     SharedPreferencesUtil.getDesvantagemVirada(getContext()), mostrarQuedasFiltro);
                             adapter.setDestaques(destaquesFiltro);
                             recyclerView.setAdapter(adapter);
 
-                            //card da partida: a partida escolhida (ou a ativa); várias partidas não têm vencedor
+                            //card da partida: a partida escolhida (ou a ativa, ou a última); várias partidas não têm vencedor
                             Partida partidaCard = null;
                             if (!consolidadoOuTodos)
-                                partidaCard = dbs.partidaDAO().getPartida(partidas.size() == 1 ? partidas.get(0)
-                                        : SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0));
+                                partidaCard = dbs.partidaDAO().getPartida(partidas.size() == 1 ? partidas.get(0) : PartidaMostrada(dbs));
                             CarregarResumoPartida(dbs, partidaCard);
                             MostrarDestaques(partidaCard != null ? destaquesFiltro : null);
                         }
@@ -260,6 +258,18 @@ public class EstatisticaFragment extends Fragment {
     }
 
     /**
+     * Partida da tela quando nenhuma foi escolhida: a ativa ou, sem partida em andamento (ex.:
+     * acabou de encerrar), a última. 0 se não houver partidas.
+     */
+    private long PartidaMostrada(AppRoomDatabase dbs) {
+        long partidaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        if (dbs.partidaDAO().getPartida(partidaID) != null)
+            return partidaID;
+        Partida ultima = dbs.partidaDAO().getLastPartida();
+        return ultima == null ? 0 : ultima.getPartidaID();
+    }
+
+    /**
      * Card da partida: times, quedas com destaque do vencedor, empate, queda atual, jogadores
      * e resultados; esconde o card se não houver partida (ex.: várias partidas selecionadas).
      */
@@ -302,6 +312,12 @@ public class EstatisticaFragment extends Fragment {
             List<PartidaJogada> partidaJogada = dbs.partidaJogadaDAO().getResultadosByPartida(partida.getPartidaID(), partida.getTime1ID(), partida.getTime2ID());
             ResultadoPartidasAdapter adapter3 = new ResultadoPartidasAdapter(activity, partidaJogada, null, null, partida);
             binding.recycleviewPartidas.setAdapter(adapter3);
+
+        //partida em andamento ainda está "Vencendo"; encerrada (ou escolhida no filtro), "Vencedor"
+        long ativaID = SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
+        int selo = partida.getPartidaID() == ativaID ? R.string.vencendo : R.string.vencedor;
+        binding.time1Vencedor.setText(selo);
+        binding.time2Vencedor.setText(selo);
 
         //destaque do vencedor: mais quedas; o perdedor fica mais apagado
         int quedas1 = partida.getVitoriaTime1();

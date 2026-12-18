@@ -33,6 +33,7 @@
     <string name="compartilhar_sem_partida">Nenhuma partida ativa para compartilhar.</string>
     <string name="partida_encerrada">Partida encerrada</string>
     <string name="vencedor">🏆 Vencedor</string>
+    <string name="vencendo">🏆 Vencendo</string>
     <string name="action_cadastrar_exemplo">Cadastrar exemplo</string>
     <string name="exemplo_confirmar">Cadastrar os times Patos e Marrecos e 6 jogadores de exemplo? Depois você pode renomear ou apagar.</string>
     <string name="exemplo_cadastrado">Exemplo cadastrado. Escolha os dois times e depois monte a mesa.</string>
