@@ -231,6 +231,19 @@ public class DestaquesUtilTest {
     }
 
     @Test
+    public void destaquesDosTimes_comEmpateNaoAparecem() {
+        //cada time perde uma queda de 12 a 0: empate, sem Rei do Marreco
+        List<br.com.aj.truco.classe.Mao> maos = Arrays.asList(
+                ViradasUtilTest.mao(1, 0, 0, 12, 1, ViradasUtilTest.T1),
+                ViradasUtilTest.mao(1, 0, 0, 12, 2, ViradasUtilTest.T2));
+        DestaquesUtil d = DestaquesUtil.calcular(null, null, null, maos, 6, false);
+        assertTrue(d.reisDoMarreco.isEmpty());
+        assertEquals(0, d.reiDoMarrecoQuedas);
+        assertTrue(d.fregueses.isEmpty());
+        assertTrue(DestaquesUtil.unico(java.util.Collections.singletonMap(5L, 3), 1).contains(5L));
+    }
+
+    @Test
     public void presentes_soOsDestaquesQueApareceram() {
         assertEquals(Arrays.asList(DestaquesUtil.CARRASCO, DestaquesUtil.CORACAO_VALENTE, DestaquesUtil.MAO_DE_SABAO,
                 DestaquesUtil.REI_DO_MARRECO, DestaquesUtil.FREGUES), quedasDosTimes().presentes());

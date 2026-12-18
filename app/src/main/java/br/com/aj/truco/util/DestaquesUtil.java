@@ -100,7 +100,7 @@ public class DestaquesUtil {
     //Carrasco: pés que mais fecharam quedas para o próprio time (empatados)
     public List<Long> carrascos = new ArrayList<>();
     public int carrascoQuedas;
-    //times: mais viradas sofridas, mais quedas de 12 a 0 e mais quedas perdidas seguidas (empatados)
+    //times: mais viradas sofridas, mais quedas de 12 a 0 e mais quedas perdidas seguidas (só sem empate)
     public List<Long> maosDeSabao = new ArrayList<>();
     public int maoDeSabaoViradas;
     public List<Long> reisDoMarreco = new ArrayList<>();
@@ -255,11 +255,12 @@ public class DestaquesUtil {
             d.maiorVirada = RecordesUtil.maiorVirada(quedas, desvantagemMinima);
             d.carrascos = maiores(fechadas, 2);
             d.carrascoQuedas = valor(fechadas, d.carrascos);
-            d.maosDeSabao = maiores(viradasSofridas, 1);
+            //destaques de time: com empate (numa partida, os dois times) não há destaque
+            d.maosDeSabao = unico(viradasSofridas, 1);
             d.maoDeSabaoViradas = valor(viradasSofridas, d.maosDeSabao);
-            d.reisDoMarreco = maiores(dozeAZero, 1);
+            d.reisDoMarreco = unico(dozeAZero, 1);
             d.reiDoMarrecoQuedas = valor(dozeAZero, d.reisDoMarreco);
-            d.fregueses = maiores(maioresSeguidas, 2);
+            d.fregueses = unico(maioresSeguidas, 2);
             d.freguesSeguidas = valor(maioresSeguidas, d.fregueses);
         }
 
@@ -294,6 +295,12 @@ public class DestaquesUtil {
                 ids.add(e.getKey());
         Collections.sort(ids);
         return ids;
+    }
+
+    /** O único ID com o maior valor; vazio se houver empate ou se o maior não chega ao mínimo. */
+    static List<Long> unico(Map<Long, Integer> valores, int minimo) {
+        List<Long> ids = maiores(valores, minimo);
+        return ids.size() == 1 ? ids : new ArrayList<>();
     }
 
     private static int valor(Map<Long, Integer> valores, List<Long> ids) {
