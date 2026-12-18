@@ -2,6 +2,7 @@ package br.com.aj.truco.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.preference.PreferenceManager;
 
 import androidx.appcompat.app.AppCompatDelegate;
@@ -19,6 +20,9 @@ public class SharedPreferencesUtil {
     //lembrete de backup: intervalo em dias (texto, vem do ListPreference; "0" = nunca)
     public static final String KEY_LEMBRETE_BACKUP_DIAS = "KEY_LEMBRETE_BACKUP_DIAS";
     //data (ms) do último Exportar e número da última mão naquele momento
+    //backup automático ao abrir o app e a pasta escolhida (endereço com permissão guardada)
+    public static final String KEY_BACKUP_AUTOMATICO = "KEY_BACKUP_AUTOMATICO";
+    public static final String KEY_PASTA_BACKUP = "KEY_PASTA_BACKUP";
     public static final String KEY_DATA_ULTIMO_BACKUP = "KEY_DATA_ULTIMO_BACKUP";
     public static final String KEY_ULTIMA_JOGADA_BACKUP = "KEY_ULTIMA_JOGADA_BACKUP";
     //estilo dos quadros do placar (ListPreference): preenchido ou só a borda na cor do time
@@ -110,6 +114,20 @@ public class SharedPreferencesUtil {
 
     public static boolean mostrarRecordesDestaques(Context context) {
         return getAppSharedPreferences(context).getBoolean(KEY_RECORDES_DESTAQUES, true);
+    }
+
+    public static boolean isBackupAutomatico(Context context) {
+        return getAppSharedPreferences(context).getBoolean(KEY_BACKUP_AUTOMATICO, false);
+    }
+
+    /** Pasta do backup automático; null se ainda não foi escolhida. */
+    public static Uri getPastaBackup(Context context) {
+        String pasta = getAppSharedPreferences(context).getString(KEY_PASTA_BACKUP, null);
+        return pasta == null || pasta.isEmpty() ? null : Uri.parse(pasta);
+    }
+
+    public static void setPastaBackup(Context context, Uri pasta) {
+        getAppSharedPreferences(context).edit().putString(KEY_PASTA_BACKUP, pasta.toString()).apply();
     }
 
     public static boolean incluirLegendaAoCompartilhar(Context context) {

@@ -121,7 +121,15 @@
     <string name="narrar_nove">%1$s chegou a 9. %2$s %3$d, %4$s %5$d.</string>
     <string name="narrar_onze_a_onze">Onze a onze!</string>
     <string name="narrar_sem_voz">Voz em português não disponível. Instale em Configurações → Sistema → Idioma → Saída de texto para voz.</string>
-    <string name="lembrete_backup">Lembrete de backup</string>
+    <string name="lembrete_backup">Intervalo do backup</string>
+    <string name="backup_automatico">Backup automático</string>
+    <string name="backup_automatico_resumo">Ao abrir o app, salva o backup na pasta escolhida quando passar o intervalo. Mantém os 5 mais recentes.</string>
+    <string name="backup_pasta">Pasta do backup automático</string>
+    <string name="backup_pasta_resumo">%1$s · último em %2$s</string>
+    <string name="backup_pasta_nenhum">%1$s · nenhum backup ainda</string>
+    <string name="backup_pasta_escolher">Toque para escolher a pasta</string>
+    <string name="backup_automatico_salvo">Backup automático salvo</string>
+    <string name="backup_automatico_falhou">Não foi possível fazer o backup automático. Deseja exportar agora?</string>
     <string name="backup_lembrete">Seu último backup foi há %1$d dias. Deseja exportar os dados agora?</string>
     <string name="backup_lembrete_nunca">Você ainda não fez backup dos dados. Deseja exportar agora?</string>
     <string name="backup_exportar_agora">Exportar agora</string>

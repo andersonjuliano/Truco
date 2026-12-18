@@ -4,8 +4,11 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.format.DateFormat;
 import android.view.View;
 import android.widget.Toast;
+
+import java.util.Date;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -14,6 +17,7 @@ import androidx.appcompat.app.ActionBar;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
+import androidx.preference.SwitchPreferenceCompat;
 
 import br.com.aj.truco.BaseActivity;
 import br.com.aj.truco.R;
@@ -23,6 +27,7 @@ import br.com.aj.truco.util.SharedPreferencesUtil;
 public class SettingsActivity extends BaseActivity {
 
     private static final String KEY_EXPORTAR = "KEY_EXPORTAR";
+    private static final String KEY_PASTA_BACKUP_ESCOLHER = "KEY_PASTA_BACKUP_ESCOLHER";
     private static final String KEY_IMPORTAR = "KEY_IMPORTAR";
     private static final String KEY_APAGAR_TUDO = "KEY_APAGAR_TUDO";
 
@@ -70,6 +75,50 @@ public class SettingsActivity extends BaseActivity {
                             .show();
                 });
 
+        //backup automático: o usuário escolhe a pasta uma vez e a permissão fica guardada
+        private final ActivityResultLauncher<Uri> pastaLauncher = registerForActivityResult(
+                new ActivityResultContracts.OpenDocumentTree(), pasta -> {
+                    if (pasta == null)
+                        return;
+                    int acesso = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
+                    Uri anterior = SharedPreferencesUtil.getPastaBackup(requireContext());
+                    requireContext().getContentResolver().takePersistableUriPermission(pasta, acesso);
+                    if (anterior != null && !anterior.equals(pasta)) {
+                        try {
+                            requireContext().getContentResolver().releasePersistableUriPermission(anterior, acesso);
+                        } catch (SecurityException e) {
+                            //a permissão anterior já não existia
+                        }
+                    }
+                    SharedPreferencesUtil.setPastaBackup(requireContext(), pasta);
+                    SwitchPreferenceCompat automatico = findPreference(SharedPreferencesUtil.KEY_BACKUP_AUTOMATICO);
+                    if (automatico != null)
+                        automatico.setChecked(true);
+                    atualizarResumoPasta();
+                });
+
+        @Override
+        public void onResume() {
+            super.onResume();
+            atualizarResumoPasta();
+        }
+
+        /** "Download · último em 12/12/2026" ou o convite para escolher a pasta. */
+        private void atualizarResumoPasta() {
+            Preference pasta = findPreference(KEY_PASTA_BACKUP_ESCOLHER);
+            if (pasta == null)
+                return;
+            String nome = BackupUtil.nomePasta(requireContext());
+            long data = BackupUtil.dataUltimoBackup(requireContext());
+            if (nome == null)
+                pasta.setSummary(R.string.backup_pasta_escolher);
+            else if (data == 0)
+                pasta.setSummary(getString(R.string.backup_pasta_nenhum, nome));
+            else
+                pasta.setSummary(getString(R.string.backup_pasta_resumo, nome,
+                        DateFormat.getDateFormat(requireContext()).format(new Date(data))));
+        }
+
         @Override
         public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
             setPreferencesFromResource(R.xml.root_preferences, rootKey);
@@ -87,6 +136,18 @@ public class SettingsActivity extends BaseActivity {
             aoTocar(KEY_EXPORTAR, () -> exportarLauncher.launch(BackupUtil.intentExportar(requireContext())));
             aoTocar(KEY_IMPORTAR, () -> importarLauncher.launch(BackupUtil.intentImportar()));
             aoTocar(KEY_APAGAR_TUDO, this::confirmarApagarTudo);
+            aoTocar(KEY_PASTA_BACKUP_ESCOLHER, () -> pastaLauncher.launch(null));
+
+            //ligar o backup automático sem pasta: escolhe a pasta primeiro (cancelar deixa desligado)
+            SwitchPreferenceCompat automatico = findPreference(SharedPreferencesUtil.KEY_BACKUP_AUTOMATICO);
+            if (automatico != null)
+                automatico.setOnPreferenceChangeListener((preference, novo) -> {
+                    if ((Boolean) novo && BackupUtil.nomePasta(requireContext()) == null) {
+                        pastaLauncher.launch(null);
+                        return false;
+                    }
+                    return true;
+                });
         }
 
         private void aoTocar(String chave, Runnable acao) {

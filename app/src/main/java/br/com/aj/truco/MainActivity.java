@@ -2,6 +2,7 @@ package br.com.aj.truco;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.content.Context;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -84,7 +85,10 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             if (bancoVazio())
                 convidarExemplo();
-            else
+            else if (BackupUtil.automaticoLigado(this)) {
+                if (BackupUtil.precisaBackup(this))
+                    fazerBackupAutomatico();
+            } else
                 lembrarBackup();
         }
     }
@@ -94,14 +98,45 @@ public class MainActivity extends AppCompatActivity {
         exportarLauncher.launch(BackupUtil.intentExportar(this));
     }
 
+    /**
+     * Grava o backup na pasta escolhida, fora da tela principal. Se falhar (pasta apagada,
+     * permissão retirada...), oferece exportar manualmente.
+     */
+    private void fazerBackupAutomatico() {
+        Context app = getApplicationContext();
+        android.net.Uri pasta = SharedPreferencesUtil.getPastaBackup(app);
+        new Thread(() -> {
+            boolean salvo;
+            try {
+                BackupUtil.salvarNaPasta(app, pasta);
+                salvo = true;
+            } catch (Exception e) {
+                Log.e("MainActivity", "Erro no backup automático", e);
+                salvo = false;
+            }
+            final boolean sucesso = salvo;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed())
+                    return;
+                if (sucesso)
+                    Toast.makeText(this, R.string.backup_automatico_salvo, Toast.LENGTH_SHORT).show();
+                else
+                    oferecerExportar(getString(R.string.backup_automatico_falhou));
+            });
+        }).start();
+    }
+
     ///Sugere exportar o backup quando passou do intervalo configurado e houve jogo desde o último
     private void lembrarBackup() {
         if (!BackupUtil.precisaLembrar(this))
             return;
         int dias = BackupUtil.diasDesdeUltimoBackup(this);
-        String mensagem = dias < 0
+        oferecerExportar(dias < 0
                 ? getString(R.string.backup_lembrete_nunca)
-                : getString(R.string.backup_lembrete, dias);
+                : getString(R.string.backup_lembrete, dias));
+    }
+
+    private void oferecerExportar(String mensagem) {
         new android.app.AlertDialog.Builder(this)
                 .setMessage(mensagem)
                 .setNegativeButton(R.string.backup_depois, null)

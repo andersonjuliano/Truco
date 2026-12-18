@@ -1,12 +1,14 @@
 package br.com.aj.truco.util;
 
 import android.app.Activity;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.net.Uri;
+import android.provider.DocumentsContract;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -19,8 +21,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import br.com.aj.truco.R;
@@ -47,6 +54,9 @@ public final class BackupUtil {
     private static final int VERSAO_MINIMA = 6;
     //intervalo padrão do lembrete de backup, em dias
     private static final int LEMBRETE_PADRAO_DIAS = 15;
+    //backup automático: quantos arquivos ficam na pasta e o nome deles (truco-backup-AAAA-MM-DD.db)
+    static final int BACKUPS_MANTIDOS = 5;
+    private static final String PADRAO_BACKUP = "truco-backup-\\d{4}-\\d{2}-\\d{2}\\.db";
     private static final String[] TABELAS_OBRIGATORIAS = {"Partida", "Jogador", "Time", "PartidaJogada", "PartidaJogador"};
 
     private BackupUtil() {
@@ -95,6 +105,14 @@ public final class BackupUtil {
      * marcadas depois do último backup e ele nunca foi feito ou já passou do intervalo escolhido.
      */
     public static boolean precisaLembrar(Context context) {
+        return !automaticoLigado(context) && precisaBackup(context);
+    }
+
+    /**
+     * Já está na hora de um novo backup: o intervalo não é "Nunca", houve mãos marcadas depois
+     * do último backup e ele nunca foi feito ou já passou do intervalo escolhido.
+     */
+    public static boolean precisaBackup(Context context) {
         SharedPreferences prefs = SharedPreferencesUtil.getAppSharedPreferences(context);
         int intervalo;
         try {
@@ -111,6 +129,88 @@ public final class BackupUtil {
 
         int dias = diasDesdeUltimoBackup(context);
         return dias < 0 || dias >= intervalo;
+    }
+
+    /** Backup automático ligado e com a pasta escolhida. */
+    public static boolean automaticoLigado(Context context) {
+        return SharedPreferencesUtil.isBackupAutomatico(context) && SharedPreferencesUtil.getPastaBackup(context) != null;
+    }
+
+    /**
+     * Backup automático: grava truco-backup-AAAA-MM-DD.db na pasta escolhida (o do mesmo dia é
+     * sobrescrito) e apaga os backups automáticos mais antigos, mantendo os BACKUPS_MANTIDOS
+     * mais recentes. Outros arquivos da pasta nunca são tocados.
+     */
+    public static void salvarNaPasta(Context context, Uri arvore) throws IOException {
+        ContentResolver resolver = context.getContentResolver();
+        Uri pasta = DocumentsContract.buildDocumentUriUsingTree(arvore, DocumentsContract.getTreeDocumentId(arvore));
+        Map<String, Uri> arquivos = arquivosDaPasta(resolver, arvore);
+        String nome = context.getString(R.string.backup_nome_arquivo,
+                new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date()));
+        Uri destino = arquivos.get(nome);
+        if (destino == null) {
+            destino = DocumentsContract.createDocument(resolver, pasta, "application/octet-stream", nome);
+            if (destino == null)
+                throw new IOException("Não foi possível criar " + nome);
+            arquivos.put(nome, destino);
+        }
+        exportar(context, destino);
+
+        for (String antigo : antigosParaApagar(new ArrayList<>(arquivos.keySet()), BACKUPS_MANTIDOS)) {
+            try {
+                DocumentsContract.deleteDocument(resolver, arquivos.get(antigo));
+            } catch (Exception e) {
+                Log.w(TAG, "Não foi possível apagar o backup antigo " + antigo, e);
+            }
+        }
+    }
+
+    /** Arquivos da pasta (nome → endereço). */
+    private static Map<String, Uri> arquivosDaPasta(ContentResolver resolver, Uri arvore) throws IOException {
+        Map<String, Uri> arquivos = new HashMap<>();
+        Uri filhos = DocumentsContract.buildChildDocumentsUriUsingTree(arvore, DocumentsContract.getTreeDocumentId(arvore));
+        try (Cursor cursor = resolver.query(filhos, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+            if (cursor == null)
+                throw new IOException("Pasta do backup indisponível");
+            while (cursor.moveToNext())
+                arquivos.put(cursor.getString(1), DocumentsContract.buildDocumentUriUsingTree(arvore, cursor.getString(0)));
+        }
+        return arquivos;
+    }
+
+    /**
+     * Backups automáticos que sobram: só os nomes truco-backup-AAAA-MM-DD.db, do mais novo para
+     * o mais antigo; os "manter" primeiros ficam.
+     */
+    static List<String> antigosParaApagar(List<String> nomes, int manter) {
+        List<String> backups = new ArrayList<>();
+        for (String nome : nomes)
+            if (nome != null && nome.matches(PADRAO_BACKUP))
+                backups.add(nome);
+        backups.sort(Collections.reverseOrder());
+        return backups.size() <= manter ? new ArrayList<>() : new ArrayList<>(backups.subList(manter, backups.size()));
+    }
+
+    /** Nome da pasta do backup automático; null se não há pasta ou ela não está acessível. */
+    public static String nomePasta(Context context) {
+        Uri arvore = SharedPreferencesUtil.getPastaBackup(context);
+        if (arvore == null)
+            return null;
+        try (Cursor cursor = context.getContentResolver().query(
+                DocumentsContract.buildDocumentUriUsingTree(arvore, DocumentsContract.getTreeDocumentId(arvore)),
+                new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst())
+                return cursor.getString(0);
+        } catch (Exception e) {
+            Log.w(TAG, "Pasta do backup inacessível", e);
+        }
+        return null;
+    }
+
+    /** Data do último backup (exportado ou automático); 0 se nunca foi feito. */
+    public static long dataUltimoBackup(Context context) {
+        return SharedPreferencesUtil.getAppSharedPreferences(context).getLong(SharedPreferencesUtil.KEY_DATA_ULTIMO_BACKUP, 0);
     }
 
     /**

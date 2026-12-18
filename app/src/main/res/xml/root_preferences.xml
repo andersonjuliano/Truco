@@ -116,6 +116,18 @@
             app:summary="@string/backup_importar_resumo"
             app:title="@string/action_importar" />
 
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:key="KEY_BACKUP_AUTOMATICO"
+            app:summary="@string/backup_automatico_resumo"
+            app:title="@string/backup_automatico" />
+
+        <Preference
+            app:dependency="KEY_BACKUP_AUTOMATICO"
+            app:key="KEY_PASTA_BACKUP_ESCOLHER"
+            app:summary="@string/backup_pasta_escolher"
+            app:title="@string/backup_pasta" />
+
         <ListPreference
             app:defaultValue="15"
             app:entries="@array/lembrete_backup_opcoes"
