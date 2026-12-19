@@ -69,7 +69,7 @@ public class PartidasFragment extends Fragment {
         recyclerView.setLayoutManager(linearLayoutManager);
         recyclerView.setHasFixedSize(true);
 
-        adapter = new PartidasAdapter(activity, partidaList, listClickListener, listLongClickListener);
+        adapter = new PartidasAdapter(activity, partidaList, listClickListener, null);
         recyclerView.setAdapter(adapter);
 
         binding.partidasExcluirSemMaos.setOnClickListener(v -> ExcluirSemMaos());
@@ -94,7 +94,7 @@ public class PartidasFragment extends Fragment {
 
                 List<PartidaPesquisa> partidaList = dbs.partidaDAO().getAllP();
 
-                adapter = new PartidasAdapter(activity, partidaList, listClickListener, listLongClickListener);
+                adapter = new PartidasAdapter(activity, partidaList, listClickListener, null);
                 recyclerView.setAdapter(adapter);
 
             }
@@ -153,48 +153,27 @@ public class PartidasFragment extends Fragment {
         binding = null;
     }
 
+    //tocar numa partida abre o menu: estatística, continuar, mãos jogadas e excluir
     private RecyclerViewListenerHack.OnClickListener listClickListener = new RecyclerViewListenerHack.OnClickListener<Object>() {
         @Override
         public void onClickListener(View view, int position, Object object) {
-            if (object instanceof Partida && ((Partida) object).getPartidaID() != 0) {
-
-
-                Partida partida = (Partida) object;
-
-                if (partida.getTime1ID() == 0 || partida.getTime2ID() == 0) {
-                    partida.setTime1ID(1);
-                    partida.setTime2ID(2);
-                    dbs.partidaDAO().update(partida);
-                }
-
-                long id = ((Partida) object).getPartidaID();
-                SharedPreferences.Editor editor = SharedPreferencesUtil.getAppSharedPreferences(getContext()).edit();
-                editor.putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, id);
-                editor.commit();
-
-
-                Toast.makeText(getContext(), "Partida carregada", Toast.LENGTH_LONG).show();
-
-                Intent receiverIntent = new Intent(Constantes.ACTION_NOVA_PARTIDA);
-                LocalBroadcastManager.getInstance(getContext()).sendBroadcast(receiverIntent);
-
-
-                NavController navController = Navigation.findNavController(view);
-                navController.navigate(R.id.nav_jogar);
-
-            }
-        }
-    };
-    private RecyclerViewListenerHack.OnLongClickListener listLongClickListener = new RecyclerViewListenerHack.OnLongClickListener() {
-        @Override
-        public void onLongPressClickListener(View view, int position, Object object) {
             if (!(object instanceof Partida) || ((Partida) object).getPartidaID() == 0)
                 return;
             Partida partida = (Partida) object;
+            boolean ativa = partida.getPartidaID() == PartidaAtiva();
             new AlertDialog.Builder(getContext())
                     .setTitle(partida.getTitulo())
-                    .setItems(new CharSequence[]{getString(R.string.partida_ver_maos), getString(R.string.partida_excluir)}, (d, opcao) -> {
+                    .setItems(new CharSequence[]{getString(R.string.partida_ver_estatistica),
+                            getString(ativa ? R.string.partida_ir_para_o_jogo : R.string.partida_continuar),
+                            getString(R.string.partida_ver_maos), getString(R.string.partida_excluir)}, (d, opcao) -> {
                         if (opcao == 0) {
+                            //estatística desta partida sem trocar a ativa (encerrada mostra "Vencedor")
+                            Bundle args = new Bundle();
+                            args.putLong(EstatisticaFragment.ARG_PARTIDA_ID, partida.getPartidaID());
+                            Navigation.findNavController(view).navigate(R.id.nav_estatistica, args);
+                        } else if (opcao == 1) {
+                            ContinuarPartida(view, partida);
+                        } else if (opcao == 2) {
                             Intent intent = new Intent(getActivity(), PartidaPontosActivity.class);
                             intent.putExtra(Partida.EXTRA_KEY, partida.getPartidaID());
                             startActivity(intent);
@@ -204,6 +183,27 @@ public class PartidasFragment extends Fragment {
                     .show();
         }
     };
+
+    /** Deixa a partida como ativa e vai para o jogo. */
+    private void ContinuarPartida(View view, Partida partida) {
+        if (partida.getTime1ID() == 0 || partida.getTime2ID() == 0) {
+            partida.setTime1ID(1);
+            partida.setTime2ID(2);
+            dbs.partidaDAO().update(partida);
+        }
+
+        SharedPreferences.Editor editor = SharedPreferencesUtil.getAppSharedPreferences(getContext()).edit();
+        editor.putLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, partida.getPartidaID());
+        editor.commit();
+
+        Toast.makeText(getContext(), "Partida carregada", Toast.LENGTH_LONG).show();
+
+        Intent receiverIntent = new Intent(Constantes.ACTION_NOVA_PARTIDA);
+        LocalBroadcastManager.getInstance(getContext()).sendBroadcast(receiverIntent);
+
+        NavController navController = Navigation.findNavController(view);
+        navController.navigate(R.id.nav_jogar);
+    }
 
     private long PartidaAtiva() {
         return SharedPreferencesUtil.getAppSharedPreferences(getContext()).getLong(SharedPreferencesUtil.KEY_PARTIDAID_ATIVA, 0);
@@ -260,7 +260,7 @@ public class PartidasFragment extends Fragment {
 
     /** Recarrega a lista de todas as partidas depois de excluir. */
     private void Recarregar() {
-        adapter = new PartidasAdapter(activity, dbs.partidaDAO().getAllP(), listClickListener, listLongClickListener);
+        adapter = new PartidasAdapter(activity, dbs.partidaDAO().getAllP(), listClickListener, null);
         recyclerView.setAdapter(adapter);
         AtualizarExcluirSemMaos();
     }

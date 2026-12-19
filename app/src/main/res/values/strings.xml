@@ -215,6 +215,9 @@
     <string name="retro_maior_virada">⚔️ Coração Valente (maior virada)</string>
 
     <!-- Excluir partidas -->
+    <string name="partida_ver_estatistica">Ver estatística</string>
+    <string name="partida_continuar">Continuar esta partida</string>
+    <string name="partida_ir_para_o_jogo">Ir para o jogo</string>
     <string name="partida_ver_maos">Ver mãos jogadas</string>
     <string name="partida_excluir">Excluir partida</string>
     <string name="partida_excluir_ativa">Esta é a partida ativa e não pode ser excluída. Inicie outra partida antes.</string>
