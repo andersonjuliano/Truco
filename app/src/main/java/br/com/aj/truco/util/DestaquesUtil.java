@@ -35,6 +35,7 @@ public class DestaquesUtil {
     public static final String SELO_PIOR_PE = "🥶";
     public static final String SELO_PEDIDOS = "🗣️";
     public static final String SELO_PIOR_PEDIDOS = "🙊";
+    public static final String SELO_AMIGO_DA_ONCA = "🐆";
     public static final String SELO_MAO_DE_VACA = "🐄";
     public static final String SELO_CORACAO_DE_LEAO = "🦁";
     public static final String SELO_REI_DO_11 = "🤴";
@@ -67,6 +68,7 @@ public class DestaquesUtil {
     public static final Tipo PE_FRIO = new Tipo(SELO_PIOR_PE, R.string.destaque_pe_frio, R.string.destaque_pe_frio_exp, false);
     public static final Tipo GARGANTA_DE_OURO = new Tipo(SELO_PEDIDOS, R.string.destaque_garganta_de_ouro, R.string.destaque_garganta_de_ouro_exp, false);
     public static final Tipo SO_NO_GRITO = new Tipo(SELO_PIOR_PEDIDOS, R.string.destaque_so_no_grito, R.string.destaque_so_no_grito_exp, false);
+    public static final Tipo AMIGO_DA_ONCA = new Tipo(SELO_AMIGO_DA_ONCA, R.string.destaque_amigo_da_onca, R.string.destaque_amigo_da_onca_exp, false);
     public static final Tipo MAO_DE_VACA = new Tipo(SELO_MAO_DE_VACA, R.string.destaque_mao_de_vaca, R.string.destaque_mao_de_vaca_exp, false);
     public static final Tipo CORACAO_DE_LEAO = new Tipo(SELO_CORACAO_DE_LEAO, R.string.destaque_coracao_de_leao, R.string.destaque_coracao_de_leao_exp, false);
     public static final Tipo REI_DO_11 = new Tipo(SELO_REI_DO_11, R.string.destaque_rei_do_11, R.string.destaque_rei_do_11_exp, false);
@@ -82,7 +84,7 @@ public class DestaquesUtil {
 
     /** Todos os destaques, na ordem em que aparecem. */
     public static final List<Tipo> TIPOS = Arrays.asList(PE_DE_OURO, PE_FRIO, GARGANTA_DE_OURO, SO_NO_GRITO,
-            MAO_DE_VACA, CORACAO_DE_LEAO, REI_DO_11, CARRASCO, DONO_DA_MESA,
+            AMIGO_DA_ONCA, MAO_DE_VACA, CORACAO_DE_LEAO, REI_DO_11, CARRASCO, DONO_DA_MESA,
             CORACAO_VALENTE, MAO_DE_SABAO, MORREU_NA_PRAIA, REI_DO_MARRECO, FREGUES, SANGUE_FRIO, ARREGAO);
 
     public PartidaJogador melhorPe;
@@ -92,6 +94,9 @@ public class DestaquesUtil {
     public int pontosGanhos, pedidosGanhos, pedidosTotal;
     public PedidoTrucoResumo piorPedido;
     public int pontosPerdidos, pedidosPerdidos, pedidosTotalPior;
+    //Amigo da Onça: mais pontos perdidos pedindo com o parceiro no pé (empate: mais pedidos)
+    public PedidoTrucoResumo amigoDaOnca;
+    public int amigoDaOncaPontos, amigoDaOncaPedidos;
     //empatados no Rei do 11 (mesmas quedas e mesmas mãos de 11 dando as cartas)
     public final List<Long> reisDo11 = new ArrayList<>();
     public int reiDo11Quedas;
@@ -195,6 +200,13 @@ public class DestaquesUtil {
                     ganhosPior = ganhos;
                     d.pedidosTotalPior = p.Truco + p.Seis + p.Nove + p.Doze;
                     d.pedidosPerdidos = d.pedidosTotalPior - (p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos);
+                }
+                int noPe = p.PontosPerdidosNoPeDoParceiro;
+                if (noPe > 0 && (d.amigoDaOnca == null || noPe > d.amigoDaOncaPontos
+                        || (noPe == d.amigoDaOncaPontos && p.PerdidosNoPeDoParceiro > d.amigoDaOncaPedidos))) {
+                    d.amigoDaOnca = p;
+                    d.amigoDaOncaPontos = noPe;
+                    d.amigoDaOncaPedidos = p.PerdidosNoPeDoParceiro;
                 }
                 int altos = p.Nove + p.Doze, altosGanhos = p.NoveGanhos + p.DozeGanhos;
                 if (altos > 0 && (d.coracaoDeLeao == null || altos > d.coracaoDeLeaoPedidos
@@ -426,6 +438,7 @@ public class DestaquesUtil {
         if (piorPe != null) tipos.add(PE_FRIO);
         if (melhorPedido != null) tipos.add(GARGANTA_DE_OURO);
         if (piorPedido != null) tipos.add(SO_NO_GRITO);
+        if (amigoDaOnca != null) tipos.add(AMIGO_DA_ONCA);
         if (maoDeVaca != null) tipos.add(MAO_DE_VACA);
         if (coracaoDeLeao != null) tipos.add(CORACAO_DE_LEAO);
         if (!reisDo11.isEmpty()) tipos.add(REI_DO_11);
@@ -488,6 +501,9 @@ public class DestaquesUtil {
         if (piorPedido != null)
             linhas.add(selo(comSelos, SELO_PIOR_PEDIDOS, context.getString(R.string.compartilhar_destaque_pior_pedidos,
                     nomeJogador(context, dbs, piorPedido.JogadorID), pontosPerdidos, pedidosPerdidos, pedidosTotalPior)));
+        if (amigoDaOnca != null)
+            linhas.add(selo(comSelos, SELO_AMIGO_DA_ONCA, context.getString(R.string.compartilhar_destaque_amigo_da_onca,
+                    nomeJogador(context, dbs, amigoDaOnca.JogadorID), amigoDaOncaPontos, amigoDaOncaPedidos)));
         if (maoDeVaca != null)
             linhas.add(selo(comSelos, SELO_MAO_DE_VACA, context.getString(R.string.compartilhar_destaque_mao_de_vaca,
                     nomeJogador(context, dbs, maoDeVaca.getJogadorID()), maoDeVaca.SaldoPontos(),
@@ -605,6 +621,8 @@ public class DestaquesUtil {
             s.append(SELO_PEDIDOS).append(' ');
         if (piorPedido != null && piorPedido.JogadorID == jogadorID)
             s.append(SELO_PIOR_PEDIDOS).append(' ');
+        if (amigoDaOnca != null && amigoDaOnca.JogadorID == jogadorID)
+            s.append(SELO_AMIGO_DA_ONCA).append(' ');
         if (maoDeVaca != null && maoDeVaca.getJogadorID() == jogadorID)
             s.append(SELO_MAO_DE_VACA).append(' ');
         if (coracaoDeLeao != null && coracaoDeLeao.JogadorID == jogadorID)

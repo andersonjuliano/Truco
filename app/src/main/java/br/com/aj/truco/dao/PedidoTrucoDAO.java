@@ -13,6 +13,11 @@ import br.com.aj.truco.classe.PedidoTrucoResumo;
 @Dao
 public interface PedidoTrucoDAO {
 
+    //pedido perdido com o time de quem pediu dando as cartas, mas sem ser ele o pé (Amigo da Onça)
+    String PERDIDO_NO_PE_DO_PARCEIRO = "Ganhou = 0 AND EXISTS (SELECT 1 FROM PartidaJogada j" +
+            " WHERE j.PartidaJogadaID = PedidoTruco.PartidaJogadaID AND j.TimeID = PedidoTruco.TimeID" +
+            " AND j.JogadorID <> PedidoTruco.JogadorID)";
+
     String SELECT_RESUMO = "SELECT JogadorID" +
             "      ,SUM(Pontos = 3) AS Truco" +
             "      ,SUM(Pontos = 3 AND Ganhou) AS TrucoGanhos" +
@@ -24,6 +29,8 @@ public interface PedidoTrucoDAO {
             "      ,SUM(Pontos = 12 AND Ganhou) AS DozeGanhos" +
             "      ,SUM(Correu) AS Corridas" +
             "      ,SUM(Correu * Pontos / 3) AS PontosCorridos" +
+            "      ,SUM(" + PERDIDO_NO_PE_DO_PARCEIRO + ") AS PerdidosNoPeDoParceiro" +
+            "      ,SUM((" + PERDIDO_NO_PE_DO_PARCEIRO + ") * Pontos / 3) AS PontosPerdidosNoPeDoParceiro" +
             " FROM PedidoTruco ";
 
     @Query(SELECT_RESUMO + " WHERE PartidaID = :partidaID GROUP BY JogadorID")

@@ -257,6 +257,27 @@ public class RankingUtil {
         return ranking;
     }
 
+    /** Amigo da Onça: pontos perdidos pedindo com o parceiro no pé, com peso (empate: mais pedidos). */
+    public List<RankingJogador> amigoDaOnca() {
+        List<PedidoTrucoResumo> resumo = partidaAtualID > 0
+                ? dbs.pedidoTrucoDAO().getResumoByPartida(partidaAtualID)
+                : partidas != null
+                ? dbs.pedidoTrucoDAO().getResumoByPartidas(partidas)
+                : dbs.pedidoTrucoDAO().getResumoTodos();
+        List<RankingJogador> ranking = new ArrayList<>();
+        for (PedidoTrucoResumo p : resumo) {
+            if (p.PontosPerdidosNoPeDoParceiro == 0)
+                continue;
+            RankingJogador r = novoItem(p.JogadorID);
+            r.Valor = p.PontosPerdidosNoPeDoParceiro;
+            r.Desempate = p.PerdidosNoPeDoParceiro;
+            r.Contagem = true;
+            r.Detalhe = context.getString(R.string.amigo_da_onca_detalhe, p.PontosPerdidosNoPeDoParceiro, p.PerdidosNoPeDoParceiro);
+            ranking.add(r);
+        }
+        return ranking;
+    }
+
     /** Corridas por time (Nome e cor do time; JogadorID = TimeID). */
     public List<RankingJogador> corridasTimes() {
         List<RankingJogador> ranking = new ArrayList<>();

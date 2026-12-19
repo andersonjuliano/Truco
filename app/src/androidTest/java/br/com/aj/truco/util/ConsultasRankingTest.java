@@ -118,6 +118,49 @@ public class ConsultasRankingTest {
         assertEquals(partida, corridas.get(2).PartidaID);
     }
 
+    /** Amigo da Onça: só o pedido perdido do parceiro do pé, com peso. */
+    @Test
+    public void amigoDaOnca_pedidoPerdidoComOParceiroNoPe() {
+        Partida p = new Partida();
+        p.setDataPartida(5000);
+        p.setTime1ID(TIME_A);
+        p.setTime2ID(TIME_B);
+        long partida = dbs.partidaDAO().insert(p);
+        br.com.aj.truco.classe.PartidaJogada mao = new br.com.aj.truco.classe.PartidaJogada();
+        mao.setPartidaID(partida);
+        mao.setTimeID(TIME_A);
+        mao.setJogadorID(1);   //Ana dá as cartas pelo time A
+        mao.setPontos(6);
+        long maoID = dbs.partidaJogadaDAO().insert(mao);
+
+        pedidoNaMao(partida, maoID, 2, TIME_A, br.com.aj.truco.classe.PedidoTruco.TRUCO, false);   //parceiro perdeu: conta 1
+        pedidoNaMao(partida, maoID, 2, TIME_A, br.com.aj.truco.classe.PedidoTruco.SEIS, false);    //seis perdido: conta 2
+        pedidoNaMao(partida, maoID, 2, TIME_A, br.com.aj.truco.classe.PedidoTruco.TRUCO, true);    //ganhou: fora
+        pedidoNaMao(partida, maoID, 1, TIME_A, br.com.aj.truco.classe.PedidoTruco.TRUCO, false);   //o próprio pé: fora
+        pedidoNaMao(partida, maoID, 3, TIME_B, br.com.aj.truco.classe.PedidoTruco.TRUCO, false);   //adversário do pé: fora
+
+        for (br.com.aj.truco.classe.PedidoTrucoResumo r : dbs.pedidoTrucoDAO().getResumoByPartida(partida)) {
+            if (r.JogadorID == 2) {
+                assertEquals(2, r.PerdidosNoPeDoParceiro);
+                assertEquals(3, r.PontosPerdidosNoPeDoParceiro);
+            } else {
+                assertEquals(0, r.PerdidosNoPeDoParceiro);
+                assertEquals(0, r.PontosPerdidosNoPeDoParceiro);
+            }
+        }
+    }
+
+    private void pedidoNaMao(long partidaID, long maoID, long jogadorID, long timeID, int pontos, boolean ganhou) {
+        br.com.aj.truco.classe.PedidoTruco pedido = new br.com.aj.truco.classe.PedidoTruco();
+        pedido.setPartidaID(partidaID);
+        pedido.setPartidaJogadaID(maoID);
+        pedido.setJogadorID(jogadorID);
+        pedido.setTimeID(timeID);
+        pedido.setPontos(pontos);
+        pedido.setGanhou(ganhou);
+        dbs.pedidoTrucoDAO().insert(pedido);
+    }
+
     private void pedido(long partidaID, long maoID, long timeID, boolean correu) {
         br.com.aj.truco.classe.PedidoTruco pedido = new br.com.aj.truco.classe.PedidoTruco();
         pedido.setPartidaID(partidaID);

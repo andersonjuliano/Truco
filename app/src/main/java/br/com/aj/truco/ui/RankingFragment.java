@@ -158,6 +158,8 @@ public class RankingFragment extends BaseFragment {
         } else if (criterio == R.id.ranking_criterio_onze_a_onze) {
             ranking = calculo.onzeAOnze();
             resumo = resumoTimes(R.string.onze_a_onze_times, calculo.onzeAOnzeTimes());
+        } else if (criterio == R.id.ranking_criterio_amigo_da_onca) {
+            ranking = calculo.amigoDaOnca();
         } else if (criterio == R.id.ranking_criterio_corridas) {
             ranking = calculo.rankingCorridas();
             resumo = resumoTimes(R.string.corridas_times, calculo.corridasTimes());

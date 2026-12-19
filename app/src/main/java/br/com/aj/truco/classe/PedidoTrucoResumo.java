@@ -16,6 +16,9 @@ public class PedidoTrucoResumo {
     //(truco 1, seis 2, nove 3, doze 4): a Garganta de Ouro só conta pedido aceito
     public int Corridas;
     public int PontosCorridos;
+    //pedidos perdidos com o parceiro no pé (o time dele dando as cartas) e os pontos com peso
+    public int PerdidosNoPeDoParceiro;
+    public int PontosPerdidosNoPeDoParceiro;
 
     public boolean temPedidos() {
         return (Truco + Seis + Nove + Doze) > 0;

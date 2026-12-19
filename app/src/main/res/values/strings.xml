@@ -26,6 +26,7 @@
     <string name="compartilhar_destaque_pior_pe">• Pé Frio: %1$s -%2$d</string>
     <string name="compartilhar_destaque_pedidos">• Garganta de Ouro: %1$s +%2$d (ganhou %3$d de %4$d)</string>
     <string name="compartilhar_destaque_pior_pedidos">• Só no Grito: %1$s -%2$d (perdeu %3$d de %4$d)</string>
+    <string name="compartilhar_destaque_amigo_da_onca">• Amigo da Onça: %1$s -%2$d (perdeu %3$d com o parceiro no pé)</string>
     <string name="compartilhar_destaque_rei_do_11">• Rei do 11: %1$s (%2$s)</string>
     <string name="compartilhar_destaque_quedas">• Dono da Mesa: %1$s +%2$d</string>
     <string name="separador_nomes">", "</string>
@@ -167,6 +168,8 @@
     <string name="onze_a_onze_pe_detalhe">%1$s dando as cartas</string>
     <string name="onze_a_onze_times">Times no 11 a 11: %1$s</string>
     <string name="ranking_corridas">Corridas</string>
+    <string name="ranking_amigo_da_onca">Amigo da Onça</string>
+    <string name="amigo_da_onca_detalhe">%1$d pontos em %2$d pedidos</string>
     <string name="corridas_detalhe">fez correr %1$d · correu %2$d</string>
     <string name="corridas_times">Corridas por time: %1$s</string>
     <string name="cara_contra_corridas">🐔 Correu: %1$s %2$d x %3$d %4$s</string>
@@ -284,6 +287,8 @@
     <string name="destaque_garganta_de_ouro_exp">quem mais ganhou pedindo truco aceito, sem contar quando correram (seis vale 2, nove vale 3 e doze vale 4).</string>
     <string name="destaque_so_no_grito">Só no Grito</string>
     <string name="destaque_so_no_grito_exp">quem mais perdeu pedindo truco (com o mesmo peso).</string>
+    <string name="destaque_amigo_da_onca">Amigo da Onça</string>
+    <string name="destaque_amigo_da_onca_exp">quem mais perdeu pedindo truco com o parceiro dando as cartas (ajudou a esfriar o pé dele).</string>
     <string name="destaque_mao_de_vaca">Mão de Vaca</string>
     <string name="destaque_mao_de_vaca_exp">ganhou dando as cartas pedindo menos truco que a média: vence na quietude, de ponto em ponto.</string>
     <string name="destaque_coracao_de_leao">Coração de Leão</string>

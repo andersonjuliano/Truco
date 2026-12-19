@@ -67,6 +67,26 @@ public class DestaquesUtilTest {
     }
 
     @Test
+    public void amigoDaOnca_maisPontosEEmpatePorMaisPedidos() {
+        PedidoTrucoResumo a = pedidos(1, 3, 1);
+        a.PerdidosNoPeDoParceiro = 1;
+        a.PontosPerdidosNoPeDoParceiro = 2;    //um seis
+        PedidoTrucoResumo b = pedidos(2, 3, 1);
+        b.PerdidosNoPeDoParceiro = 2;
+        b.PontosPerdidosNoPeDoParceiro = 2;    //dois trucos: mesmo peso, mais pedidos
+        PedidoTrucoResumo c = pedidos(3, 2, 0);
+        DestaquesUtil d = DestaquesUtil.calcular(Collections.emptyList(), Arrays.asList(a, b, c), false);
+        assertSame(b, d.amigoDaOnca);
+        assertEquals(2, d.amigoDaOncaPontos);
+        assertEquals(2, d.amigoDaOncaPedidos);
+        assertTrue(d.presentes().contains(DestaquesUtil.AMIGO_DA_ONCA));
+        assertEquals(DestaquesUtil.SELO_AMIGO_DA_ONCA, d.selos(2).trim());
+
+        DestaquesUtil ninguem = DestaquesUtil.calcular(Collections.emptyList(), Arrays.asList(c), false);
+        assertNull(ninguem.amigoDaOnca);
+    }
+
+    @Test
     public void truqueiros_comPesoTruco1Seis2Nove3() {
         //A: 3 trucos ganhos = 3 pontos; B: 1 seis e 1 nove ganhos = 5 pontos, perdeu 2 noves = 6 pontos
         PedidoTrucoResumo a = pedidos(1, 3, 3);
