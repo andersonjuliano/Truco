@@ -28,6 +28,10 @@ public interface PedidoTrucoDAO {
             "      ,SUM(Pontos = 12) AS Doze" +
             "      ,SUM(Pontos = 12 AND Ganhou) AS DozeGanhos" +
             "      ,SUM(Correu) AS Corridas" +
+            "      ,SUM(Pontos = 3 AND Correu) AS TrucoCorridos" +
+            "      ,SUM(Pontos = 6 AND Correu) AS SeisCorridos" +
+            "      ,SUM(Pontos = 9 AND Correu) AS NoveCorridos" +
+            "      ,SUM(Pontos = 12 AND Correu) AS DozeCorridos" +
             "      ,SUM(Correu * Pontos / 3) AS PontosCorridos" +
             "      ,SUM(" + PERDIDO_NO_PE_DO_PARCEIRO + ") AS PerdidosNoPeDoParceiro" +
             "      ,SUM((" + PERDIDO_NO_PE_DO_PARCEIRO + ") * Pontos / 3) AS PontosPerdidosNoPeDoParceiro" +

@@ -150,6 +150,35 @@ public class ConsultasRankingTest {
         }
     }
 
+    /** Corridas por tipo de pedido no resumo (para mostrar só os aceitos). */
+    @Test
+    public void resumo_corridasPorTipo() {
+        Partida p = new Partida();
+        p.setDataPartida(6000);
+        p.setTime1ID(TIME_A);
+        p.setTime2ID(TIME_B);
+        long partida = dbs.partidaDAO().insert(p);
+        pedido(partida, 201, TIME_A, true);    //truco corrido
+        pedido(partida, 202, TIME_A, false);   //truco aceito e ganho
+        br.com.aj.truco.classe.PedidoTruco seis = new br.com.aj.truco.classe.PedidoTruco();
+        seis.setPartidaID(partida);
+        seis.setPartidaJogadaID(203);
+        seis.setJogadorID(1);
+        seis.setTimeID(TIME_A);
+        seis.setPontos(br.com.aj.truco.classe.PedidoTruco.SEIS);
+        seis.setGanhou(true);
+        seis.setCorreu(true);
+        dbs.pedidoTrucoDAO().insert(seis);
+
+        br.com.aj.truco.classe.PedidoTrucoResumo r = dbs.pedidoTrucoDAO().getResumoByPartida(partida).get(0);
+        assertEquals(2, r.Truco);
+        assertEquals(1, r.TrucoCorridos);
+        assertEquals(1, r.SeisCorridos);
+        assertEquals(0, r.NoveCorridos);
+        assertEquals(1, r.aceitos());
+        assertEquals(1, r.aceitosGanhos());
+    }
+
     private void pedidoNaMao(long partidaID, long maoID, long jogadorID, long timeID, int pontos, boolean ganhou) {
         br.com.aj.truco.classe.PedidoTruco pedido = new br.com.aj.truco.classe.PedidoTruco();
         pedido.setPartidaID(partidaID);

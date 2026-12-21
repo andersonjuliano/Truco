@@ -123,7 +123,8 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
     }
 
     /**
-     * Mostra os pedidos (ganhos/pedidos) de truco, seis, nove e doze; esconde o bloco se não houver pedidos.
+     * Mostra a trucada (ganhou/perdeu, só pedidos aceitos) de truco, seis, nove e doze, e todas as
+     * trucadas (pedidas/correram) quando houve corrida; esconde o bloco se não houver pedidos.
      */
     private void preencherPedidos(ViewHolder holder, PedidoTrucoResumo resumo) {
         boolean temPedidos = (resumo != null && resumo.temPedidos());
@@ -131,10 +132,19 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         if (!temPedidos)
             return;
 
-        holder.viewPedidosTruco.setText(mcontext.getString(R.string.pedidos_valor, resumo.TrucoGanhos, resumo.Truco));
-        holder.viewPedidosSeis.setText(mcontext.getString(R.string.pedidos_valor, resumo.SeisGanhos, resumo.Seis));
-        holder.viewPedidosNove.setText(mcontext.getString(R.string.pedidos_valor, resumo.NoveGanhos, resumo.Nove));
-        holder.viewPedidosDoze.setText(mcontext.getString(R.string.pedidos_valor, resumo.DozeGanhos, resumo.Doze));
+        holder.viewPedidosTruco.setText(mcontext.getString(R.string.pedidos_valor, resumo.trucoAceitosGanhos(), resumo.trucoAceitosPerdidos()));
+        holder.viewPedidosSeis.setText(mcontext.getString(R.string.pedidos_valor, resumo.seisAceitosGanhos(), resumo.seisAceitosPerdidos()));
+        holder.viewPedidosNove.setText(mcontext.getString(R.string.pedidos_valor, resumo.noveAceitosGanhos(), resumo.noveAceitosPerdidos()));
+        holder.viewPedidosDoze.setText(mcontext.getString(R.string.pedidos_valor, resumo.dozeAceitosGanhos(), resumo.dozeAceitosPerdidos()));
+
+        boolean houveCorrida = resumo.Corridas > 0;
+        holder.layoutPedidosTodos.setVisibility(houveCorrida ? View.VISIBLE : View.GONE);
+        if (!houveCorrida)
+            return;
+        holder.viewTodosTruco.setText(mcontext.getString(R.string.pedidos_valor, resumo.Truco, resumo.TrucoCorridos));
+        holder.viewTodosSeis.setText(mcontext.getString(R.string.pedidos_valor, resumo.Seis, resumo.SeisCorridos));
+        holder.viewTodosNove.setText(mcontext.getString(R.string.pedidos_valor, resumo.Nove, resumo.NoveCorridos));
+        holder.viewTodosDoze.setText(mcontext.getString(R.string.pedidos_valor, resumo.Doze, resumo.DozeCorridos));
     }
 
     @Override
@@ -145,8 +155,9 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
     public class ViewHolder extends GenericViewHolder {
 
         private TextView viewNomeJogador, viewPontosVitoria, viewPontosDerrota, viewPontosSaldo, viewPartidasVitoria, viewPartidasDerrota, viewPartidasSaldo, viewQuedasVitoria, viewQuedasDerrota, viewQuedasSaldo;
-        private View layoutQuedas, layoutPedidos;
+        private View layoutQuedas, layoutPedidos, layoutPedidosTodos;
         private TextView viewPedidosTruco, viewPedidosSeis, viewPedidosNove, viewPedidosDoze;
+        private TextView viewTodosTruco, viewTodosSeis, viewTodosNove, viewTodosDoze;
 
 
         public ViewHolder(View itemView) {
@@ -169,6 +180,11 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
             viewPedidosSeis = itemView.findViewById(R.id.item_partida_pedidos_seis);
             viewPedidosNove = itemView.findViewById(R.id.item_partida_pedidos_nove);
             viewPedidosDoze = itemView.findViewById(R.id.item_partida_pedidos_doze);
+            layoutPedidosTodos = itemView.findViewById(R.id.item_partida_pedidos_todos);
+            viewTodosTruco = itemView.findViewById(R.id.item_partida_pedidos_todos_truco);
+            viewTodosSeis = itemView.findViewById(R.id.item_partida_pedidos_todos_seis);
+            viewTodosNove = itemView.findViewById(R.id.item_partida_pedidos_todos_nove);
+            viewTodosDoze = itemView.findViewById(R.id.item_partida_pedidos_todos_doze);
             viewQuedasVitoria = itemView.findViewById(R.id.item_partida_quedas_vitoria);
             viewQuedasDerrota = itemView.findViewById(R.id.item_partida_quedas_derrota);
             viewQuedasSaldo = itemView.findViewById(R.id.item_partida_quedas_saldo);

@@ -502,7 +502,8 @@
     <string name="quem_pediu">Quem pediu %1$s?</string>
     <string name="quem_pediu_time">Quem pediu %1$s? (%2$s)</string>
     <string name="nao_informar">Não informar</string>
-    <string name="pedidos_titulo">Pedidos (ganhos/pedidos)</string>
+    <string name="pedidos_titulo">Trucada (ganhou/perdeu)</string>
+    <string name="pedidos_todos_titulo">Todas as trucadas (pedidas/correram)</string>
     <string name="pedidos_valor">%1$d/%2$d</string>
     <string name="vitoria">Vitória</string>
     <string name="partidas_">Partidas:</string>
