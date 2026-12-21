@@ -21,7 +21,9 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
 import android.widget.NumberPicker;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -487,28 +489,51 @@ public class JogoFragment extends BaseFragment {
             if (timePermitido == 0 || jogador.getTimeID() == timePermitido)
                 jogadoresNaMesa.add(jogador);
 
-        String[] nomes = new String[jogadoresNaMesa.size() + 1];
-        for (int i = 0; i < jogadoresNaMesa.size(); i++)
-            nomes[i] = jogadoresNaMesa.get(i).getNome();
-        nomes[jogadoresNaMesa.size()] = getString(R.string.nao_informar);
+        //um card grande por jogador, com a faixa na cor do time, e "Não informar" no fim
+        LinearLayout lista = new LinearLayout(requireContext());
+        lista.setOrientation(LinearLayout.VERTICAL);
+        int espaco = Math.round(8 * getResources().getDisplayMetrics().density);
+        lista.setPadding(0, espaco, 0, espaco);
+        ScrollView rolagem = new ScrollView(requireContext());
+        rolagem.addView(lista);
 
-        new AlertDialog.Builder(getContext())
+        AlertDialog dialogo = new AlertDialog.Builder(getContext())
                 .setTitle(timePermitido == 0
                         ? getString(R.string.quem_pediu, getNomePedido(proximoPonto))
                         : getString(R.string.quem_pediu_time, getNomePedido(proximoPonto), NomeDoTime(timePermitido)))
-                .setItems(nomes, (dialog, which) -> {
-                    if (which < jogadoresNaMesa.size()) {
-                        Jogador jogador = jogadoresNaMesa.get(which);
-                        PedidoTruco pedido = new PedidoTruco();
-                        pedido.setJogadorID(jogador.getJogadorID());
-                        pedido.setTimeID(jogador.getTimeID());
-                        pedido.setPontos(proximoPonto);
-                        pedidosDaMao.add(pedido);
-                    }
-                    AplicarPontoPartida(proximoPonto);
-                })
+                .setView(rolagem)
                 .setNegativeButton(R.string.cancelar, null)
-                .show();
+                .create();
+
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (Jogador jogador : jogadoresNaMesa) {
+            View card = inflater.inflate(R.layout.item_quem_pediu, lista, false);
+            ((TextView) card.findViewById(R.id.item_quem_pediu_nome)).setText(jogador.getNome());
+            Time time = dbs.timeDAO().getTime(jogador.getTimeID());
+            card.findViewById(R.id.item_quem_pediu_cor).setBackgroundColor(CorTimeUtil.getCor(requireContext(), time));
+            card.setOnClickListener(v -> {
+                PedidoTruco pedido = new PedidoTruco();
+                pedido.setJogadorID(jogador.getJogadorID());
+                pedido.setTimeID(jogador.getTimeID());
+                pedido.setPontos(proximoPonto);
+                pedidosDaMao.add(pedido);
+                dialogo.dismiss();
+                AplicarPontoPartida(proximoPonto);
+            });
+            lista.addView(card);
+        }
+        View naoInformar = inflater.inflate(R.layout.item_quem_pediu, lista, false);
+        TextView textoNaoInformar = naoInformar.findViewById(R.id.item_quem_pediu_nome);
+        textoNaoInformar.setText(R.string.nao_informar);
+        textoNaoInformar.setTypeface(textoNaoInformar.getTypeface(), android.graphics.Typeface.ITALIC);
+        naoInformar.findViewById(R.id.item_quem_pediu_cor).setVisibility(View.GONE);
+        naoInformar.setOnClickListener(v -> {
+            dialogo.dismiss();
+            AplicarPontoPartida(proximoPonto);
+        });
+        lista.addView(naoInformar);
+
+        dialogo.show();
     }
 
     /**

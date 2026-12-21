@@ -313,13 +313,21 @@
             </LinearLayout>
 
             <!-- só aparece quando o último pedido da mão tem quem pediu (configuração "Marcar quando correm") -->
+            <!-- com borda e na cor do texto do tema (branco no escuro): é o botão mais usado depois do truco -->
             <Button
                 android:id="@+id/button_correu"
-                style="@style/Widget.MaterialComponents.Button.TextButton"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minWidth="160dp"
+                android:minHeight="56dp"
                 android:text="@string/correu"
-                android:visibility="gone" />
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="20sp"
+                android:visibility="gone"
+                app:strokeColor="?android:attr/textColorPrimary"
+                app:strokeWidth="2dp" />
         </LinearLayout>
 
         <LinearLayout
