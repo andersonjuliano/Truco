@@ -1,6 +1,9 @@
 package br.com.aj.truco.adapter;
 
 import android.content.Context;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
@@ -39,6 +42,17 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         this.destaques = destaques;
     }
 
+    //azul e vermelho do tema (saldo e trucada)
+    private int corPositiva, corNegativa;
+
+    private void lerCores() {
+        TypedValue typedValue = new TypedValue();
+        mcontext.getTheme().resolveAttribute(R.attr.textColorPositivo, typedValue, true);
+        corPositiva = ContextCompat.getColor(mcontext, typedValue.resourceId);
+        mcontext.getTheme().resolveAttribute(R.attr.textColorNegativo, typedValue, true);
+        corNegativa = ContextCompat.getColor(mcontext, typedValue.resourceId);
+    }
+
     private final Map<Long, PedidoTrucoResumo> pedidos = new HashMap<>();
 
     public void setPedidos(List<PedidoTrucoResumo> resumos) {
@@ -52,12 +66,14 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         super(context, objects);
         mcontext = context;
         dbs = AppRoomDatabase.getDatabase(context);
+        lerCores();
     }
 
     public PartidaJogadoresAdapter(Context context, List<PartidaJogador> objects, RecyclerViewListenerHack.OnClickListener clickListener, RecyclerViewListenerHack.OnLongClickListener longClickListener) {
         super(context, objects, clickListener, longClickListener);
         mcontext = context;
         dbs = AppRoomDatabase.getDatabase(context);
+        lerCores();
 
     }
 
@@ -88,12 +104,8 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         holder.viewPontosDerrota.setText(String.valueOf(partidaJogador.getPontosPerdidos()));
         holder.viewPontosSaldo.setText(String.valueOf(partidaJogador.SaldoPontos()));
 
-        TypedValue typedValue = new TypedValue();
-        mcontext.getTheme().resolveAttribute(R.attr.textColorPositivo, typedValue, true);
-        int textColorPositivo = ContextCompat.getColor(mcontext, typedValue.resourceId);
-
-        mcontext.getTheme().resolveAttribute(R.attr.textColorNegativo, typedValue, true);
-        int textColorNegativo = ContextCompat.getColor(mcontext, typedValue.resourceId);
+        int textColorPositivo = corPositiva;
+        int textColorNegativo = corNegativa;
 
         if ((partidaJogador.SaldoPontos()) < 0)
             holder.viewPontosSaldo.setTextColor(textColorNegativo);
@@ -132,12 +144,22 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         if (!temPedidos)
             return;
 
-        holder.viewPedidosTruco.setText(mcontext.getString(R.string.pedidos_valor, resumo.trucoAceitosGanhos(), resumo.trucoAceitosPerdidos()));
-        holder.viewPedidosSeis.setText(mcontext.getString(R.string.pedidos_valor, resumo.seisAceitosGanhos(), resumo.seisAceitosPerdidos()));
-        holder.viewPedidosNove.setText(mcontext.getString(R.string.pedidos_valor, resumo.noveAceitosGanhos(), resumo.noveAceitosPerdidos()));
-        holder.viewPedidosDoze.setText(mcontext.getString(R.string.pedidos_valor, resumo.dozeAceitosGanhos(), resumo.dozeAceitosPerdidos()));
+        //nenhum pedido aceito: no lugar da Trucada, quantas não foram aceitas
+        boolean semAceitos = resumo.aceitos() == 0;
+        holder.viewTrucadaTitulo.setVisibility(semAceitos ? View.GONE : View.VISIBLE);
+        holder.layoutTrucadaGrade.setVisibility(semAceitos ? View.GONE : View.VISIBLE);
+        holder.viewTrucadaNenhuma.setVisibility(semAceitos ? View.VISIBLE : View.GONE);
+        if (semAceitos)
+            holder.viewTrucadaNenhuma.setText(mcontext.getResources().getQuantityString(
+                    R.plurals.trucadas_nenhuma_aceita, resumo.total(), resumo.total()));
 
-        boolean houveCorrida = resumo.Corridas > 0;
+        holder.viewPedidosTruco.setText(trucada(resumo.trucoAceitosGanhos(), resumo.trucoAceitosPerdidos()));
+        holder.viewPedidosSeis.setText(trucada(resumo.seisAceitosGanhos(), resumo.seisAceitosPerdidos()));
+        holder.viewPedidosNove.setText(trucada(resumo.noveAceitosGanhos(), resumo.noveAceitosPerdidos()));
+        holder.viewPedidosDoze.setText(trucada(resumo.dozeAceitosGanhos(), resumo.dozeAceitosPerdidos()));
+
+        //sem pedido aceito, o aviso já diz tudo: não mostra todas as trucadas
+        boolean houveCorrida = resumo.Corridas > 0 && !semAceitos;
         holder.layoutPedidosTodos.setVisibility(houveCorrida ? View.VISIBLE : View.GONE);
         if (!houveCorrida)
             return;
@@ -145,6 +167,20 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
         holder.viewTodosSeis.setText(mcontext.getString(R.string.pedidos_valor, resumo.Seis, resumo.SeisCorridos));
         holder.viewTodosNove.setText(mcontext.getString(R.string.pedidos_valor, resumo.Nove, resumo.NoveCorridos));
         holder.viewTodosDoze.setText(mcontext.getString(R.string.pedidos_valor, resumo.Doze, resumo.DozeCorridos));
+    }
+
+    /** "ganhou/perdeu": ganhou em azul e perdeu em vermelho quando maiores que zero. */
+    private CharSequence trucada(int ganhou, int perdeu) {
+        String texto = mcontext.getString(R.string.pedidos_valor, ganhou, perdeu);
+        SpannableStringBuilder sb = new SpannableStringBuilder(texto);
+        int barra = texto.indexOf('/');
+        if (barra < 0)
+            return texto;
+        if (ganhou > 0)
+            sb.setSpan(new ForegroundColorSpan(corPositiva), 0, barra, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (perdeu > 0)
+            sb.setSpan(new ForegroundColorSpan(corNegativa), barra + 1, texto.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sb;
     }
 
     @Override
@@ -155,7 +191,8 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
     public class ViewHolder extends GenericViewHolder {
 
         private TextView viewNomeJogador, viewPontosVitoria, viewPontosDerrota, viewPontosSaldo, viewPartidasVitoria, viewPartidasDerrota, viewPartidasSaldo, viewQuedasVitoria, viewQuedasDerrota, viewQuedasSaldo;
-        private View layoutQuedas, layoutPedidos, layoutPedidosTodos;
+        private View layoutQuedas, layoutPedidos, layoutPedidosTodos, layoutTrucadaGrade;
+        private TextView viewTrucadaTitulo, viewTrucadaNenhuma;
         private TextView viewPedidosTruco, viewPedidosSeis, viewPedidosNove, viewPedidosDoze;
         private TextView viewTodosTruco, viewTodosSeis, viewTodosNove, viewTodosDoze;
 
@@ -181,6 +218,9 @@ public class PartidaJogadoresAdapter extends GenericAdapter<PartidaJogador, Part
             viewPedidosNove = itemView.findViewById(R.id.item_partida_pedidos_nove);
             viewPedidosDoze = itemView.findViewById(R.id.item_partida_pedidos_doze);
             layoutPedidosTodos = itemView.findViewById(R.id.item_partida_pedidos_todos);
+            viewTrucadaTitulo = itemView.findViewById(R.id.item_partida_trucada_titulo);
+            layoutTrucadaGrade = itemView.findViewById(R.id.item_partida_trucada_grade);
+            viewTrucadaNenhuma = itemView.findViewById(R.id.item_partida_trucada_nenhuma);
             viewTodosTruco = itemView.findViewById(R.id.item_partida_pedidos_todos_truco);
             viewTodosSeis = itemView.findViewById(R.id.item_partida_pedidos_todos_seis);
             viewTodosNove = itemView.findViewById(R.id.item_partida_pedidos_todos_nove);

@@ -49,6 +49,7 @@ public class PedidoTrucoResumoTest {
         assertEquals(7, r.aceitos());
         assertEquals(3, r.aceitosGanhos());
         assertEquals(4, r.aceitosPerdidos());
+        assertEquals(10, r.total());
     }
 
     @Test

@@ -350,6 +350,10 @@
     <string name="pausa_15">15 minutos</string>
     <string name="pausa_20">20 minutos</string>
     <string name="pausa_30">30 minutos</string>
+    <plurals name="trucadas_nenhuma_aceita">
+        <item quantity="one">A única trucada não foi aceita.</item>
+        <item quantity="other">Nenhuma das %d trucadas foram aceitas.</item>
+    </plurals>
     <plurals name="qtde_dias_de_jogo">
         <item quantity="one">%d dia de jogo</item>
         <item quantity="other">%d dias de jogo</item>

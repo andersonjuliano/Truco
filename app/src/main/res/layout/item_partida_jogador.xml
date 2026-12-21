@@ -316,6 +316,7 @@
                 tools:visibility="visible">
 
                 <TextView
+                    android:id="@+id/item_partida_trucada_titulo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -324,6 +325,7 @@
                     android:textStyle="bold" />
 
                 <LinearLayout
+                    android:id="@+id/item_partida_trucada_grade"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
@@ -412,6 +414,16 @@
                             tools:text="3/5" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- nenhum pedido aceito: no lugar da Trucada -->
+                <TextView
+                    android:id="@+id/item_partida_trucada_nenhuma"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:textSize="18sp"
+                    android:visibility="gone"
+                    tools:text="Nenhuma das 5 trucadas foram aceitas." />
 
                 <!-- todas as trucadas (pedidas/correram): só quando houve corrida -->
                 <LinearLayout

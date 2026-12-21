@@ -86,7 +86,12 @@ public class PedidoTrucoResumo {
         return aceitos() - aceitosGanhos();
     }
 
+    /** Todos os pedidos (aceitos ou não). */
+    public int total() {
+        return Truco + Seis + Nove + Doze;
+    }
+
     public boolean temPedidos() {
-        return (Truco + Seis + Nove + Doze) > 0;
+        return total() > 0;
     }
 }
