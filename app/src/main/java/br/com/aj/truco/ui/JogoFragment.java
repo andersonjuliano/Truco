@@ -82,7 +82,10 @@ public class JogoFragment extends BaseFragment {
 
     private ImageButton buttonVitoriaTime1, buttonVitoriaTime2, buttonDesfazer;
     private Button buttonTrucar;
-    private Button buttonCorreu;
+    private MaterialButton buttonCorreu;
+    //visual do Correu sem cor de time (borda e texto na cor do tema), para voltar a ele
+    private ColorStateList correuTexto, correuBorda, correuFundo;
+    private int correuLarguraBorda;
     private TextView textPlacar1, textPlacar2, textPartidas1, textPartidas2, textJogadorPe, textTime1Nome, textTime2Nome, textPontosPartida, textTimePe;
     //cores originais, usadas quando o time não tem cor
     private ColorStateList corTextoPadraoTimePe, corTextoPadraoTime1, corTextoPadraoTime2, corPadraoBotaoTime1, corPadraoBotaoTime2;
@@ -100,6 +103,10 @@ public class JogoFragment extends BaseFragment {
             buttonVitoriaTime2 = root.findViewById(R.id.button_vitoria_time_2);
             buttonTrucar = root.findViewById(R.id.button_trucar);
             buttonCorreu = root.findViewById(R.id.button_correu);
+            correuTexto = buttonCorreu.getTextColors();
+            correuBorda = buttonCorreu.getStrokeColor();
+            correuFundo = buttonCorreu.getBackgroundTintList();
+            correuLarguraBorda = buttonCorreu.getStrokeWidth();
             buttonDesfazer = root.findViewById(R.id.button_desfazer);
 
             textPlacar1 = root.findViewById(R.id.text_placar_1);
@@ -359,7 +366,7 @@ public class JogoFragment extends BaseFragment {
      */
     private void CorrerDaMaoDeOnze(View view) {
         long timeComOnze = partida.getPontosTime1() == 11 ? partida.getTime1ID() : partida.getTime2ID();
-        long adversario = timeComOnze == partida.getTime1ID() ? partida.getTime2ID() : partida.getTime1ID();
+        long adversario = AdversarioDoOnze();
         Runnable marcar = () -> {
             correuMaoDeOnze = true;
             AplicarPontoPartida(1);
@@ -437,8 +444,29 @@ public class JogoFragment extends BaseFragment {
         if (buttonCorreu == null)
             return;
         boolean maoDeOnze = EstadoOnze() == MAO_DE_ONZE;
+        PedidoTruco pedido = PedidoQuePodeCorrer();
         buttonCorreu.setText(maoDeOnze ? R.string.correu_mao_de_onze : R.string.correu);
-        buttonCorreu.setVisibility(maoDeOnze || PedidoQuePodeCorrer() != null ? View.VISIBLE : View.GONE);
+        buttonCorreu.setVisibility(maoDeOnze || pedido != null ? View.VISIBLE : View.GONE);
+
+        //cor do time que ganha o ponto se o outro correr: quem pediu, ou o adversário de quem está com 11
+        long timeQueGanha = maoDeOnze ? AdversarioDoOnze() : (pedido != null ? pedido.getTimeID() : 0);
+        int cor = timeQueGanha > 0 ? CorTimeUtil.getCor(requireContext(), dbs.timeDAO().getTime(timeQueGanha)) : 0;
+        if (cor != 0) {
+            buttonCorreu.setBackgroundTintList(ColorStateList.valueOf(cor));
+            buttonCorreu.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+            buttonCorreu.setStrokeWidth(0);
+        } else {
+            buttonCorreu.setBackgroundTintList(correuFundo);
+            buttonCorreu.setTextColor(correuTexto);
+            buttonCorreu.setStrokeColor(correuBorda);
+            buttonCorreu.setStrokeWidth(correuLarguraBorda);
+        }
+    }
+
+    /** Adversário do time que está com 11 (ganha o ponto se o time com 11 correr). */
+    private long AdversarioDoOnze() {
+        long timeComOnze = partida.getPontosTime1() == 11 ? partida.getTime1ID() : partida.getTime2ID();
+        return timeComOnze == partida.getTime1ID() ? partida.getTime2ID() : partida.getTime1ID();
     }
 
     private int PontoAnterior(int ponto) {

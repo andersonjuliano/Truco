@@ -109,7 +109,7 @@
     <string name="regra_mao_de_onze_resumo">Mão de 11 vale 3 e quem está com 11 pode correr (o outro ganha 1); no 11 a 11 vale 1. Sem truco nas duas.</string>
     <string name="vale_mao_de_onze">Mão de 11 · vale 3</string>
     <string name="vale_mao_de_ferro">Mão de ferro · vale 1</string>
-    <string name="correu_mao_de_onze">Correram (mão de 11)</string>
+    <string name="correu_mao_de_onze">Correram</string>
     <string name="correu_mao_de_onze_titulo">%1$s correu da mão de 11?</string>
     <string name="correu_mao_de_onze_mensagem">%1$s ganha 1 ponto.\n\nDas próximas vezes o Correu marca direto (use o Desfazer se errar).</string>
     <string name="correu_mensagem">A mão vai para %1$s valendo %2$d.\n\nDas próximas vezes o Correu marca direto (use o Desfazer se errar).</string>
