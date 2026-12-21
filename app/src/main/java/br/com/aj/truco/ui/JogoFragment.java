@@ -18,7 +18,6 @@ import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -517,7 +516,27 @@ public class JogoFragment extends BaseFragment {
             if (timePermitido == 0 || jogador.getTimeID() == timePermitido)
                 jogadoresNaMesa.add(jogador);
 
-        //um card grande por jogador, com a faixa na cor do time, e "Não informar" no fim
+        String titulo = timePermitido == 0
+                ? getString(R.string.quem_pediu, getNomePedido(proximoPonto))
+                : getString(R.string.quem_pediu_time, getNomePedido(proximoPonto), NomeDoTime(timePermitido));
+        EscolherJogador(titulo, jogadoresNaMesa, null, true, jogador -> {
+            if (jogador != null) {
+                PedidoTruco pedido = new PedidoTruco();
+                pedido.setJogadorID(jogador.getJogadorID());
+                pedido.setTimeID(jogador.getTimeID());
+                pedido.setPontos(proximoPonto);
+                pedidosDaMao.add(pedido);
+            }
+            AplicarPontoPartida(proximoPonto);
+        });
+    }
+
+    /**
+     * Diálogo com um card grande por jogador (nome e faixa na cor do time). O marcado ganha um ✓;
+     * com "Não informar" no fim, a escolha dele chega como null.
+     */
+    private void EscolherJogador(String titulo, List<Jogador> jogadores, Jogador marcado, boolean comNaoInformar,
+                                 java.util.function.Consumer<Jogador> aoEscolher) {
         LinearLayout lista = new LinearLayout(requireContext());
         lista.setOrientation(LinearLayout.VERTICAL);
         int espaco = Math.round(8 * getResources().getDisplayMetrics().density);
@@ -526,41 +545,37 @@ public class JogoFragment extends BaseFragment {
         rolagem.addView(lista);
 
         AlertDialog dialogo = new AlertDialog.Builder(getContext())
-                .setTitle(timePermitido == 0
-                        ? getString(R.string.quem_pediu, getNomePedido(proximoPonto))
-                        : getString(R.string.quem_pediu_time, getNomePedido(proximoPonto), NomeDoTime(timePermitido)))
+                .setTitle(titulo)
                 .setView(rolagem)
                 .setNegativeButton(R.string.cancelar, null)
                 .create();
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-        for (Jogador jogador : jogadoresNaMesa) {
+        for (Jogador jogador : jogadores) {
             View card = inflater.inflate(R.layout.item_quem_pediu, lista, false);
-            ((TextView) card.findViewById(R.id.item_quem_pediu_nome)).setText(jogador.getNome());
+            boolean eMarcado = marcado != null && marcado.getJogadorID() == jogador.getJogadorID();
+            ((TextView) card.findViewById(R.id.item_quem_pediu_nome)).setText(eMarcado
+                    ? getString(R.string.pe_atual_nome, jogador.getNome()) : jogador.getNome());
             Time time = dbs.timeDAO().getTime(jogador.getTimeID());
             card.findViewById(R.id.item_quem_pediu_cor).setBackgroundColor(CorTimeUtil.getCor(requireContext(), time));
             card.setOnClickListener(v -> {
-                PedidoTruco pedido = new PedidoTruco();
-                pedido.setJogadorID(jogador.getJogadorID());
-                pedido.setTimeID(jogador.getTimeID());
-                pedido.setPontos(proximoPonto);
-                pedidosDaMao.add(pedido);
                 dialogo.dismiss();
-                AplicarPontoPartida(proximoPonto);
+                aoEscolher.accept(jogador);
             });
             lista.addView(card);
         }
-        View naoInformar = inflater.inflate(R.layout.item_quem_pediu, lista, false);
-        TextView textoNaoInformar = naoInformar.findViewById(R.id.item_quem_pediu_nome);
-        textoNaoInformar.setText(R.string.nao_informar);
-        textoNaoInformar.setTypeface(textoNaoInformar.getTypeface(), android.graphics.Typeface.ITALIC);
-        naoInformar.findViewById(R.id.item_quem_pediu_cor).setVisibility(View.GONE);
-        naoInformar.setOnClickListener(v -> {
-            dialogo.dismiss();
-            AplicarPontoPartida(proximoPonto);
-        });
-        lista.addView(naoInformar);
-
+        if (comNaoInformar) {
+            View naoInformar = inflater.inflate(R.layout.item_quem_pediu, lista, false);
+            TextView textoNaoInformar = naoInformar.findViewById(R.id.item_quem_pediu_nome);
+            textoNaoInformar.setText(R.string.nao_informar);
+            textoNaoInformar.setTypeface(textoNaoInformar.getTypeface(), android.graphics.Typeface.ITALIC);
+            naoInformar.findViewById(R.id.item_quem_pediu_cor).setVisibility(View.GONE);
+            naoInformar.setOnClickListener(v -> {
+                dialogo.dismiss();
+                aoEscolher.accept(null);
+            });
+            lista.addView(naoInformar);
+        }
         dialogo.show();
     }
 
@@ -842,52 +857,14 @@ public class JogoFragment extends BaseFragment {
         alertDialog.show();
     }
 
+    /** Troca o pé: cards dos jogadores na mesa, com o pé atual marcado. */
     private void SelecionarJogador() {
-
-        AlertDialog.Builder builderSingle = new AlertDialog.Builder(getContext());
-        //builderSingle.setIcon(R.drawable.ic_launcher);
-        builderSingle.setTitle(R.string.selecione_jogador);
-
-        List<Jogador> jogadores = dbs.jogadorDAO().getJogadoresNaPartida();
-
-        final ArrayAdapter<String> arrayAdapter = new ArrayAdapter<String>(getContext(), android.R.layout.select_dialog_singlechoice);
-        for (Jogador jogador : jogadores) {
-            arrayAdapter.add(jogador.getNome());
-        }
-
-
-        builderSingle.setNegativeButton(R.string.cancelar, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                dialog.dismiss();
-            }
-        });
-
-        builderSingle.setAdapter(arrayAdapter, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                String strName = arrayAdapter.getItem(which);
-                jogadorPe = jogadores.stream().filter(x -> x.getNome() == strName).findFirst().orElse(null);
-                if (jogadorPe != null) {
-//após trocar o pé, carrega os dados do novo pé selecionado
+        EscolherJogador(getString(R.string.selecione_jogador), dbs.jogadorDAO().getJogadoresNaPartida(), jogadorPe, false,
+                jogador -> {
+                    jogadorPe = jogador;
+                    //após trocar o pé, carrega os dados do novo pé selecionado
                     CarregarTela();
-//                    //troca o nome na tela
-//                    textJogadorPe.setText(jogadorPe.getNome());
-//
-//                    //troca o time do pé
-//                    Time time = dbs.timeDAO().getTime(jogadorPe.getTimeID());
-//                    if (time != null)
-//                        textTimePe.setText(time.getNome());
-//
-//                    //troca o jogador ativo na partida atual
-//                    if (partida != null)
-//                        partida.setJogadorID(jogadorPe.getJogadorID());
-
-
-                }
-            }
-        });
-        builderSingle.show();
+                });
     }
 
     private void FindNextJogador() {

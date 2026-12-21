@@ -104,6 +104,7 @@
     <string name="marcar_correu">Marcar quando correm do truco</string>
     <string name="marcar_correu_resumo">Mostra o botão Correu: a mão vai para quem pediu, com o valor anterior</string>
     <string name="correu">Correu</string>
+    <string name="pe_atual_nome">%1$s ✓</string>
     <string name="correu_titulo">%1$s correu do %2$s?</string>
     <string name="regra_mao_de_onze">Regra da mão de 11</string>
     <string name="regra_mao_de_onze_resumo">Mão de 11 vale 3 e quem está com 11 pode correr (o outro ganha 1); no 11 a 11 vale 1. Sem truco nas duas.</string>
