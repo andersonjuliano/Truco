@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- jogadores mostrados: mesma escolha no Ranking, nas Conquistas e na Retrospectiva -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/botao_jogadores_visiveis"
+    style="@style/Widget.MaterialComponents.Button.OutlinedButton.Icon"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="12dp"
+    android:textAllCaps="false"
+    android:textColor="?android:attr/textColorPrimary"
+    app:icon="@drawable/baseline_groups_24"
+    app:iconTint="?android:attr/textColorPrimary"
+    tools:text="Jogadores: ativos" />

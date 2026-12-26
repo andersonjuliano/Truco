@@ -16,6 +16,9 @@
             android:orientation="vertical"
             android:paddingBottom="88dp">
 
+            <!-- jogadores mostrados (a escolha vale para as três telas) -->
+            <include layout="@layout/botao_jogadores_visiveis" />
+
             <!-- anos com partidas (criados no código) -->
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/retro_anos"

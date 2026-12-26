@@ -7,6 +7,9 @@
     android:orientation="vertical"
     tools:context=".ui.RankingFragment">
 
+    <!-- jogadores mostrados (a escolha vale para as três telas) -->
+    <include layout="@layout/botao_jogadores_visiveis" />
+
     <!-- critérios: chips quebram para a linha de baixo quando não cabem -->
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/ranking_criterio"

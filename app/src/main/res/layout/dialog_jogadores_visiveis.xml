@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="12dp">
+
+        <RadioGroup
+            android:id="@+id/jogadores_visiveis_opcoes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/jogadores_visiveis_opcao_todos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/jogadores_todos"
+                android:textSize="18sp" />
+
+            <RadioButton
+                android:id="@+id/jogadores_visiveis_opcao_ativos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/jogadores_ativos"
+                android:textSize="18sp" />
+
+            <RadioButton
+                android:id="@+id/jogadores_visiveis_opcao_escolher"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/jogadores_escolher"
+                android:textSize="18sp" />
+        </RadioGroup>
+
+        <!-- um item por jogador (criados no código) -->
+        <LinearLayout
+            android:id="@+id/jogadores_visiveis_lista"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="32dp"
+            android:paddingEnd="0dp"
+            android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

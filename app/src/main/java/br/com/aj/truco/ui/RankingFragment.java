@@ -44,6 +44,7 @@ import br.com.aj.truco.classe.PedidoTrucoResumo;
 import br.com.aj.truco.classe.RankingJogador;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.util.BaseFragment;
+import br.com.aj.truco.util.JogadoresVisiveisUtil;
 import br.com.aj.truco.util.PeriodoUtil;
 import br.com.aj.truco.util.RankingUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
@@ -84,6 +85,7 @@ public class RankingFragment extends BaseFragment {
             carregar();
         });
 
+        JogadoresVisiveisUtil.ligarBotao(root.findViewById(R.id.botao_jogadores_visiveis), dbs, this::carregar);
         carregar();
 
         return root;
@@ -169,6 +171,7 @@ public class RankingFragment extends BaseFragment {
             ranking = calculo.quedas();
         }
 
+        ranking = JogadoresVisiveisUtil.filtrar(ranking, JogadoresVisiveisUtil.visiveis(requireContext(), dbs));
         RankingUtil.ordenar(ranking);
         textResumo.setText(resumo);
         textResumo.setVisibility(resumo != null ? View.VISIBLE : View.GONE);

@@ -237,6 +237,7 @@
     <string name="recorde_partida">📈 Mais quedas numa partida</string>
     <string name="recorde_virada">🔄 Maior virada</string>
     <string name="recorde_virada_valor">%1$s, de %2$d x %3$d para 12 x %4$d · pé: %5$s · %6$s</string>
+    <string name="recorde_virada_valor_sem_pe">%1$s, de %2$d x %3$d para 12 x %4$d · %5$s</string>
     <string name="recorde_rapida">⚡ Queda mais rápida</string>
     <string name="recorde_longa">🐢 Queda mais longa</string>
     <string name="recorde_partida_longa">⏳ Partida mais longa</string>
@@ -438,6 +439,11 @@
     <string name="confirmar_mesa">Confirmar mesa</string>
     <string name="jogadores_ativos">Ativos</string>
     <string name="jogadores_todos">Todos</string>
+    <string name="jogadores_escolher">Escolher</string>
+    <string name="jogadores_visiveis_titulo">Jogadores mostrados</string>
+    <string name="jogadores_visiveis_todos">Jogadores: todos</string>
+    <string name="jogadores_visiveis_ativos">Jogadores: ativos</string>
+    <string name="jogadores_visiveis_escolhidos">Jogadores: %1$d de %2$d</string>
     <string name="novo_jogador">Novo jogador</string>
     <string name="novo_time">Novo time</string>
     <string name="grafico_pedidos">Pedidos</string>

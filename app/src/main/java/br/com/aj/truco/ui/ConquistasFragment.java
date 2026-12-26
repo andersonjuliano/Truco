@@ -16,6 +16,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import br.com.aj.truco.R;
 import br.com.aj.truco.classe.Corrida;
@@ -31,6 +32,7 @@ import br.com.aj.truco.util.CompartilharUtil;
 import br.com.aj.truco.util.ConquistasUtil;
 import br.com.aj.truco.util.CorTimeUtil;
 import br.com.aj.truco.util.DestaquesUtil;
+import br.com.aj.truco.util.JogadoresVisiveisUtil;
 import br.com.aj.truco.util.PartidaUtil;
 import br.com.aj.truco.util.RankingUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
@@ -59,7 +61,7 @@ public class ConquistasFragment extends BaseFragment {
                 quedas, times, desvantagem);
         selos = colecaoDeSelos(maos, desvantagem);
 
-        binding.conquistasFiltro.setOnCheckedStateChangeListener((group, ids) -> carregar());
+        JogadoresVisiveisUtil.ligarBotao(binding.getRoot().findViewById(R.id.botao_jogadores_visiveis), dbs, this::carregar);
         binding.conquistasCompartilhar.setOnClickListener(v ->
                 CompartilharUtil.compartilharImagem(requireActivity(), binding.conquistasConteudo));
         carregar();
@@ -101,13 +103,13 @@ public class ConquistasFragment extends BaseFragment {
         return colecao;
     }
 
-    /** Um card por jogador (ativos ou todos), com mais medalhas primeiro. */
+    /** Um card por jogador (só os mostrados), com mais medalhas primeiro. */
     private void carregar() {
-        List<Jogador> jogadores = binding.conquistasFiltroAtivos.isChecked()
-                ? dbs.jogadorDAO().getAllAtivosOrdem()
-                : dbs.jogadorDAO().getAllOrdem();
+        Set<Long> visiveis = JogadoresVisiveisUtil.visiveis(requireContext(), dbs);
         List<ConquistasUtil.Conquistas> lista = new ArrayList<>();
-        for (Jogador j : jogadores) {
+        for (Jogador j : dbs.jogadorDAO().getAllOrdem()) {
+            if (!JogadoresVisiveisUtil.mostrar(visiveis, j.getJogadorID()))
+                continue;
             ConquistasUtil.Conquistas c = ConquistasUtil.montar(j.getJogadorID(), valores.get(j.getJogadorID()),
                     selos.get(j.getJogadorID()));
             if (!c.vazia())

@@ -4,6 +4,8 @@ package br.com.aj.truco.classe;
 public class RankingJogador {
 
     public long JogadorID;
+    //segundo jogador da dupla; 0 = não é dupla
+    public long Jogador2ID;
     public String Nome;
     public Time Time;
     //valor usado na ordenação e exibido (saldo ou percentual)

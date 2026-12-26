@@ -137,6 +137,7 @@ public class RankingUtil {
         for (DuplaResumo d : duplas) {
             RankingJogador r = new RankingJogador();
             r.JogadorID = d.Jogador1ID;
+            r.Jogador2ID = d.Jogador2ID;
             r.Nome = context.getString(R.string.ranking_dupla_nome, nomeJogador(d.Jogador1ID), nomeJogador(d.Jogador2ID));
             //cor só na partida atual: no histórico a dupla pode ter jogado por times diferentes
             r.Time = partidaAtualID > 0 && d.TimeID > 0 ? dbs.timeDAO().getTime(d.TimeID) : null;

@@ -22,6 +22,7 @@ import androidx.preference.SwitchPreferenceCompat;
 import br.com.aj.truco.BaseActivity;
 import br.com.aj.truco.R;
 import br.com.aj.truco.util.BackupUtil;
+import br.com.aj.truco.util.JogadoresVisiveisUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
 public class SettingsActivity extends BaseActivity {
@@ -169,6 +170,7 @@ public class SettingsActivity extends BaseActivity {
                     .setNegativeButton(R.string.cancelar, null)
                     .setPositiveButton(R.string.apagar, (dialog, which) -> {
                         BackupUtil.apagarTudo(requireContext());
+                        JogadoresVisiveisUtil.limpar(requireContext());
                         Toast.makeText(requireContext(), R.string.dados_apagados, Toast.LENGTH_LONG).show();
                         //recomeça do zero: o app abre de novo e oferece o exemplo
                         BackupUtil.reiniciarApp(requireActivity());

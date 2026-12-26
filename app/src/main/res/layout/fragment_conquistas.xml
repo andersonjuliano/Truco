@@ -16,30 +16,8 @@
             android:orientation="vertical"
             android:paddingBottom="88dp">
 
-            <!-- quais jogadores mostrar: só os ativos ou todos -->
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/conquistas_filtro"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="12dp"
-                app:checkedChip="@id/conquistas_filtro_ativos"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/conquistas_filtro_ativos"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/jogadores_ativos" />
-
-                <com.google.android.material.chip.Chip
-                    android:id="@+id/conquistas_filtro_todos"
-                    style="@style/Widget.MaterialComponents.Chip.Choice"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/jogadores_todos" />
-            </com.google.android.material.chip.ChipGroup>
+            <!-- jogadores mostrados (a escolha vale para as três telas) -->
+            <include layout="@layout/botao_jogadores_visiveis" />
 
             <TextView
                 android:id="@+id/conquistas_dica"

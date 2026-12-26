@@ -30,6 +30,9 @@ public class SharedPreferencesUtil {
     //última escolha do Ranking (gravada como texto, não como id do botão)
     public static final String KEY_RANKING_CRITERIO = "KEY_RANKING_CRITERIO";
     public static final String KEY_RANKING_PERIODO = "KEY_RANKING_PERIODO";
+    //jogadores mostrados no Ranking, Conquistas e Retrospectiva: opção e ids marcados em Escolher
+    public static final String KEY_JOGADORES_MODO = "KEY_JOGADORES_MODO";
+    public static final String KEY_JOGADORES_VISIVEIS = "KEY_JOGADORES_VISIVEIS";
     public static final String ESTILO_PLACAR_PREENCHIDO = "preenchido";
     public static final String ESTILO_PLACAR_BORDA = "borda";
     //narração do placar (ListPreference)

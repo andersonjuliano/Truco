@@ -35,6 +35,7 @@ import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.databinding.FragmentRetrospectivaBinding;
 import br.com.aj.truco.util.BaseFragment;
 import br.com.aj.truco.util.CompartilharUtil;
+import br.com.aj.truco.util.JogadoresVisiveisUtil;
 import br.com.aj.truco.util.RankingUtil;
 import br.com.aj.truco.util.RecordesUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
@@ -45,6 +46,8 @@ public class RetrospectivaFragment extends BaseFragment {
 
     private FragmentRetrospectivaBinding binding;
     private AppRoomDatabase dbs;
+    //jogadores mostrados; null = todos
+    private Set<Long> visiveis;
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
@@ -56,6 +59,7 @@ public class RetrospectivaFragment extends BaseFragment {
             binding.retroAviso.setVisibility(View.VISIBLE);
             binding.retroConteudo.setVisibility(View.GONE);
             binding.retroCompartilhar.setVisibility(View.GONE);
+            binding.getRoot().findViewById(R.id.botao_jogadores_visiveis).setVisibility(View.GONE);
             return binding.getRoot();
         }
 
@@ -78,6 +82,7 @@ public class RetrospectivaFragment extends BaseFragment {
         binding.retroCompartilhar.setOnClickListener(v ->
                 CompartilharUtil.compartilharImagem(requireActivity(), binding.retroConteudo));
 
+        JogadoresVisiveisUtil.ligarBotao(binding.getRoot().findViewById(R.id.botao_jogadores_visiveis), dbs, this::carregar);
         carregar();
         return binding.getRoot();
     }
@@ -87,6 +92,7 @@ public class RetrospectivaFragment extends BaseFragment {
         if (chip == null)
             return;
         int ano = (int) chip.getTag();
+        visiveis = JogadoresVisiveisUtil.visiveis(requireContext(), dbs);
 
         Calendar inicio = Calendar.getInstance();
         inicio.clear();
@@ -151,9 +157,13 @@ public class RetrospectivaFragment extends BaseFragment {
         if (maior != null) {
             Partida partida = dbs.partidaDAO().getPartida(maior.PartidaID);
             String data = partida == null ? "" : DateFormat.getDateFormat(requireContext()).format(new Date(partida.getDataPartida()));
-            adicionar(R.string.retro_maior_virada, getString(R.string.recorde_virada_valor, nomeTime(maior.TimeVencedorID),
-                    maior.vencedorNaDesvantagem, maior.perdedorNaDesvantagem, maior.perdedorFinal,
-                    calculo.nomeJogador(maior.PeID), data));
+            String time = nomeTime(maior.TimeVencedorID);
+            //pé fora dos jogadores mostrados: a virada aparece sem o nome dele
+            adicionar(R.string.retro_maior_virada, JogadoresVisiveisUtil.mostrar(visiveis, maior.PeID)
+                    ? getString(R.string.recorde_virada_valor, time, maior.vencedorNaDesvantagem,
+                    maior.perdedorNaDesvantagem, maior.perdedorFinal, calculo.nomeJogador(maior.PeID), data)
+                    : getString(R.string.recorde_virada_valor_sem_pe, time, maior.vencedorNaDesvantagem,
+                    maior.perdedorNaDesvantagem, maior.perdedorFinal, data));
         }
     }
 
@@ -223,10 +233,11 @@ public class RetrospectivaFragment extends BaseFragment {
     }
 
     /**
-     * O primeiro colocado (pela ordem do Ranking ou pelo critério dado), com os empatados:
+     * O primeiro colocado entre os jogadores mostrados (pela ordem do Ranking ou pelo critério dado), com os empatados:
      * "Juliano e Eder · +12 · 30 ganhas · 18 perdidas".
      */
-    private String melhores(List<RankingJogador> lista, Comparator<RankingJogador> criterio) {
+    private String melhores(List<RankingJogador> todos, Comparator<RankingJogador> criterio) {
+        List<RankingJogador> lista = JogadoresVisiveisUtil.filtrar(todos, visiveis);
         if (lista.isEmpty())
             return null;
         Comparator<RankingJogador> ordem = criterio != null
