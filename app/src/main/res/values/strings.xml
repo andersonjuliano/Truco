@@ -505,6 +505,8 @@
     <string name="nove">Nove</string>
     <string name="doze">Doze</string>
     <string name="quem_pediu">Quem pediu %1$s?</string>
+    <string name="pedido_de">%1$s: %2$s</string>
+    <string name="pedido_desfeito">%1$s desfeito</string>
     <string name="quem_pediu_time">Quem pediu %1$s? (%2$s)</string>
     <string name="nao_informar">Não informar</string>
     <string name="pedidos_titulo">Trucada (ganhou/perdeu)</string>

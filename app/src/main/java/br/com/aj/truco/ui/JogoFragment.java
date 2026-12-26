@@ -85,9 +85,9 @@ public class JogoFragment extends BaseFragment {
     //visual do Correu sem cor de time (borda e texto na cor do tema), para voltar a ele
     private ColorStateList correuTexto, correuBorda, correuFundo;
     private int correuLarguraBorda;
-    private TextView textPlacar1, textPlacar2, textPartidas1, textPartidas2, textJogadorPe, textTime1Nome, textTime2Nome, textPontosPartida, textTimePe;
+    private TextView textPlacar1, textPlacar2, textPartidas1, textPartidas2, textJogadorPe, textTime1Nome, textTime2Nome, textPontosPartida, textTimePe, textQuemPediu;
     //cores originais, usadas quando o time não tem cor
-    private ColorStateList corTextoPadraoTimePe, corTextoPadraoTime1, corTextoPadraoTime2, corPadraoBotaoTime1, corPadraoBotaoTime2;
+    private ColorStateList corTextoPadraoQuemPediu, corTextoPadraoTimePe, corTextoPadraoTime1, corTextoPadraoTime2, corPadraoBotaoTime1, corPadraoBotaoTime2;
 
 
     public View onCreateView(@NonNull LayoutInflater inflater,
@@ -117,6 +117,8 @@ public class JogoFragment extends BaseFragment {
             textTime2Nome = root.findViewById(R.id.text_time2_nome);
             textPontosPartida = root.findViewById(R.id.text_pontosPartida);
             textTimePe = root.findViewById(R.id.text_time_pe);
+            textQuemPediu = root.findViewById(R.id.text_quem_pediu);
+            corTextoPadraoQuemPediu = textQuemPediu.getTextColors();
 
             corTextoPadraoTimePe = textTimePe.getTextColors();
             corTextoPadraoTime1 = textTime1Nome.getTextColors();
@@ -141,6 +143,7 @@ public class JogoFragment extends BaseFragment {
         textPartidas2.setOnLongClickListener(txtVitoria2LongClick);
 
         textJogadorPe.setOnLongClickListener(textJogadorPeLongClick);
+        textQuemPediu.setOnClickListener(v -> TrocarQuemPediu());
 
         TooltipCompat.setTooltipText(buttonVitoriaTime1, getContext().getString(R.string.vitoria_time_1));
 
@@ -439,7 +442,68 @@ public class JogoFragment extends BaseFragment {
         return ultimo;
     }
 
+    /** Pedido que deu o valor atual da mão; null se não há pedido ou foi "Não informar". */
+    private PedidoTruco PedidoAtual() {
+        if (partida == null || pedidosDaMao.isEmpty())
+            return null;
+        PedidoTruco ultimo = pedidosDaMao.get(pedidosDaMao.size() - 1);
+        return ultimo.getPontos() == PontoPartida ? ultimo : null;
+    }
+
+    /** Há truco, seis, nove ou doze em andamento (o valor da mão de 11 não é um pedido). */
+    private boolean TemPedidoAtivo() {
+        return PontoPartida > 1 && EstadoOnze() == MAO_NORMAL;
+    }
+
+    /** Desfaz só o último pedido da mão: volta ao valor anterior (nada foi gravado no banco ainda). */
+    private void DesfazerPedido() {
+        String nomePedido = getNomePedido(PontoPartida);
+        PedidoTruco pedido = PedidoAtual();
+        if (pedido != null)
+            pedidosDaMao.remove(pedido);
+        AplicarPontoPartida(PontoAnterior(PontoPartida));
+        Toast.makeText(getContext(), getString(R.string.pedido_desfeito, nomePedido), Toast.LENGTH_SHORT).show();
+    }
+
+    /** Lembrete de quem pediu ("Truco: Nelson"), na cor do time; some sem pedido ou sem jogador. */
+    private void AtualizarQuemPediu() {
+        if (textQuemPediu == null)
+            return;
+        PedidoTruco pedido = PedidoAtual();
+        Jogador jogador = pedido == null ? null : dbs.jogadorDAO().getJogador(pedido.getJogadorID());
+        textQuemPediu.setVisibility(jogador != null ? View.VISIBLE : View.GONE);
+        if (jogador == null)
+            return;
+        textQuemPediu.setText(getString(R.string.pedido_de, getNomePedido(pedido.getPontos()), jogador.getNome()));
+        CorTimeUtil.aplicarEtiqueta(textQuemPediu,
+                CorTimeUtil.getCor(requireContext(), dbs.timeDAO().getTime(pedido.getTimeID())), corTextoPadraoQuemPediu);
+    }
+
+    /** Corrige quem fez o pedido atual, sem mudar o valor da mão. */
+    private void TrocarQuemPediu() {
+        PedidoTruco pedido = PedidoAtual();
+        if (pedido == null)
+            return;
+        //quem podia pedir este valor: a alternância olha só os pedidos anteriores
+        pedidosDaMao.remove(pedido);
+        long timePermitido = TimeQuePodePedir(pedido.getPontos());
+        pedidosDaMao.add(pedido);
+
+        EscolherJogador(TituloQuemPediu(pedido.getPontos(), timePermitido), JogadoresQuePodemPedir(timePermitido),
+                dbs.jogadorDAO().getJogador(pedido.getJogadorID()), true, jogador -> {
+                    if (jogador == null)
+                        pedidosDaMao.remove(pedido);
+                    else {
+                        pedido.setJogadorID(jogador.getJogadorID());
+                        pedido.setTimeID(jogador.getTimeID());
+                    }
+                    AtualizarCorreu();
+                });
+    }
+
+    /** Atualiza o que depende do pedido da mão: o lembrete de quem pediu e o botão Correu. */
     private void AtualizarCorreu() {
+        AtualizarQuemPediu();
         if (buttonCorreu == null)
             return;
         boolean maoDeOnze = EstadoOnze() == MAO_DE_ONZE;
@@ -511,15 +575,7 @@ public class JogoFragment extends BaseFragment {
 
         //os pedidos alternam de time: só aparece quem pode pedir este valor
         long timePermitido = TimeQuePodePedir(proximoPonto);
-        final List<Jogador> jogadoresNaMesa = new ArrayList<>();
-        for (Jogador jogador : dbs.jogadorDAO().getJogadoresNaPartida())
-            if (timePermitido == 0 || jogador.getTimeID() == timePermitido)
-                jogadoresNaMesa.add(jogador);
-
-        String titulo = timePermitido == 0
-                ? getString(R.string.quem_pediu, getNomePedido(proximoPonto))
-                : getString(R.string.quem_pediu_time, getNomePedido(proximoPonto), NomeDoTime(timePermitido));
-        EscolherJogador(titulo, jogadoresNaMesa, null, true, jogador -> {
+        EscolherJogador(TituloQuemPediu(proximoPonto, timePermitido), JogadoresQuePodemPedir(timePermitido), null, true, jogador -> {
             if (jogador != null) {
                 PedidoTruco pedido = new PedidoTruco();
                 pedido.setJogadorID(jogador.getJogadorID());
@@ -529,6 +585,21 @@ public class JogoFragment extends BaseFragment {
             }
             AplicarPontoPartida(proximoPonto);
         });
+    }
+
+    /** Jogadores na mesa do time que pode pedir (0 = os dois times). */
+    private List<Jogador> JogadoresQuePodemPedir(long timePermitido) {
+        List<Jogador> jogadores = new ArrayList<>();
+        for (Jogador jogador : dbs.jogadorDAO().getJogadoresNaPartida())
+            if (timePermitido == 0 || jogador.getTimeID() == timePermitido)
+                jogadores.add(jogador);
+        return jogadores;
+    }
+
+    private String TituloQuemPediu(int ponto, long timePermitido) {
+        return timePermitido == 0
+                ? getString(R.string.quem_pediu, getNomePedido(ponto))
+                : getString(R.string.quem_pediu_time, getNomePedido(ponto), NomeDoTime(timePermitido));
     }
 
     /**
@@ -668,6 +739,12 @@ public class JogoFragment extends BaseFragment {
         public void onClick(View view) {
 
             try {
+
+                //com um pedido em andamento, desfaz só ele; a mão anterior fica para o próximo toque
+                if (TemPedidoAtivo()) {
+                    DesfazerPedido();
+                    return;
+                }
 
                 //mostra exatamente o que será desfeito
                 PartidaJogada ultima = dbs.partidaJogadaDAO().getLast(partidaID);
