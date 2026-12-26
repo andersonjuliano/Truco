@@ -281,6 +281,22 @@ public class DestaquesUtilTest {
     }
 
     @Test
+    public void coracaoDeLeao_contaPedidoNaoAceito() {
+        PedidoTrucoResumo corridos = pedidos(1, 0, 0);    //um 9 e um 12, e correram dos dois
+        corridos.Nove = 1;
+        corridos.NoveGanhos = 1;
+        corridos.Doze = 1;
+        corridos.DozeGanhos = 1;
+        corridos.Corridas = 2;
+        PedidoTrucoResumo aceito = pedidos(2, 0, 0);
+        aceito.Nove = 1;
+        aceito.NoveGanhos = 1;
+        DestaquesUtil d = DestaquesUtil.calcular(null, Arrays.asList(aceito, corridos), false);
+        assertSame(corridos, d.coracaoDeLeao);
+        assertEquals(2, d.coracaoDeLeaoPedidos);
+    }
+
+    @Test
     public void coracaoDeLeao_maisPedidosDe9Ou12EDesempatePorGanhos() {
         PedidoTrucoResumo a = pedidos(1, 5, 5);
         a.Nove = 2;

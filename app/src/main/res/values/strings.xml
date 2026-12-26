@@ -296,7 +296,7 @@
     <string name="destaque_mao_de_vaca">Mão de Vaca</string>
     <string name="destaque_mao_de_vaca_exp">ganhou dando as cartas pedindo menos truco que a média: vence na quietude, de ponto em ponto.</string>
     <string name="destaque_coracao_de_leao">Coração de Leão</string>
-    <string name="destaque_coracao_de_leao_exp">quem mais pediu 9 ou 12.</string>
+    <string name="destaque_coracao_de_leao_exp">quem mais pediu 9 ou 12, aceitos ou não: o que vale é a coragem de pedir.</string>
     <string name="destaque_rei_do_11">Rei do 11</string>
     <string name="destaque_rei_do_11_exp">quem mais fechou quedas dando as cartas com 11 na mesa.</string>
     <string name="destaque_carrasco">Carrasco</string>
