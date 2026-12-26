@@ -57,8 +57,6 @@ public class MainActivity extends AppCompatActivity {
 
         dbs = AppRoomDatabase.getDatabase(getBaseContext());
 
-        SharedPreferencesUtil.aplicarTema(getBaseContext());
-
         br.com.aj.truco.databinding.ActivityMainBinding objBinding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(objBinding.getRoot());
 

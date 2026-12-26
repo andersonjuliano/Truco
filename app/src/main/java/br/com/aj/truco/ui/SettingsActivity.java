@@ -28,6 +28,7 @@ import br.com.aj.truco.classe.PartidaJogada;
 import br.com.aj.truco.dao.AppRoomDatabase;
 import br.com.aj.truco.util.BackupUtil;
 import br.com.aj.truco.util.JogadoresVisiveisUtil;
+import br.com.aj.truco.util.RegistroErrosUtil;
 import br.com.aj.truco.util.ReparoUtil;
 import br.com.aj.truco.util.SharedPreferencesUtil;
 
@@ -37,6 +38,7 @@ public class SettingsActivity extends BaseActivity {
     private static final String KEY_PASTA_BACKUP_ESCOLHER = "KEY_PASTA_BACKUP_ESCOLHER";
     private static final String KEY_IMPORTAR = "KEY_IMPORTAR";
     private static final String KEY_REPARAR_HISTORICO = "KEY_REPARAR_HISTORICO";
+    private static final String KEY_REGISTRO_ERROS = "KEY_REGISTRO_ERROS";
     private static final String KEY_APAGAR_TUDO = "KEY_APAGAR_TUDO";
 
     @Override
@@ -145,6 +147,7 @@ public class SettingsActivity extends BaseActivity {
             aoTocar(KEY_IMPORTAR, () -> importarLauncher.launch(BackupUtil.intentImportar()));
             aoTocar(KEY_REPARAR_HISTORICO, this::confirmarReparo);
             aoTocar(KEY_APAGAR_TUDO, this::confirmarApagarTudo);
+            aoTocar(KEY_REGISTRO_ERROS, this::mostrarRegistroErros);
             aoTocar(KEY_PASTA_BACKUP_ESCOLHER, () -> pastaLauncher.launch(null));
 
             //ligar o backup automático sem pasta: escolhe a pasta primeiro (cancelar deixa desligado)
@@ -166,6 +169,26 @@ public class SettingsActivity extends BaseActivity {
                     acao.run();
                     return true;
                 });
+        }
+
+        /** Últimos erros do app, para compartilhar ou limpar. */
+        private void mostrarRegistroErros() {
+            String texto = RegistroErrosUtil.montarTexto(requireContext());
+            android.app.AlertDialog.Builder dialogo = new android.app.AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.registro_erros)
+                    .setMessage(texto == null ? getString(R.string.registro_erros_vazio) : texto)
+                    .setNegativeButton(R.string.fechar, null);
+            if (texto != null)
+                dialogo.setPositiveButton(R.string.registro_erros_compartilhar, (dialog, which) -> {
+                    Intent envio = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto);
+                    startActivity(Intent.createChooser(envio, getString(R.string.registro_erros)));
+                });
+            if (!RegistroErrosUtil.lerErros(requireContext()).isEmpty())
+                dialogo.setNeutralButton(R.string.registro_erros_limpar, (dialog, which) -> {
+                    RegistroErrosUtil.limpar(requireContext());
+                    Toast.makeText(requireContext(), R.string.registro_erros_limpo, Toast.LENGTH_SHORT).show();
+                });
+            dialogo.show();
         }
 
         /** Mostra as mãos que podem ser recriadas e só grava se o usuário confirmar. */

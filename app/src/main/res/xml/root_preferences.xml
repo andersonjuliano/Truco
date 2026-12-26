@@ -163,4 +163,13 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory app:title="@string/diagnostico_header">
+
+        <Preference
+            app:key="KEY_REGISTRO_ERROS"
+            app:summary="@string/registro_erros_resumo"
+            app:title="@string/registro_erros" />
+
+    </PreferenceCategory>
+
 </PreferenceScreen>

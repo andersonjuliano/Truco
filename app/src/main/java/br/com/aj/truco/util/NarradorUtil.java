@@ -19,14 +19,19 @@ public class NarradorUtil {
     private static boolean avisouSemVoz = false;   //avisa só uma vez por abertura do app
 
     private final Context context;
-    private TextToSpeech tts;
-    private boolean pronto = false;
+    private volatile TextToSpeech tts;
+    private volatile boolean pronto = false;
+    private volatile boolean encerrado = false;
 
     public NarradorUtil(Context context) {
         this.context = context.getApplicationContext();
         tts = new TextToSpeech(this.context, status -> {
-            if (status == TextToSpeech.SUCCESS) {
-                int resultado = tts.setLanguage(new Locale("pt", "BR"));
+            //a voz pode responder depois que a tela foi fechada: não há mais o que preparar
+            TextToSpeech atual = tts;
+            if (encerrado)
+                return;
+            if (status == TextToSpeech.SUCCESS && atual != null) {
+                int resultado = atual.setLanguage(new Locale("pt", "BR"));
                 pronto = resultado != TextToSpeech.LANG_MISSING_DATA && resultado != TextToSpeech.LANG_NOT_SUPPORTED;
             }
             if (!pronto)
@@ -43,6 +48,7 @@ public class NarradorUtil {
     }
 
     public void encerrar() {
+        encerrado = true;
         if (tts != null) {
             tts.stop();
             tts.shutdown();
