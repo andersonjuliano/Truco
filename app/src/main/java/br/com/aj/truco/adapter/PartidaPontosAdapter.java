@@ -75,7 +75,8 @@ public class PartidaPontosAdapter extends GenericAdapter<PartidaPontos, PartidaP
         holder.viewTime2Pontos.setText(String.valueOf(partidaPontos.PontosTime2));
         holder.viewTime2Partidas.setText(String.valueOf(partidaPontos.VitoriasTime2));
 
-        holder.viewJogadorNome.setText(String.valueOf(partidaPontos.JogadorNome));
+        holder.viewJogadorNome.setText(partidaPontos.JogadorNome != null
+                ? partidaPontos.JogadorNome : mcontext.getString(R.string.jogador_excluido));
         holder.viewJogadorPontos.setText(String.valueOf(partidaPontos.JogadorPontos));
         holder.viewJogadorPartidas.setText(String.valueOf(partidaPontos.JogadorPartidas));
 

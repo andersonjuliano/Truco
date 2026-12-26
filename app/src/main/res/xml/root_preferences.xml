@@ -152,6 +152,11 @@
             app:useSimpleSummaryProvider="true" />
 
         <Preference
+            app:key="KEY_REPARAR_HISTORICO"
+            app:summary="@string/reparar_historico_resumo"
+            app:title="@string/reparar_historico" />
+
+        <Preference
             app:key="KEY_APAGAR_TUDO"
             app:summary="@string/apagar_tudo_resumo"
             app:title="@string/apagar_tudo" />

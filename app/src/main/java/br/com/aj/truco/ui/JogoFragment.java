@@ -802,6 +802,9 @@ public class JogoFragment extends BaseFragment {
                                     });
 
                                     jogadorPe = dbs.jogadorDAO().getJogador(partidaJogada.getJogadorID());
+                                    //o pé da mão foi excluído do cadastro: volta para o primeiro da mesa
+                                    if (jogadorPe == null)
+                                        jogadorPe = dbs.jogadorDAO().getFirstJogador();
                                     CarregarTela();
 
 

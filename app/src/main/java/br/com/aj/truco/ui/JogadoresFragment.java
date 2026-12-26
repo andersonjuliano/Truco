@@ -126,11 +126,11 @@ public class JogadoresFragment extends Fragment {
 
     public void deletar() {
 
+        //quem já jogou sai só do cadastro: apagar as mãos dele quebraria as quedas das partidas
+        boolean temHistorico = dbs.jogadorDAO().temHistorico(jogadorNovo.getJogadorID());
         dbs.jogadorDAO().delete(jogadorNovo);
-        dbs.partidaJogadorDAO().deleteByJogador(jogadorNovo.getJogadorID());
-        dbs.partidaJogadaDAO().deleteByJogador(jogadorNovo.getJogadorID());
-        dbs.partidaJogadaJogadorDAO().deleteByJogador(jogadorNovo.getJogadorID());
-        dbs.pedidoTrucoDAO().deleteByJogador(jogadorNovo.getJogadorID());
+        if (!temHistorico)
+            dbs.partidaJogadorDAO().deleteByJogador(jogadorNovo.getJogadorID());
 
         carregar();
         jogadorNovo = new Jogador();
@@ -316,11 +316,11 @@ public class JogadoresFragment extends Fragment {
         public void onClick(View v) {
             if (jogadorNovo != null) {
 
-                long jogadas = dbs.partidaJogadaDAO().getCountByJogador(jogadorNovo.getJogadorID());
+                boolean temHistorico = dbs.jogadorDAO().temHistorico(jogadorNovo.getJogadorID());
 
 
                 new android.app.AlertDialog.Builder(getContext())
-                        .setMessage(getString(jogadas > 0 ? R.string.msg_dialog_exclusao_jogador_registro : R.string.msg_dialog_exclusao_jogador))
+                        .setMessage(getString(temHistorico ? R.string.msg_dialog_exclusao_jogador_registro : R.string.msg_dialog_exclusao_jogador))
                         .setCancelable(false)
                         .setNegativeButton(R.string.cancelar, null)
                         .setPositiveButton(R.string.ok, new DialogInterface.OnClickListener() {

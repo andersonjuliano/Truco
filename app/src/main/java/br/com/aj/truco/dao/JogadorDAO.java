@@ -52,6 +52,13 @@ public interface JogadorDAO {
     @Query("SELECT * FROM Jogador WHERE JogadorID in (SELECT JogadorID FROM PartidaJogada WHERE PartidaID = :partidaID AND TimeID = :timeID)")
     List<Jogador> getJogadoresByPartidaTime(long partidaID, long timeID);
 
+    //já foi pé, esteve na mesa de alguma mão, pediu truco ou tem quedas contadas
+    @Query("SELECT EXISTS (SELECT 1 FROM PartidaJogada WHERE JogadorID = :jogadorID) " +
+            " OR EXISTS (SELECT 1 FROM PartidaJogadaJogador WHERE JogadorID = :jogadorID) " +
+            " OR EXISTS (SELECT 1 FROM PedidoTruco WHERE JogadorID = :jogadorID) " +
+            " OR EXISTS (SELECT 1 FROM PartidaJogador WHERE JogadorID = :jogadorID AND QuedasGanhas + QuedasPerdidas > 0)")
+    boolean temHistorico(long jogadorID);
+
     @Query("SELECT MAX(Ordem) FROM Jogador")
     int getMaxOrdem();
 

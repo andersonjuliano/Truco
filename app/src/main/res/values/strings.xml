@@ -87,6 +87,14 @@
     <string name="backup_header">Backup e dados</string>
     <string name="backup_exportar_resumo">Salva uma cópia de todos os dados num arquivo.</string>
     <string name="backup_importar_resumo">Substitui os dados atuais pelos de um arquivo de backup.</string>
+    <string name="reparar_historico">Reparar histórico</string>
+    <string name="reparar_historico_resumo">Recria as mãos que sumiram ao excluir um jogador.</string>
+    <string name="reparar_historico_nada">Nenhuma mão faltando: o histórico está completo.</string>
+    <string name="reparar_historico_confirmar">Mãos que podem ser recriadas pelo placar das vizinhas:\n\n%1$s\n\nO pé delas aparece como \"Jogador excluído\". Nenhuma mão existente é alterada.</string>
+    <string name="reparar_historico_partida">Partida %1$d (%2$s): %3$s</string>
+    <string name="reparar_historico_sem_solucao">Falhas que não dá para deduzir (ficam como estão): %1$d</string>
+    <string name="reparar">Reparar</string>
+    <string name="reparar_historico_feito">Histórico reparado: %1$s</string>
     <string name="apagar_tudo">Apagar todos os dados</string>
     <string name="apagar_tudo_resumo">Recomeça do zero: apaga partidas, estatísticas, jogadores e times.</string>
     <string name="apagar_tudo_confirmar">Serão apagados todas as partidas, mãos, pedidos de truco, estatísticas, jogadores e times. O tema e as configurações ficam. Essa ação não pode ser desfeita.</string>
@@ -455,7 +463,7 @@
     <string name="desfazer_queda">Esta mão fechou uma queda, que também será desfeita.</string>
     <string name="desfazer_nada">Não há jogada para desfazer.</string>
 
-    <string name="msg_dialog_exclusao_jogador_registro">Este jogador já tem registros de jogadas. Confirma a exclusão?</string>
+    <string name="msg_dialog_exclusao_jogador_registro">Este jogador sai do cadastro, mas o histórico dele é mantido: nas partidas ele aparece como \"Jogador excluído\". Confirma a exclusão?</string>
     <string name="msg_dialog_exclusao_jogador">Confirma a exclusão?</string>
     <string name="msg_dialog_exclusao_time_registro">Este time já tem registros de jogadas. Confirma a exclusão?</string>
     <string name="msg_dialog_exclusao_time">Confirma a exclusão?</string>
