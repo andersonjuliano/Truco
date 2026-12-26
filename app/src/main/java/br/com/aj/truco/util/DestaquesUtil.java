@@ -198,8 +198,10 @@ public class DestaquesUtil {
                     d.piorPedido = p;
                     d.pontosPerdidos = perdidos;
                     ganhosPior = ganhos;
-                    d.pedidosTotalPior = p.Truco + p.Seis + p.Nove + p.Doze;
-                    d.pedidosPerdidos = d.pedidosTotalPior - (p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos);
+                    //só pedido aceito, como na Garganta de Ouro (a corrida conta como ganho, então sai dos dois lados)
+                    d.pedidosTotalPior = p.Truco + p.Seis + p.Nove + p.Doze - p.Corridas;
+                    d.pedidosPerdidos = d.pedidosTotalPior
+                            - (p.TrucoGanhos + p.SeisGanhos + p.NoveGanhos + p.DozeGanhos - p.Corridas);
                 }
                 int noPe = p.PontosPerdidosNoPeDoParceiro;
                 if (noPe > 0 && (d.amigoDaOnca == null || noPe > d.amigoDaOncaPontos

@@ -87,6 +87,18 @@ public class DestaquesUtilTest {
     }
 
     @Test
+    public void soNoGrito_totalContaSoOsAceitos() {
+        PedidoTrucoResumo p = pedidos(1, 10, 5);    //10 trucos: 4 corridos, 1 ganho e 5 perdidos
+        p.Corridas = 4;
+        p.PontosCorridos = 4;
+        DestaquesUtil d = DestaquesUtil.calcular(Collections.emptyList(), Arrays.asList(p), false);
+        assertSame(p, d.piorPedido);
+        assertEquals(5, d.pontosPerdidos);
+        assertEquals(5, d.pedidosPerdidos);
+        assertEquals(6, d.pedidosTotalPior);
+    }
+
+    @Test
     public void truqueiros_comPesoTruco1Seis2Nove3() {
         //A: 3 trucos ganhos = 3 pontos; B: 1 seis e 1 nove ganhos = 5 pontos, perdeu 2 noves = 6 pontos
         PedidoTrucoResumo a = pedidos(1, 3, 3);
