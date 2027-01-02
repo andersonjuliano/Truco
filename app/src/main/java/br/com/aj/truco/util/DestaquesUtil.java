@@ -278,7 +278,7 @@ public class DestaquesUtil {
                 //Carrasco: o pé fechou a queda para o próprio time
                 if (q.peVenceu)
                     fechadas.merge(q.PeID, 1, Integer::sum);
-                //Morreu na Praia: buscou do 6 ou menos até o 11 x 11 e perdeu
+                //Morreu na Praia: buscou do 6 ou menos até os dois terem 10 ou 11 e perdeu
                 if (q.morreuNaPraia)
                     praia.merge(q.TimePerdedorID, 1, Integer::sum);
                 //Rei do Marreco: perdeu de 12 a 0

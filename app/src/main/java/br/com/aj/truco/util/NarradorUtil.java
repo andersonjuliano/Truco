@@ -73,7 +73,7 @@ public class NarradorUtil {
      * @param fechouQueda   a mão levou um time a 12
      * @param vencedorTime1 quem ganhou a mão foi o time 1
      * @param quedas1       quedas do time 1 depois da mão (quedas2: time 2)
-     * @param morreuNaPraia o perdedor buscou do 6 ou menos até o 11 x 11 e perdeu a queda
+     * @param morreuNaPraia o perdedor buscou do 6 ou menos até os dois terem 10 ou 11 e perdeu a queda
      */
     public void narrarMao(String opcao, String nome1, String nome2, int antes1, int antes2, int depois1, int depois2,
                           boolean fechouQueda, boolean vencedorTime1, int quedas1, int quedas2, boolean morreuNaPraia) {

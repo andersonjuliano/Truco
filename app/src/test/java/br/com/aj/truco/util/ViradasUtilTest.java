@@ -94,6 +94,27 @@ public class ViradasUtilTest {
         return maos;
     }
 
+    /** Time 1 vai a pontos1 com o time 2 em 6; o time 2 busca até pontos2 e o time 1 fecha a queda. */
+    private static boolean praia(int pontos1, int pontos2) {
+        List<Mao> maos = new ArrayList<>();
+        maos.add(mao(1, 0, 6, pontos1, 1, T1));
+        maos.add(mao(1, pontos1, 6, pontos2 - 6, 2, T2));
+        maos.add(mao(1, pontos1, pontos2, 3, 1, T1));
+        return ViradasUtil.quedas(maos).get(0).morreuNaPraia;
+    }
+
+    @Test
+    public void morreuNaPraia_valeComOsDoisEm10Ou11() {
+        assertTrue(praia(10, 10));
+        assertTrue(praia(10, 11));
+        assertTrue(praia(11, 10));
+        assertTrue(praia(11, 11));
+        //o adversário só tinha 9 quando estava atrás, ou a busca parou no 9
+        assertFalse(praia(9, 11));
+        assertFalse(praia(11, 9));
+        assertFalse(praia(10, 9));
+    }
+
     @Test
     public void morreuNaPraia_buscouAte11x11EPerdeu() {
         assertTrue(ViradasUtil.quedas(buscaAte11x11(1, T1)).get(0).morreuNaPraia);
@@ -107,7 +128,7 @@ public class ViradasUtilTest {
         maos.add(mao(1, 11, 11, 3, 1, T1));
         assertFalse(ViradasUtil.quedas(maos).get(0).morreuNaPraia);
 
-        //sem passar pelo 11 x 11 também não
+        //sem buscar até o 10 também não
         maos = new ArrayList<>();
         maos.add(mao(1, 0, 0, 11, 1, T1));
         maos.add(mao(1, 11, 0, 6, 2, T2));
