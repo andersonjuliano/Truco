@@ -7,6 +7,7 @@ import android.speech.tts.TextToSpeech;
 import android.widget.Toast;
 
 import java.util.Locale;
+import java.util.Random;
 
 import br.com.aj.truco.R;
 
@@ -17,6 +18,7 @@ import br.com.aj.truco.R;
 public class NarradorUtil {
 
     private static boolean avisouSemVoz = false;   //avisa só uma vez por abertura do app
+    private static int ultimaFraseSeteAUm = -1;    //para não repetir a mesma frase em seguida
 
     private final Context context;
     private volatile TextToSpeech tts;
@@ -62,7 +64,7 @@ public class NarradorUtil {
     }
 
     /** Tipo da frase a falar depois de uma mão. */
-    public enum Fala { NADA, QUEDA, QUEDA_EMPATE, PLACAR, MAO_DE_ONZE, CHEGOU_A_NOVE, ONZE_A_ONZE }
+    public enum Fala { NADA, QUEDA, QUEDA_EMPATE, QUEDA_SETE_A_UM, SETE_A_UM, PLACAR, MAO_DE_ONZE, CHEGOU_A_NOVE, ONZE_A_ONZE }
 
     /**
      * Narra o placar depois de uma mão (a decisão fica em decidir()).
@@ -85,6 +87,14 @@ public class NarradorUtil {
                 break;
             case QUEDA_EMPATE:
                 falar(praia + context.getString(R.string.narrar_queda_empate, nomeX, quedas1));
+                break;
+            case QUEDA_SETE_A_UM:
+                falar(praia + context.getString(R.string.narrar_queda_sete_a_um, nomeX));
+                break;
+            case SETE_A_UM:
+                String[] frases = context.getResources().getStringArray(R.array.narrar_sete_a_um);
+                ultimaFraseSeteAUm = sortear(frases.length, ultimaFraseSeteAUm, new Random());
+                falar(frases[ultimaFraseSeteAUm]);
                 break;
             case PLACAR:
                 falar(context.getString(R.string.narrar_mao, nome1, depois1, nome2, depois2));
@@ -111,9 +121,12 @@ public class NarradorUtil {
 
         //queda: avisada em todas as opções (menos desligado)
         if (fechouQueda)
-            return quedas1 == quedas2 ? Fala.QUEDA_EMPATE : Fala.QUEDA;
+            return quedas1 == quedas2 ? Fala.QUEDA_EMPATE
+                    : seteAUm(quedas1, quedas2) ? Fala.QUEDA_SETE_A_UM : Fala.QUEDA;
         if (SharedPreferencesUtil.NARRAR_QUEDAS.equals(opcao))
             return Fala.NADA;
+        if (seteAUm(depois1, depois2))
+            return Fala.SETE_A_UM;
         if (SharedPreferencesUtil.NARRAR_TODA_MAO.equals(opcao))
             return Fala.PLACAR;
 
@@ -134,6 +147,19 @@ public class NarradorUtil {
                 && (passou(antesX, depoisX, 3) || passou(antesX, depoisX, 6) || passou(antesX, depoisX, 9)))
             return Fala.PLACAR;
         return Fala.NADA;
+    }
+
+    /** Placar de 7 x 1 para qualquer um dos times (pontos ou quedas): a brincadeira do Brasil x Alemanha. */
+    public static boolean seteAUm(int time1, int time2) {
+        return (time1 == 7 && time2 == 1) || (time1 == 1 && time2 == 7);
+    }
+
+    /** Sorteia uma frase (0 a quantidade - 1) diferente da última falada; ultima = -1 se ainda não houve. */
+    static int sortear(int quantidade, int ultima, Random random) {
+        if (quantidade <= 1 || ultima < 0 || ultima >= quantidade)
+            return random.nextInt(quantidade);
+        int sorteada = random.nextInt(quantidade - 1);
+        return sorteada >= ultima ? sorteada + 1 : sorteada;
     }
 
     /** O placar passou pela marca nesta mão (podia estar abaixo e pular por cima dela). */

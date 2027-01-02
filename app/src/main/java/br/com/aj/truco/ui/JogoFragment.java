@@ -255,6 +255,8 @@ public class JogoFragment extends BaseFragment {
             NarrarMao(antes1, antes2, true);
             if (fechouQueda)
                 AvisarQueda(true);
+            else
+                AvisarSeteAUm();
         }
     };
     private View.OnClickListener btnVitoriaTime2 = new View.OnClickListener() {
@@ -305,6 +307,8 @@ public class JogoFragment extends BaseFragment {
             NarrarMao(antes1, antes2, false);
             if (fechouQueda)
                 AvisarQueda(false);
+            else
+                AvisarSeteAUm();
         }
     };
     private View.OnClickListener btnTruco = new View.OnClickListener() {
@@ -1208,6 +1212,8 @@ public class JogoFragment extends BaseFragment {
                 dbs.partidaJogadaDAO().getQuedasFechadasByPartida(partida.getPartidaID()), timeID);
         String texto = quedas1 == quedas2
                 ? getString(R.string.aviso_queda_empate, nome, quedas1, quedas2)
+                : NarradorUtil.seteAUm(quedas1, quedas2)
+                ? getString(R.string.aviso_queda_sete_a_um, nome)
                 : seguidas >= 2
                 ? getString(R.string.aviso_queda_seguida, nome, seguidas, quedas1, quedas2)
                 : getString(R.string.aviso_queda, nome, quedas1, quedas2);
@@ -1220,6 +1226,15 @@ public class JogoFragment extends BaseFragment {
                 vibradores.getDefaultVibrator().vibrate(
                         VibrationEffect.createWaveform(new long[]{0, 150, 120, 150}, -1));
         }
+    }
+
+    /** Faixa com a brincadeira do 7 x 1 nos pontos (aparece mesmo com a narração desligada). */
+    private void AvisarSeteAUm() {
+        if (partida == null || getView() == null
+                || !NarradorUtil.seteAUm(partida.getPontosTime1(), partida.getPontosTime2()))
+            return;
+        String nome = (partida.getPontosTime1() == 7 ? textTime1Nome : textTime2Nome).getText().toString();
+        Snackbar.make(getView(), getString(R.string.aviso_sete_a_um, nome), Snackbar.LENGTH_LONG).show();
     }
 
     /** Cresce e volta o quadro, "vezes" vezes. */

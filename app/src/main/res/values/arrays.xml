@@ -41,6 +41,13 @@
         <item>toda_mao</item>
     </string-array>
 
+    <!-- Frases do 7 x 1 nos pontos: uma é sorteada -->
+    <string-array name="narrar_sete_a_um">
+        <item>@string/narrar_sete_a_um_gol</item>
+        <item>@string/narrar_sete_a_um_passeio</item>
+        <item>@string/narrar_sete_a_um_mineirao</item>
+    </string-array>
+
     <!-- Lembrete de backup (dias; 0 = nunca) -->
     <string-array name="lembrete_backup_opcoes">
         <item>@string/dias_7</item>

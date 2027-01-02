@@ -141,6 +141,8 @@
     <string name="aviso_queda">🏆 %1$s fechou a queda! Quedas: %2$d x %3$d</string>
     <string name="aviso_queda_seguida">🏆 %1$s fechou a queda! %2$dª seguida · Quedas: %3$d x %4$d</string>
     <string name="aviso_queda_empate">🏆 %1$s fechou a queda! Quedas empatadas: %2$d x %3$d</string>
+    <string name="aviso_queda_sete_a_um">⚽ %1$s fechou a queda! 7 x 1 nas quedas: é o Mineiraço!</string>
+    <string name="aviso_sete_a_um">⚽ 7 x 1! %1$s no papel da Alemanha.</string>
     <string name="narrar_desligado">Desligado</string>
     <string name="narrar_quedas">Só quedas</string>
     <string name="narrar_mao_de_onze_opcao">Mão de onze</string>
@@ -149,6 +151,10 @@
     <string name="narrar_queda">Queda para %1$s! %2$s %3$d, %4$s %5$d.</string>
     <string name="narrar_morreu_na_praia">Nadou, nadou e morreu na praia!</string>
     <string name="narrar_queda_empate">Queda para %1$s! Empatado em %2$d.</string>
+    <string name="narrar_queda_sete_a_um">Queda para %1$s! Sete a um nas quedas: é o Mineiraço!</string>
+    <string name="narrar_sete_a_um_gol">Sete a um! Gol da Alemanha!</string>
+    <string name="narrar_sete_a_um_passeio">Sete a um! Virou passeio!</string>
+    <string name="narrar_sete_a_um_mineirao">Sete a um! Lembrou do Mineirão?</string>
     <string name="narrar_mao">%1$s %2$d, %3$s %4$d.</string>
     <string name="narrar_onze">Mão de onze para %1$s! %2$s %3$d, %4$s %5$d.</string>
     <string name="narrar_nove">%1$s chegou a 9. %2$s %3$d, %4$s %5$d.</string>

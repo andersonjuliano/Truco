@@ -1,8 +1,14 @@
 package br.com.aj.truco.util;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotEquals;
 
 import org.junit.Test;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
 
 import br.com.aj.truco.util.NarradorUtil.Fala;
 
@@ -64,5 +70,43 @@ public class NarradorDecisaoTest {
         assertEquals(Fala.NADA, maoTime1(opcao, 6, 8, 0));
         assertEquals(Fala.PLACAR, maoTime1(opcao, 8, 9, 0));
         assertEquals(Fala.MAO_DE_ONZE, maoTime1(opcao, 9, 11, 0));
+    }
+
+    @Test
+    public void seteAUm_nosPontos() {
+        for (String opcao : new String[]{SharedPreferencesUtil.NARRAR_MAO_DE_ONZE,
+                SharedPreferencesUtil.NARRAR_INTERMEDIARIO, SharedPreferencesUtil.NARRAR_TODA_MAO}) {
+            assertEquals(Fala.SETE_A_UM, maoTime1(opcao, 4, 7, 1));
+            assertEquals(Fala.SETE_A_UM, maoTime2(opcao, 1, 6, 7));
+            //quem perde de 7 x 0 faz o primeiro ponto
+            assertEquals(Fala.SETE_A_UM, maoTime2(opcao, 7, 0, 1));
+        }
+        assertEquals(Fala.NADA, maoTime1(SharedPreferencesUtil.NARRAR_QUEDAS, 4, 7, 1));
+        assertEquals(Fala.NADA, maoTime1(SharedPreferencesUtil.NARRAR_DESLIGADO, 4, 7, 1));
+        assertEquals(Fala.NADA, maoTime1(SharedPreferencesUtil.NARRAR_MAO_DE_ONZE, 6, 7, 2));
+        assertEquals(Fala.NADA, maoTime1(SharedPreferencesUtil.NARRAR_MAO_DE_ONZE, 5, 6, 1));
+    }
+
+    @Test
+    public void seteAUm_nasQuedas() {
+        String opcao = SharedPreferencesUtil.NARRAR_QUEDAS;
+        assertEquals(Fala.QUEDA_SETE_A_UM, NarradorUtil.decidir(opcao, 9, 4, 0, 0, true, true, 7, 1));
+        assertEquals(Fala.QUEDA_SETE_A_UM, NarradorUtil.decidir(opcao, 4, 9, 0, 0, true, false, 1, 7));
+        assertEquals(Fala.QUEDA, NarradorUtil.decidir(opcao, 9, 4, 0, 0, true, true, 7, 2));
+        assertEquals(Fala.NADA, NarradorUtil.decidir(SharedPreferencesUtil.NARRAR_DESLIGADO, 9, 4, 0, 0, true, true, 7, 1));
+    }
+
+    @Test
+    public void sortear_naoRepeteEmSeguidaEUsaTodas() {
+        Random random = new Random(1);
+        Set<Integer> usadas = new HashSet<>();
+        int ultima = -1;
+        for (int i = 0; i < 200; i++) {
+            int sorteada = NarradorUtil.sortear(3, ultima, random);
+            assertNotEquals(ultima, sorteada);
+            usadas.add(sorteada);
+            ultima = sorteada;
+        }
+        assertEquals(new HashSet<>(Arrays.asList(0, 1, 2)), usadas);
     }
 }
